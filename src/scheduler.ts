@@ -38,8 +38,10 @@ export interface Ranked { node: Node; score: number; details: Record<string, num
 export const key = (r: Route) => `${r.cli}:${r.model}`;
 
 /** Fiche d'un modèle de CLI : celle de models.dev si son nom y figure, sinon son seul nom. */
+/** Noms courts acceptés par la CLI de Claude : on lit la fiche du modèle qu'ils désignent. */
+const ALIASES: Record<string, string> = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-6', opus: 'claude-opus-5-6', fable: 'claude-fable-5-2' };
 export function card(model: string, known: ModelInfo[] = cachedModels()): ModelInfo {
-  const name = model.toLowerCase().replace(/^.*\//, '');
+  const short = model.toLowerCase().replace(/^.*\//, ''), name = ALIASES[short] ?? short;
   return known.find(m => m.id.toLowerCase().endsWith(`/${name}`))
     ?? { id: model, name: model, description: '', free: false, input: null, output: null, context: 0, reasoning: false, released: '' };
 }

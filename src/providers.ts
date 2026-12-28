@@ -96,7 +96,7 @@ export function estimate(m: ModelInfo): RatedModel {
   const roles = Object.keys(ROLES) as Role[];
   const text = `${m.id} ${m.name}`.toLowerCase();
   const small = /(^|[-_/ .])mini(\b|-)|nano|lite|flash|lightning|small|tiny|haiku|instant|-low\b|\b[1-9](\.\d)?b\b/.test(text), coder = /cod(e|er|ex|ing)|dev/.test(`${text} ${m.description.toLowerCase()}`);
-  const frontier = /opus|xhigh|ultra|\bpro\b|-max\b/.test(text) && !small;
+  const frontier = /opus|fable|xhigh|ultra|\bpro\b|-max\b/.test(text) && !small;
   // « -high » d'un modèle à niveaux (agy) : fort sans être le plus fort. Gratuit ne veut pas dire puissant : seul le prix payant compte comme indice.
   const high = /-high\b/.test(text) && !small;
   const power = frontier ? 3 : small ? 1.4 : high || (m.reasoning && m.context >= 200_000 && (m.output ?? 0) >= 8) ? 2.6 : 2;
