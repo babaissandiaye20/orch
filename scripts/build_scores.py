@@ -21,7 +21,6 @@ from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATASET = "lmarena-ai/leaderboard-dataset"
-ROWS = "https://datasets-server.huggingface.co/filter"
 # Catégories d'Arena utilisées pour chaque type de tâche d'orch.
 ROLES = {
     "architecture": [("text", "hard_prompts"), ("text", "expert")],
@@ -58,17 +57,37 @@ def get(url: str, tries: int = 6):
             time.sleep(2 ** i)
 
 
+_cache: dict = {}
+
+
+def arena_all(config: str) -> list:
+    """Toute la dernière publication d'un jeu d'Arena : le fichier Parquet en une requête (pyarrow), sinon page par page."""
+    if config in _cache:
+        return _cache[config]
+    rows = []
+    try:
+        import io
+        import pyarrow.parquet as pq  # installé par le workflow ; facultatif en local
+        urls = get(f"https://huggingface.co/api/datasets/{DATASET}/parquet/{config}/latest")
+        for url in urls:
+            req = urllib.request.Request(url, headers={"user-agent": "orch-scores"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                rows += pq.read_table(io.BytesIO(r.read())).to_pylist()
+    except ImportError:
+        offset = 0
+        while True:
+            page = get(f"https://datasets-server.huggingface.co/rows?dataset={DATASET}&config={config}&split=latest&offset={offset}&length=100")
+            rows += [r["row"] for r in page.get("rows", [])]
+            offset += 100
+            if offset >= page.get("num_rows_total", 0):
+                break
+            time.sleep(0.5)
+    _cache[config] = rows
+    return rows
+
+
 def arena(config: str, category: str) -> list:
-    """Lignes de la dernière publication d'Arena pour une catégorie, page par page."""
-    rows, offset = [], 0
-    where = urllib.parse.quote(f"\"category\"='{category}'")
-    while True:
-        page = get(f"{ROWS}?dataset={DATASET}&config={config}&split=latest&where={where}&offset={offset}&length=100")
-        rows += [r["row"] for r in page.get("rows", [])]
-        offset += 100
-        if offset >= page.get("num_rows_total", 0):
-            return rows
-        time.sleep(0.3)
+    return [r for r in arena_all(config) if r.get("category") == category]
 
 
 def scaled(rows: list) -> dict:

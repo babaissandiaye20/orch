@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install pyarrow
       - name: Build scores
         env:
           # Adresse du serveur de statistiques partagées, quand il sera en ligne (Settings > Secrets and variables > Actions > Variables).
