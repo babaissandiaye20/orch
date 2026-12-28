@@ -11,6 +11,18 @@ export interface Turn { task: string; by: string; output: string; files: string[
 export interface Task { text: string; done: boolean }
 
 const RECENT = 4, OLDER = 12, MAX_OUTPUT = 3000;
+/** Détails d'un essai. review, check, accepted : 1 oui, 0 non, NULL pas encore su ou sans objet. */
+const RUN_COLUMNS = [['level', 'INTEGER'], ['skills', 'TEXT'], ['ms', 'INTEGER'], ['tokens', 'INTEGER'],
+  ['review', 'INTEGER'], ['checked', 'INTEGER'], ['accepted', 'INTEGER']] as const;
+/** Un essai réussi pour de bon : l'agent a fini, et ni la revue, ni la vérification, ni l'utilisateur ne l'ont refusé. */
+const GOOD = 'ok = 1 AND COALESCE(review, 1) = 1 AND COALESCE(checked, 1) = 1 AND COALESCE(accepted, 1) = 1';
+/** Ce qu'on sait d'un modèle avant tout essai : 70 %, avec le poids de 3 essais. Un modèle inconnu n'est ni parfait ni condamné. */
+const PRIOR = 0.7, WEIGHT = 3;
+export const rate = (good: number, n: number) => (good + PRIOR * WEIGHT) / (n + WEIGHT);
+
+export interface RunDetails { level?: number; skills?: string[]; ms?: number; tokens?: number }
+export type Verdict = 'review' | 'checked' | 'accepted';
+export interface Rated { rate: number; runs: number }
 
 export class Journal {
   private db: DatabaseSync;
@@ -27,6 +39,9 @@ export class Journal {
       CREATE TABLE IF NOT EXISTS spending(at INTEGER NOT NULL, cli TEXT NOT NULL, model TEXT NOT NULL, input INTEGER NOT NULL, cached INTEGER NOT NULL, output INTEGER NOT NULL, credits REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS goals(project TEXT PRIMARY KEY, goal TEXT NOT NULL, tasks TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS turns_project ON turns(project, id);`);
+    // Colonnes ajoutées après coup : les anciennes lignes restent, sans ces détails.
+    const have = new Set((this.db.prepare('PRAGMA table_info(runs)').all() as { name: string }[]).map(c => c.name));
+    for (const [name, type] of RUN_COLUMNS) if (!have.has(name)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${name} ${type}`);
   }
   /** Change de projet sans rouvrir la base. */
   open(project: string): void { this.project = realpathSync(project); }
@@ -48,15 +63,46 @@ export class Journal {
     return (this.db.prepare('SELECT * FROM turns WHERE project = ? ORDER BY id DESC LIMIT ?').all(project, n) as any[]).map(r => ({ task: r.task, by: r.by, output: r.output, files: JSON.parse(r.files), at: r.at }));
   }
   /** Résultats réels, tous projets confondus : ils corrigent le classement de départ. */
-  record(role: string, route: string, ok: boolean): void {
-    this.db.prepare('INSERT INTO runs(at, role, route, ok) VALUES(?,?,?,?)').run(Date.now(), role, route, ok ? 1 : 0);
+  /** Un essai terminé ; renvoie son numéro pour y ajouter ensuite le verdict de la revue, de la vérification et de l'utilisateur. */
+  record(role: string, route: string, ok: boolean, d: RunDetails = {}): number {
+    return Number(this.db.prepare('INSERT INTO runs(at, role, route, ok, level, skills, ms, tokens) VALUES(?,?,?,?,?,?,?,?)')
+      .run(Date.now(), role, route, ok ? 1 : 0, d.level ?? null, d.skills?.length ? d.skills.join(',') : null, d.ms ?? null, d.tokens ?? null).lastInsertRowid);
   }
-  /** Taux de réussite sur les 10 derniers essais. Sans historique, un nœud part de 1 ; un seul échec pèse peu. */
-  success(role: string): Map<string, number> {
-    const rows = this.db.prepare(`SELECT route, COUNT(*) n, SUM(ok) good FROM (
-      SELECT route, ok, ROW_NUMBER() OVER (PARTITION BY route ORDER BY id DESC) r FROM runs WHERE role = ? AND at > ?)
-      WHERE r <= 10 GROUP BY route`).all(role, Date.now() - 30 * 86_400_000) as { route: string; n: number; good: number }[];
-    return new Map(rows.map(r => [r.route, (r.good + 3) / (r.n + 3)]));
+  /** Verdict arrivé après coup sur un essai : revue, vérification automatique, accepté ou refusé par l'utilisateur. */
+  judge(run: number, what: Verdict, ok: boolean): void {
+    this.db.prepare(`UPDATE runs SET ${what} = ? WHERE id = ?`).run(ok ? 1 : 0, run);
+  }
+  /** Réussite par modèle sur les 20 derniers essais de ce type (30 jours), comptée à la difficulté demandée quand il y a assez d'essais à ce niveau. */
+  success(role: string, level?: number): Map<string, Rated> {
+    const rows = this.db.prepare(`SELECT route, level, good FROM (
+      SELECT route, level, (${GOOD}) good, ROW_NUMBER() OVER (PARTITION BY route ORDER BY id DESC) r FROM runs WHERE role = ? AND at > ?)
+      WHERE r <= 20`).all(role, Date.now() - 30 * 86_400_000) as { route: string; level: number | null; good: number }[];
+    const by = new Map<string, { all: number[]; same: number[] }>();
+    for (const r of rows) {
+      const e = by.get(r.route) ?? { all: [], same: [] };
+      e.all.push(r.good); if (level !== undefined && r.level === level) e.same.push(r.good);
+      by.set(r.route, e);
+    }
+    const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+    return new Map([...by].map(([route, { all, same }]) => {
+      const pick = same.length >= 3 ? same : all;
+      return [route, { rate: rate(sum(pick), pick.length), runs: pick.length }];
+    }));
+  }
+  /** Réussite de chaque couple modèle + skill : quel skill aide vraiment quelle CLI. */
+  skillSuccess(role: string): Map<string, Rated> {
+    const rows = this.db.prepare(`SELECT route, skills, (${GOOD}) good FROM runs WHERE role = ? AND skills IS NOT NULL AND at > ?`)
+      .all(role, Date.now() - 60 * 86_400_000) as { route: string; skills: string; good: number }[];
+    const count = new Map<string, [number, number]>();
+    for (const r of rows) for (const skill of r.skills.split(',')) {
+      const k = `${r.route}|${skill}`, [g, n] = count.get(k) ?? [0, 0];
+      count.set(k, [g + r.good, n + 1]);
+    }
+    return new Map([...count].map(([k, [g, n]]) => [k, { rate: rate(g, n), runs: n }]));
+  }
+  /** Statistiques anonymes à partager : ni texte des tâches, ni fichiers, ni chemins, ni noms de projet. */
+  export(): Record<string, unknown>[] {
+    return this.db.prepare(`SELECT at, role, route, level, ok, review, checked, accepted, ms, tokens, skills FROM runs ORDER BY id`).all() as Record<string, unknown>[];
   }
   /** Part de chaque CLI dans les essais des dernières 24 h ; lissée, pour qu'un seul essai ne compte pas pour 100 %. */
   used(): Map<string, number> {

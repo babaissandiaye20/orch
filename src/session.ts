@@ -11,7 +11,7 @@ import { heartbeat, lastBeat } from './heartbeat.js';
 import { t } from './i18n.js';
 import { isFollowUp } from './local.js';
 import { interpret } from './interpreter.js';
-import { contextFrom, type Journal, type Turn } from './journal.js';
+import { contextFrom, type Journal, type Turn, type Verdict } from './journal.js';
 import { freeModels } from './models.js';
 import { changesBetween, isolate, parsePlan, parseRemaining, projectMap, REMAINING, snapshot, splitPrompt, touched, type Workspace } from './parallel.js';
 import { providerModels } from './providers.js';
@@ -33,6 +33,8 @@ export interface AgentView {
   /** « + ajouté », « ~ modifié », « − supprimé », en direct. */
   files?: string[];
   spent?: Spent;
+  /** Numéro de son essai dans le journal, pour y ajouter les verdicts. */
+  run?: number;
 }
 /** « ask » : approuver avant d'écrire ; « edits » : appliquer sans demander ; « plan » : proposer sans écrire ; « auto » : tout permettre. */
 export const MODES = ['ask', 'edits', 'plan', 'auto'] as const;
@@ -46,7 +48,7 @@ export interface Hooks { onAgents(agents: AgentView[]): void; onNote(text: strin
   permit?(p: Permission & { by: string; title: string }, gone: AbortSignal): Promise<Reply> }
 export interface Outcome { output: string; by: string; files: string[]; /** Ce qui reste de la demande. */ next?: string[]; /** Ne pas enchaîner : refusé, ou défaut non corrigé. */ stop?: boolean }
 
-export interface Env { cwd: string; config: Config; catalog: Catalog; dirs: string[]; available: Cli[]; journal?: Pick<Journal, 'record' | 'success'> & Partial<Pick<Journal, 'used' | 'spend'>>; start?: Launch; decide?: typeof interpret; /** Vérifie les IA ; remplacé dans les tests. */ beat?: typeof heartbeat;
+export interface Env { cwd: string; config: Config; catalog: Catalog; dirs: string[]; available: Cli[]; journal?: Pick<Journal, 'record' | 'success'> & Partial<Pick<Journal, 'used' | 'spend' | 'judge' | 'skillSuccess'>>; start?: Launch; decide?: typeof interpret; /** Vérifie les IA ; remplacé dans les tests. */ beat?: typeof heartbeat;
   /** Permissions « toujours » de cette session ; oubliées en quittant ou en changeant de projet. */
   rules?: Set<string>;
   /** Mémoire libre, en octets ; remplacé dans les tests. */
@@ -93,6 +95,8 @@ export async function runRequest(task: string, history: Turn[], options: Options
 
   const rules = env.rules ??= new Set<string>();
   const running = new Map<string, number>(); // agents au travail, par CLI
+  /** Difficulté de la demande en cours, notée sur chaque essai. */
+  const level: { now?: Level } = {};
   const work = async (agent: AgentView, role: Role, routes: Route[], prompt: string, cwd: string, readonly: boolean, skills: Skill[] = []) => {
     // Fichiers touchés, montrés au fil de l'eau ; seulement dans une copie, où tout changement vient de l'agent.
     let looked = 0;
@@ -123,7 +127,11 @@ export async function runRequest(task: string, history: Turn[], options: Options
         } }),
         cwd, readonly, auto, readable: [...skills.map(s => dirname(s.path)), ...(cwd === env.cwd ? [] : [env.cwd]), ...(role === 'review' ? [PHOTOS] : [])], signal, timeoutMs: config.timeoutMinutes * 60_000,
         onRoute: r => { hold(r.cli); update(agent, { route: r, status: 'working', activity: t().starting }); },
-        onResult: (r, ok, limited) => { if (!limited) env.journal?.record(role, key(r), ok); },
+        onResult: (r, ok, limited) => {
+          if (limited) return;
+          const tokens = agent.spent ? agent.spent.input + agent.spent.output : undefined;
+          agent.run = env.journal?.record(role, key(r), ok, { ...(level.now && { level: level.now }), skills: skills.map(k => k.name), ms: Date.now() - agent.startedAt, ...(tokens !== undefined && { tokens }) });
+        },
         onWait: text => { hooks.onNote(text); update(agent, { activity: text }); },
         onFailure: (r, why) => hooks.onNote(`${label(r)}: ${why}${options.cli ? '' : t().failedNext}`),
         onEvent: e => {
@@ -159,7 +167,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
   let before: string | null = null, cwd = env.cwd; // cwd devient la copie protégée quand il y en a une
   const cluster = nodes(config, providerModels(), freeModels());
   const rank = (role: Role, level: Level, skills: Skill[]): Ranked[] =>
-    schedule(cluster, { role, level, skills }, { available, pauses: activePauses(), running, success: env.journal?.success(role) ?? new Map(), used: env.journal?.used?.() ?? new Map() });
+    schedule(cluster, { role, level, skills }, { available, pauses: activePauses(), running, success: env.journal?.success(role, level) ?? new Map(), skills: env.journal?.skillSuccess?.(role) ?? new Map(), used: env.journal?.used?.() ?? new Map() });
   // Un choix explicite est respecté tel quel : pas de bascule surprise vers une autre CLI.
   const routesFor = (role: Role, level: Level, skills: Skill[] = [], choice: Choice = options): Route[] =>
     choice.cli ? [{ cli: choice.cli, model: choice.model ?? modelFor(config, choice.cli, level) }] : rank(role, level, skills).slice(0, 8).map(r => ({ cli: r.node.cli, model: r.node.model }));
@@ -181,6 +189,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
     ...(role && { role }), ...(options.level && { level: options.level }) }, catalog, config);
   const { team } = options;
   const decision: Decision & { warning?: string } = team ? { role: 'architecture', level: 2, skills: [], parallel: true, source: 'local' } : await ask(subject ? `${subject}\n${task}` : task, subject ? undefined : previous);
+  level.now = decision.level;
   if (signal.aborted) throw new Error(t().stoppedShort);
   if (decision.warning) hooks.onNote(decision.warning);
   const planning = mode === 'plan', readonly = planning || decision.role === 'review';
@@ -314,6 +323,11 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
 
   /** Une note ou une documentation ne se compile pas et ne mérite pas un second avis. */
   const checkRules = new Set<string>();
+  /** Verdict sur l'essai de l'auteur du travail, s'il est seul en cause. */
+  const judgeAuthor = (what: Verdict, ok: boolean) => {
+    const run = agents.filter(a => a.status === 'done' && a.route && outcome.by === label(a.route)).at(-1)?.run;
+    if (run !== undefined) env.journal?.judge?.(run, what, ok);
+  };
   const onlyNotes = () => files.length > 0 && files.every(f => /\.(md|mdx)$/i.test(f));
   /** Compile vraiment. Une erreur déjà là avant l'agent ne lui est pas reprochée. */
   const compile = async (): Promise<string | undefined> => {
@@ -330,11 +344,12 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
     const now = await check(command, cwd, signal);
     if (signal.aborted) throw new Error(t().stoppedShort);
     if (now.ok === null) { hooks.onNote(t().checkSkipped(command)); return undefined; }
-    if (now.ok) { hooks.onNote(t().checkOk(command)); return undefined; }
+    if (now.ok) { judgeAuthor('checked', true); hooks.onNote(t().checkOk(command)); return undefined; }
     const original = await isolate(env.cwd, before!);
     try {
       if ((await check(command, original.cwd, signal)).ok === false) { hooks.onNote(t().alreadyBroken(command)); return undefined; }
     } finally { await original.remove(); }
+    judgeAuthor('checked', false);
     return `${t().checkFailed(command)}\n${now.output.slice(-3000)}`;
   };
   const repair = async (problems: string[]) => {
@@ -402,11 +417,10 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
           verifyPrompt(task, criteria, outcome.output, diff, outcome.next, photo), cwd, true);
         const verdict = parseVerdict(output);
         if (!verdict) { outcome.output += `\n\n${t().unclear(label(by), output.slice(-1500))}`; break; }
-        if (verdict.ok) { outcome.output += `\n\n${t().verified(label(by), round > 1)}${same}`; break; }
+        if (verdict.ok) { judgeAuthor('review', true); outcome.output += `\n\n${t().verified(label(by), round > 1)}${same}`; break; }
         const problems = verdict.problems.length ? verdict.problems : [t().unspecified];
         // Un travail refusé compte comme un échec de son auteur, s'il est seul en cause.
-        const author = agents.filter(a => a.status === 'done' && a.route && outcome.by === label(a.route)).at(-1)?.route;
-        if (author && round === 1) env.journal?.record(decision.role, key(author), false);
+        if (round === 1) judgeAuthor('review', false);
         if (round === 2) { mark('supervisor', true); outcome.output += `\n\n${t().remaining(label(by), problems.map(p => `- ${p}`).join('\n'))}`; break; }
         await repair(problems);
         await build();
@@ -420,7 +434,7 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
   }
   if (!stage) return { ...outcome, ...(!readonly && { stop: true }) }; // sans copie protégée, chaque tour attend l'utilisateur
   /** Refusé ou à corriger par l'utilisateur : un échec de l'auteur, s'il est seul en cause. */
-  const blame = () => { const by = agents.find(a => a.route && outcome.by === label(a.route))?.route; if (by) env.journal?.record(decision.role, key(by), false); };
+  const blame = () => judgeAuthor('accepted', false);
 
   // La copie n'est pas une prison : si le projet a bougé pendant le travail, on le dit.
   const moved = await changesBetween(env.cwd, before, await snapshot(env.cwd));
@@ -445,6 +459,7 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
       answer = await hooks.approve({ files, diff, ...(command && { test: { command, run: () => check(command, cwd, signal) } }) });
     }
     if (answer === 'accept') {
+      judgeAuthor('accepted', true);
       const list = await touched(cwd);
       if (await stage.apply(patch)) {
         for (const c of await runHooks('applied', env.cwd, env.cwd, signal, { ORCH_FILES: files.join('\n') })) if (c.ok === false) hooks.onNote(`${t().checkFailed(c.command)}\n${c.output.slice(-600)}`);

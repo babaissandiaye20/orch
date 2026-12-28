@@ -132,6 +132,7 @@ const en = {
   orch status             state of the CLIs
   orch team "your idea"   write and approve the needs, data and screens, then build
   orch doctor             check that everything works
+  orch export > runs.json anonymous run statistics to share (no task text, files or paths)
 
 Options: --cli kiro  --model <name>  --role <type>  --level 1|2|3  --solo  --no-verify
          --plan (propose only)  --yes (apply without asking)  --auto (allow everything)  --why (show the decision only)`,
@@ -267,6 +268,7 @@ const fr: Texts = {
   orch status             état des CLI
   orch team "ton idée"    écrire et valider besoins, données et écrans, puis développer
   orch doctor             vérifie que tout marche
+  orch export > runs.json statistiques anonymes à partager (ni texte des tâches, ni fichiers, ni chemins)
 
 Options : --cli kiro  --model <nom>  --role <type>  --level 1|2|3  --solo  --no-verify
           --plan (proposer seulement)  --yes (appliquer sans demander)  --auto (tout permettre)  --why (montrer la décision)`,

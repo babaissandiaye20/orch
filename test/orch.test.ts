@@ -124,7 +124,7 @@ test('une seule CLI installée : contrôle par un autre modèle, et c’est dit'
 test('la réussite observée est mesurée par type de tâche', () => {
   const j = new Journal(folder(), join(folder(), 'j.db'));
   for (let i = 0; i < 6; i++) j.record('logic', 'x:y', false);
-  assert.ok(j.success('logic').get('x:y')! < 0.4);
+  assert.ok(j.success('logic').get('x:y')!.rate < 0.4);
   assert.equal(j.success('design').size, 0);
 });
 
@@ -664,3 +664,41 @@ test('permission : un lien symbolique ne fait pas sortir du dossier autorisé', 
   rmSync(root, { recursive: true });
 });
 
+
+test('journal : chaque essai garde ses détails et ses verdicts ; un refus compte comme un échec', () => {
+  const j = new Journal(folder(), join(folder(), 'j.db'));
+  const a = j.record('logic', 'claude:sonnet', true, { level: 2, skills: ['tdd'], ms: 1200, tokens: 900 });
+  j.judge(a, 'review', true); j.judge(a, 'accepted', false);
+  const b = j.record('logic', 'claude:sonnet', true, { level: 2 });
+  j.judge(b, 'checked', true);
+  const r = j.success('logic', 2).get('claude:sonnet')!;
+  assert.equal(r.runs, 2);
+  assert.ok(Math.abs(r.rate - (1 + 0.7 * 3) / (2 + 3)) < 1e-9, 'un réussi, un refusé, plus le point de départ');
+  const row = j.export()[0]!;
+  assert.deepEqual([row.level, row.skills, row.ms, row.tokens, row.review, row.accepted], [2, 'tdd', 1200, 900, 1, 0]);
+  assert.ok(!('task' in row) && !('project' in row), 'rien sur les projets dans l’export');
+  j.close();
+});
+
+test('réussite : la difficulté demandée compte quand il y a assez d’essais à ce niveau', () => {
+  const j = new Journal(folder(), join(folder(), 'j.db'));
+  for (let i = 0; i < 4; i++) j.record('logic', 'x:y', true, { level: 1 });
+  for (let i = 0; i < 4; i++) j.record('logic', 'x:y', false, { level: 3 });
+  assert.ok(j.success('logic', 1).get('x:y')!.rate > 0.8);
+  assert.ok(j.success('logic', 3).get('x:y')!.rate < 0.4);
+  j.close();
+});
+
+test('ordonnanceur : peu d’essais = du doute, et un skill qui réussit avec un modèle le fait monter', async () => {
+  const { schedule } = await import('../src/scheduler.js');
+  const fit = { architecture: 1, logic: 1, design: 1, quick: 1, review: 1, research: 1 };
+  const a = { cli: 'claude', model: 'm', levels: [2], fit, price: 0, priority: false }, b = { cli: 'kiro-cli', model: 'm', levels: [2], fit, price: 0, priority: false };
+  const base = { available: ['claude', 'kiro-cli'], pauses: {}, running: new Map() };
+  const skill = { name: 'tdd', path: '/x', description: '', clis: [] };
+  const skills = new Map([['kiro-cli:m|tdd', { rate: 0.95, runs: 8 }], ['claude:m|tdd', { rate: 0.4, runs: 8 }]]);
+  const order = schedule([a, b] as never, { role: 'logic', level: 2, skills: [skill] as never },
+    { ...base, success: new Map([['claude:m', { rate: 0.8, runs: 10 }], ['kiro-cli:m', { rate: 0.8, runs: 10 }]]), skills } as never);
+  assert.equal(order[0]!.node.cli, 'kiro-cli', 'le skill réussit mieux avec kiro');
+  const fresh = schedule([a, b] as never, { role: 'logic', level: 2, skills: [] }, { ...base, success: new Map([['claude:m', { rate: 0.8, runs: 10 }]]) } as never);
+  assert.ok(fresh.find(r => r.node.cli === 'kiro-cli')!.details.explore! > fresh.find(r => r.node.cli === 'claude')!.details.explore!, 'un modèle jamais essayé reçoit le bonus d’exploration');
+});

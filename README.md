@@ -38,7 +38,7 @@ The scheduler follows the ideas of [kube-scheduler](https://kubernetes.io/docs/c
 | Node | a CLI with a model |
 | Pod | a task: type, difficulty, skills |
 | Filter | installed, not paused, able to do this type of task |
-| Score | difficulty 40, relevance 30, past success 30, rotation 40, load 25, price 10, own skills 5 |
+| Score | difficulty 40, relevance 30, past success 30, rotation 40, load 25, skills 15, price 10, exploration 6 |
 | Taint with an expiry | pause after a used-up quota, a refused key or an unknown model |
 | Readiness probe | a real question sent to the model |
 | Node heartbeat | every 5 minutes: sign-in and model list, without tokens; a paused AI gets a real question and returns as soon as it answers |
@@ -47,6 +47,16 @@ The scheduler follows the ideas of [kube-scheduler](https://kubernetes.io/docs/c
 Each model is rated on its own: its power (1 to 3) is estimated from its models.dev card and its name, so a small or "flash" model is never treated as a frontier one, even when it sits in the "hard" slot of a CLI. Relevance is the CLI's rank for the task type, scaled by that power.
 
 Rotation shares the work, but only between models close enough to the best one: 60 % of its competence for an easy task (free OpenCode models, agy… all take turns), 80 % for a medium one, 95 % for a hard one. A weaker model never jumps ahead of a stronger one on a hard task.
+
+orch learns from every run. Each run keeps its difficulty, skills, duration and tokens, then the verdicts that come later: review passed or not, automatic check passed or not, change accepted or refused by you. A run counts as a success only if none of them said no. A model with no runs starts at 70 %, and a model with few runs stays close to that and gets a small exploration bonus, so it can prove itself. Skills learn too: once a skill has 3 runs with a model, its real success with that model replaces the guess.
+
+### Sharing your statistics
+
+```sh
+orch export > runs.json
+```
+
+The file holds numbers, task types, model and skill names only: no task text, no file names, no paths, no project names. Send it to the maintainers to help tune the scores (see issue #4).
 
 `/why` shows the scores without running anything. `/status` shows the nodes, `/check` asks each of their models a real question.
 

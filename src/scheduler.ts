@@ -5,6 +5,7 @@
 import { isPaused, type Config } from './config.js';
 import { allowed, cachedModels, estimate, type ModelInfo, type RatedModel } from './providers.js';
 import type { Cli, Level, Role, Route, Skill } from './types.js';
+import { rate, type Rated } from './journal.js';
 
 export interface Choice { cli?: Cli; model?: string }
 export interface Node extends Route {
@@ -25,8 +26,10 @@ export interface State {
   pauses: Record<string, number>;
   /** Agents déjà au travail, par CLI. */
   running: Map<string, number>;
-  /** Taux de réussite observé par nœud pour ce type de tâche, de 0 à 1. */
-  success: Map<string, number>;
+  /** Réussite observée par nœud pour ce type de tâche (0 à 1), et sur combien d'essais. Un nombre seul = taux sans compte. */
+  success: Map<string, Rated | number>;
+  /** Réussite de chaque « nœud|skill » : ce qu'un skill apporte vraiment à une CLI. */
+  skills?: Map<string, Rated>;
   /** Part du travail des dernières 24 h faite par chaque CLI, de 0 à 1. */
   used?: Map<string, number>;
 }
@@ -92,13 +95,20 @@ const SCORES: Record<string, { weight: number; score(n: Node, t: Task, s: State)
   // Trop faible coûte plus cher que trop puissant : il faudra recommencer.
   level: { weight: 40, score: (n, t) => Math.max(0, 1 - Math.min(...n.levels.map(l => l >= t.level ? (l - t.level) * 0.5 : (t.level - l) * 0.6))) },
   fit: { weight: 30, score: (n, t) => n.fit[t.role] },
-  success: { weight: 30, score: (n, _t, s) => s.success.get(key(n)) ?? 1 },
+  // Sans essai, un modèle part de 70 % (journal.rate) : ni parfait ni condamné ; avec peu d'essais, il reste près de ce point de départ.
+  success: { weight: 30, score: (n, _t, s) => { const r = s.success.get(key(n)); return r === undefined ? rate(0, 0) : typeof r === 'number' ? r : r.rate; } },
+  // Exploration : un peu de place pour un modèle peu essayé, sinon il n'aurait jamais de données. Disparaît après une dizaine d'essais.
+  explore: { weight: 6, score: (n, _t, s) => { const r = s.success.get(key(n)); return 1 / (1 + (typeof r === 'object' ? r.runs : r === undefined ? 0 : 10)); } },
   // Répartit les agents simultanés entre les CLI : un quota s'épuise moins vite.
   // Assez lourd pour que le 2e agent aille à une autre CLI, pas assez pour choisir un modèle trop faible.
   load: { weight: 25, score: (n, _t, s) => 1 / (1 + (s.running.get(n.cli) ?? 0)) },
   // Fait tourner les IA : celle qui a le plus travaillé laisse la place. Peu d'effet sur une tâche difficile, où la qualité passe avant.
   share: { weight: 40, score: (n, t, s) => 1 - (s.used?.get(n.cli) ?? 0) * (t.level === 3 ? 0.25 : 1) },
-  skills: { weight: 5, score: (n, t) => t.skills.length ? t.skills.filter(k => k.clis?.includes(n.cli)).length / t.skills.length : 1 },
+  // Par skill : la réussite apprise de ce modèle avec ce skill (à partir de 3 essais), sinon 1 s'il est natif à la CLI, 0,8 sinon.
+  skills: { weight: 15, score: (n, t, s) => !t.skills.length ? 1 : t.skills.reduce((sum, k) => {
+    const learned = s.skills?.get(`${key(n)}|${k.name}`);
+    return sum + (learned && learned.runs >= 3 ? learned.rate : k.clis?.includes(n.cli) ? 1 : 0.8);
+  }, 0) / t.skills.length },
   price: { weight: 10, score: n => 1 / (1 + n.price / 5) },
 };
 

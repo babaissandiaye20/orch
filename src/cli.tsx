@@ -54,6 +54,12 @@ async function main(): Promise<number> {
     mode: v.auto ? 'auto' : v.plan ? 'plan' : v.yes ? 'edits' : 'ask', ...(v.why && { why: true }), ...(v.solo && { single: true }), ...(v['no-verify'] && { noVerify: true }) } as import('./session.js').Options;
   const env = { cwd, config, catalog, dirs, available, journal };
 
+  if (command === 'export') {
+    // Seulement des chiffres et des noms de modèles : de quoi améliorer le choix des modèles, rien sur les projets.
+    console.log(JSON.stringify({ orch: 1, exported: new Date().toISOString(), runs: journal.export() }, null, 1));
+    journal.close();
+    return 0;
+  }
   if (command === 'doctor') {
     const { doctor, doctorText } = await import('./doctor.js');
     catalog.sync(dirs);
