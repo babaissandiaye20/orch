@@ -111,7 +111,8 @@ export class StatsStore {
     if (n + runs.length > MAX_PER_INSTALL) throw new Error('too many runs');
     // Le numéro d'installation est choisi par le client : un plafond global protège quand même le disque.
     const { total } = this.db.prepare('SELECT COUNT(*) total FROM shared').get() as { total: number };
-    if (total + runs.length > MAX_ROWS) throw new Error('too many runs');
+    // Plafond atteint : les essais reçus le plus anciennement laissent la place, pour que personne ne bloque le serveur pour de bon.
+    if (total + runs.length > MAX_ROWS) this.db.prepare('DELETE FROM shared WHERE rowid IN (SELECT rowid FROM shared ORDER BY received LIMIT ?)').run(total + runs.length - MAX_ROWS);
     // Pas de remise à zéro du cache ici : le rapport se rafraîchit au plus une fois par minute, quoi qu'on envoie.
     const insert = this.db.prepare('INSERT OR IGNORE INTO shared VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
     let kept = 0, refused = 0;
