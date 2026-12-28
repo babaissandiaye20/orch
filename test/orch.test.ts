@@ -755,3 +755,22 @@ test('plan : parties qui se chevauchent regroupées, parties en trop remises à 
   assert.equal(many.parts.length, 3);
   assert.deepEqual(many.later, ['t3: x3', 't4: x4']);
 });
+
+test('dossier impossible à copier (comme le dossier personnel) : les agents travaillent quand même ensemble, sur place', async () => {
+  const d = folder();
+  mkdirSync(join(d, 'autre-projet', '.git'), { recursive: true }); // plusieurs projets dedans : pas de copie possible
+  const cwds: string[] = [];
+  const start: Launch = async (_r, prompt, o) => {
+    if (prompt.startsWith('You are the planner')) return good('[{"title":"un","task":"UN","files":["un.txt"]},{"title":"deux","task":"DEUX","files":["deux.txt"]}]');
+    if (prompt.startsWith('You are the supervisor')) return good('{"ok": true, "problems": []}');
+    cwds.push(o.cwd);
+    if (/Task:\nUN/.test(prompt)) { assert.match(prompt, /only create or edit your own files/); writeFileSync(join(o.cwd, 'un.txt'), 'ok\n'); }
+    if (/Task:\nDEUX/.test(prompt)) writeFileSync(join(o.cwd, 'deux.txt'), 'ok\n');
+    return good('fait');
+  };
+  const s = setup(d, start, { parallel: true });
+  await s.run();
+  assert.deepEqual(cwds, [d, d], 'deux agents, dans le dossier lui-même');
+  assert.ok(existsSync(join(d, 'un.txt')) && existsSync(join(d, 'deux.txt')));
+  assert.ok(s.notes.some(n => /directement|directly/.test(n)));
+});

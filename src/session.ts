@@ -225,7 +225,8 @@ export async function runRequest(task: string, history: Turn[], options: Options
   };
 
   const together = async (): Promise<Outcome | null> => {
-    if (!readonly && !before) { if (team) throw new Error(t().teamGit); hooks.onNote(t().notGit); return null; }
+    // Dossier impossible à copier (dossier personnel…) : les agents travaillent sur place, chacun sur ses fichiers.
+    const inPlace = !readonly && !before;
     let split;
     if (!team) try {
     const planner = add(t().splitting);
@@ -234,7 +235,13 @@ export async function runRequest(task: string, history: Turn[], options: Options
       if (signal.aborted) throw e;
       return null;
     }
-    const { parts, later } = team ? { parts: team.now.map(m => ({ title: m.title, task: memberTask(m, team.idea, team.inputs(m)), files: [`docs/team/${m.writes}`] })), later: [] } : parsePlan(split!.output, config.maxParallel);
+    let { parts, later } = team ? { parts: team.now.map(m => ({ title: m.title, task: memberTask(m, team.idea, team.inputs(m)), files: [`docs/team/${m.writes}`] })), later: [] } : parsePlan(split!.output, config.maxParallel);
+    // Sur place, une partie sans fichiers déclarés pourrait écrire n'importe où : elles sont confiées au même agent.
+    if (inPlace) {
+      const loose = parts.filter(p => !p.files.length);
+      if (loose.length > 1) parts = [...parts.filter(p => p.files.length), { title: loose[0]!.title, task: loose.map(p => p.task).join('\n\nAlso: '), files: [] }];
+      if (parts.length > 1) hooks.onNote(t().inPlace);
+    }
     if (!team && parts.length < 2) { hooks.onNote(t().noSplit); return null; }
     if (parts.length > 1) hooks.onNote(parts.map((p, i) => `${i + 1}. ${p.title}`).join('   '));
     // Peu de mémoire libre : les agents passent par petits groupes au lieu de bloquer l'ordinateur.
@@ -248,7 +255,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
       const results = [];
       // Copies créées l'une après l'autre (git verrouille le dépôt), travail en parallèle.
       for (const part of parts) {
-        const space = readonly ? undefined : await isolate(cwd, before!);
+        const space = readonly || inPlace ? undefined : await isolate(cwd, before!);
         if (space) spaces.push(space);
         const agent = add(part.title);
         results.push((async () => {
@@ -263,7 +270,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
           const own = space?.cwd ?? cwd;
           const { route: by, output } = await work(agent, d.role, partRoutes, buildPrompt(`${part.task}
 
-Overall plan: other agents are working at the same time as you. Do not touch their part.
+Overall plan: other agents are working at the same time as you. Do not touch their part.${inPlace ? ' You share the same folder with them: only create or edit your own files.' : ''}
 ${parts.map(p => `- ${p === part ? '(you) ' : ''}${p.title}${p.files.length ? `: ${p.files.join(', ')}` : ''}`).join('\n')}
 Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${REMAINING}\nHere, "the request" is only your part.`}`, d.skills, history, own, space && env.cwd, map), own, readonly, d.skills);
           // La copie va disparaître : on garde ce qu'il a changé pour pouvoir le revoir.
@@ -316,7 +323,7 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
   }
 
   // Un travail difficile passe toujours par le planificateur, même demandé en une phrase.
-  const share = decision.parallel || (decision.level === 3 && !readonly && before !== null);
+  const share = decision.parallel || (decision.level === 3 && !readonly);
   const outcome = (team || (share && !planning && !options.single && config.maxParallel > 1) ? await together() : null) ?? await alone();
   let { files, diff } = await changesBetween(cwd, before, await snapshot(cwd));
   outcome.files = files;
