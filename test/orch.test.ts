@@ -40,12 +40,13 @@ const skill = (dir: string, name: string, description: string) => { mkdirSync(jo
 const good = (output: string) => ({ ok: true, output, error: '' });
 
 function setup(cwd: string, start: Launch, decision: Partial<Decision>, available: Env['available'] = ['claude', 'kiro-cli', 'agy'], approve: Hooks['approve'] = async () => 'accept') {
-  const notes: string[] = [], titles = new Set<string>();
+  const notes: string[] = [], titles = new Set<string>(), asked: string[] = [];
   const env: Env = { cwd, config: DEFAULTS, catalog: new Catalog(':memory:'), dirs: [], available, start, beat: async () => ({ back: [], lost: [] }), memory: () => Infinity, page: async () => null,
     decide: async () => ({ role: 'logic', level: 2, skills: [], parallel: false, source: 'jev', ...decision }) };
   const run = (options: Options = {}, signal = new AbortController().signal) =>
-    runRequest('demande', [], options, env, signal, { onNote: n => notes.push(n), onAgents: a => a.forEach(x => titles.add(x.title)), approve });
-  return { run, notes, titles, env };
+    runRequest('demande', [], options, env, signal, { onNote: n => notes.push(n), onAgents: a => a.forEach(x => titles.add(x.title)), approve,
+      permit: async p => { asked.push(`${p.tool} ${p.detail}`); return { allow: true }; } });
+  return { run, notes, titles, env, asked };
 }
 
 test('chaque flux JSON est traduit en événements communs', () => {
@@ -322,6 +323,7 @@ test('compilation réelle : l’erreur de l’agent est renvoyée, node_modules 
     prompts.push(p); writeFileSync(join(o.cwd, 'a.js'), prompts.length > 1 ? 'let a = 2\n' : 'let = = 2\n'); return good('compile parfaitement');
   }, { level: 1 });
   const r = await s.run();
+  assert.ok(s.asked.some(a => a.startsWith('check npm run build')), 'on demande avant de lancer le code écrit par l’agent');
   assert.match(prompts[1]!, /Failed: npm run build/);
   assert.deepEqual(r.files, ['a.js']);
   assert.equal(readFileSync(join(d, 'a.js'), 'utf8'), 'let a = 2\n');
@@ -662,8 +664,3 @@ test('permission : un lien symbolique ne fait pas sortir du dossier autorisé', 
   rmSync(root, { recursive: true });
 });
 
-test('vérification : un fichier qui définit la commande lancée est repéré', async () => {
-  const { BUILD_FILES } = await import('../src/session.js');
-  for (const f of ['package.json', 'web/package.json', 'mvnw', 'pom.xml', 'vite.config.ts', '.mvn/wrapper/maven-wrapper.properties']) assert.ok(BUILD_FILES.test(f), f);
-  for (const f of ['src/app.ts', 'README.md', 'package-lock.json']) assert.ok(!BUILD_FILES.test(f), f);
-});

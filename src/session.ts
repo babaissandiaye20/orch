@@ -60,9 +60,6 @@ const label = (r: Route) => `${r.cli} (${r.model})`;
 
 const PLAN = 'PLAN MODE: change nothing. Study the project, then answer with a short numbered plan: the files to change, what changes in each one, how to verify it, and any decision the user must make.';
 
-/** Fichiers qui décident de ce qu'exécute la vérification automatique. */
-export const BUILD_FILES = /(^|\/)(package\.json|mvnw(\.cmd)?|gradlew(\.bat)?|pom\.xml|build\.gradle(\.kts)?|settings\.gradle(\.kts)?|build\.rs|Cargo\.toml|Makefile|justfile|go\.mod|pyproject\.toml|setup\.py|tox\.ini|noxfile\.py|(vite|webpack|rollup|esbuild|tsup|jest|vitest)\.config\.[cm]?[jt]s|\.mvn\/.*)$/;
-
 export function buildPrompt(task: string, skills: Skill[], history: Turn[], cwd: string, original?: string, map = ''): string {
   const parts = ["You are the worker of an orchestrator: do the task yourself, do not delegate it to another CLI.\nAnswer in the language of the request, with correct spelling even if the request has typos, in a few sentences: what you did, what is not verified."];
   if (original) parts.push(`You work in a protected copy of the project: ${cwd}\nWrite only there, never in the original ${original}: the user approves your changes before they are copied to it. Do not commit. Do not run commands that change a real database or a remote service.`);
@@ -316,16 +313,18 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
   outcome.files = files;
 
   /** Une note ou une documentation ne se compile pas et ne mérite pas un second avis. */
+  const checkRules = new Set<string>();
   const onlyNotes = () => files.length > 0 && files.every(f => /\.(md|mdx)$/i.test(f));
   /** Compile vraiment. Une erreur déjà là avant l'agent ne lui est pas reprochée. */
   const compile = async (): Promise<string | undefined> => {
     const command = stage && files.length && !onlyNotes() && !options.noVerify ? buildCommand(cwd) : undefined;
     if (!command) return undefined;
-    // L'agent a changé ce que la vérification exécute (scripts, wrappers, fichiers de build) : on demande avant, sauf en mode auto.
-    const defining = files.filter(f => BUILD_FILES.test(f.replace(/^[+~−-]\s*/, '')));
-    if (defining.length && !auto) {
-      const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${defining.join(', ')})`, rules: [], by: 'orch', title: t().checking(command) }, signal) : { allow: false };
+    // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : hors mode auto, on demande avant.
+    // « Toujours » retient la commande pour la suite de la demande ; sans moyen de demander, on ne lance rien.
+    if (!auto && !checkRules.has(command)) {
+      const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], by: 'orch', title: t().checking(command) }, signal) : { allow: false };
       if (!r.allow) { hooks.onNote(t().checkSkipped(command)); return undefined; }
+      if (r.remember) checkRules.add(command);
     }
     hooks.onNote(t().checking(command));
     const now = await check(command, cwd, signal);
