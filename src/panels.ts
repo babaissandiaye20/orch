@@ -33,6 +33,15 @@ export interface Screen { show(panel: Panel | null): void; say(text: string): vo
   /** Laisse le terminal à une autre CLI jusqu'à ce qu'elle se ferme ; false si des agents travaillent. */
   handOver(cli: string, args: string[], cwd: string): Promise<boolean> }
 
+/** Raison courte et vraie d'un échec, avec le bon remède : se connecter n'aide pas quand c'est le solde qui manque. */
+export function notReady(error: string, login: string): { why: string; fix: string } {
+  if (/no longer supported|please migrate|deprecated/i.test(error)) return { why: t().whyRetired, fix: '' };
+  if (/insufficient|balance|quota|credit|billing/i.test(error)) return { why: t().whyBalance, fix: '' };
+  if (/sign[ -]?in|log[ -]?in|api key|unauthori[sz]ed|not configured|no provider|configure|authenticat/i.test(error)) return { why: t().whyLogin, fix: login };
+  if (/délai|timed? ?out|timeout/i.test(error)) return { why: t().whyTimeout, fix: login };
+  return { why: error.replace(/[^\p{L}\p{N} .,:'’()\-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80), fix: login };
+}
+
 /** Nom de chaque CLI pour npx skills (-a). Absente = non gérée par npx skills. */
 const SKILL_AGENTS: Partial<Record<string, string>> = { claude: 'claude-code', opencode: 'opencode', 'kiro-cli': 'kiro-cli', agy: 'antigravity',
   codex: 'codex', gemini: 'gemini-cli', qwen: 'qwen-code', kimi: 'kimi-code-cli', 'cursor-agent': 'cursor', pi: 'pi', goose: 'goose' };
@@ -225,18 +234,20 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
   }
   async function addClis(found: Cli[], chosen: Cli[]): Promise<void> {
     screen.show(null);
-    let left = false;
-    for (const cli of found) if (!chosen.includes(cli)) { dismiss(env.config, cli); left = true; }
-    for (const cli of chosen) {
-      screen.say(t().tryingCli(cli));
-      const r = await join1(env.config, cli).catch((e: Error) => ({ ok: false, error: e.message }));
-      if (r.ok) { if (!env.available.includes(cli)) env.available.push(cli); screen.say(t().joined(cli)); continue; }
-      // Client abandonné par son éditeur (gemini → Antigravity) : se reconnecter n'y changerait rien.
-      const retired = /no longer supported|please migrate|deprecated/i.test(r.error);
-      screen.fail(t().cliFailed(cli, r.error, retired ? '' : ADAPTERS[cli].login));
-      dismiss(env.config, cli); left = true; // plus de relance à chaque démarrage
-    }
-    if (left) screen.say(t().canAdd);
+    for (const cli of found) if (!chosen.includes(cli)) dismiss(env.config, cli);
+    if (!chosen.length) return screen.say(t().canAdd);
+    // Toutes testées en même temps : on attend la plus lente, pas la somme. Puis un seul résumé.
+    screen.say(t().testingClis(chosen.join(', ')));
+    const results = await Promise.all(chosen.map(cli => join1(env.config, cli).catch((e: Error) => ({ ok: false, error: e.message }))));
+    const failed: string[] = [];
+    chosen.forEach((cli, i) => {
+      const r = results[i]!;
+      if (r.ok) { if (!env.available.includes(cli)) env.available.push(cli); screen.say(t().joined(cli)); return; }
+      dismiss(env.config, cli); // plus de relance à chaque démarrage
+      const { why, fix } = notReady(r.error, ADAPTERS[cli].login);
+      failed.push(t().notReady(cli, why, fix));
+    });
+    if (failed.length) screen.fail(`${t().notReadyTitle}\n${failed.join('\n')}\n${t().canAdd}`);
   }
 
   /** /skills add : comme npx skills, on coche les IA qui recevront le skill (celles de l'équipe d'office). */

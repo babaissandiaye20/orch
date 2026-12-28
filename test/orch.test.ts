@@ -737,3 +737,11 @@ test('quota du compte (Codex sans crédit) : toute la CLI en pause, pas modèle 
   assert.ok(GLOBAL_LIMIT.test('insufficient_quota'));
   assert.ok(!GLOBAL_LIMIT.test('Rate limit reached for gpt-5.5, retry in 20s'), 'une limite de débit reste propre au modèle');
 });
+
+test('échec d’une nouvelle IA : vraie raison, bon remède', async () => {
+  const { notReady } = await import('../src/panels.js');
+  assert.deepEqual(notReady('This client is no longer supported. please migrate to Antigravity', 'gemini'), { why: notReady('no longer supported', '').why, fix: '' });
+  assert.equal(notReady('Error: Insufficient account balance', 'mimo auth login').fix, '', 'solde : se connecter ne sert à rien');
+  assert.equal(notReady("error: No provider configured. Run 'goose configure' first.", 'goose configure').fix, 'goose configure');
+  assert.ok(!/[#\[\]{}]/.test(notReady('11}[]-+############oppqqIl Press any key', 'x').why), 'pas de caractères parasites');
+});
