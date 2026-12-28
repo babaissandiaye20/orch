@@ -227,6 +227,8 @@ export async function runRequest(task: string, history: Turn[], options: Options
   const together = async (): Promise<Outcome | null> => {
     // Dossier impossible à copier (dossier personnel…) : les agents travaillent sur place, chacun sur ses fichiers.
     const inPlace = !readonly && !before;
+    // Le mode équipe (/team) garde sa règle : il lui faut une copie, sinon on s'arrête.
+    if (inPlace && team) throw new Error(t().teamGit);
     let split;
     if (!team) try {
     const planner = add(t().splitting);
