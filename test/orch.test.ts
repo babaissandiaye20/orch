@@ -702,3 +702,14 @@ test('ordonnanceur : peu d’essais = du doute, et un skill qui réussit avec un
   const fresh = schedule([a, b] as never, { role: 'logic', level: 2, skills: [] }, { ...base, success: new Map([['claude:m', { rate: 0.8, runs: 10 }]]) } as never);
   assert.ok(fresh.find(r => r.node.cli === 'kiro-cli')!.details.explore! > fresh.find(r => r.node.cli === 'claude')!.details.explore!, 'un modèle jamais essayé reçoit le bonus d’exploration');
 });
+
+test('estimation : minimax, -high et les modèles gratuits sont bien rangés', async () => {
+  const { estimate } = await import('../src/providers.js');
+  const m = (id: string, o: object = {}) => estimate({ id, name: id, description: '', free: false, input: null, output: null, context: 0, reasoning: false, released: '', ...o }).power;
+  assert.equal(m('minimax/minimax-m2.5'), 2, 'minimax n’est pas un mini');
+  assert.equal(m('gpt-5-mini'), 1.4);
+  assert.equal(m('gemini-helium-high'), 2.6);
+  assert.equal(m('gemini-helium-xhigh'), 3);
+  assert.equal(m('opencode/nemotron-lightning-free', { free: true, reasoning: true, context: 262_144 }), 1.4);
+  assert.equal(m('opencode/iceman-free', { free: true, reasoning: true, context: 262_144 }), 2, 'gratuit ne veut pas dire puissant');
+});

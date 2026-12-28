@@ -109,7 +109,10 @@ export class StatsStore {
     if (runs.length > MAX_BATCH) throw new Error('too many runs');
     const { n } = this.db.prepare('SELECT COUNT(*) n FROM shared WHERE install = ?').get(install) as { n: number };
     if (n + runs.length > MAX_PER_INSTALL) throw new Error('too many runs');
-    this.cached = null;
+    // Le numéro d'installation est choisi par le client : un plafond global protège quand même le disque.
+    const { total } = this.db.prepare('SELECT COUNT(*) total FROM shared').get() as { total: number };
+    if (total + runs.length > MAX_ROWS) throw new Error('too many runs');
+    // Pas de remise à zéro du cache ici : le rapport se rafraîchit au plus une fois par minute, quoi qu'on envoie.
     const insert = this.db.prepare('INSERT OR IGNORE INTO shared VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
     let kept = 0, refused = 0;
     for (const raw of runs) {
@@ -135,7 +138,7 @@ export class StatsStore {
   close(): void { this.db.close(); }
 }
 
-const MAX_BATCH = 20_000, MAX_PER_INSTALL = 200_000;
+const MAX_BATCH = 20_000, MAX_PER_INSTALL = 200_000, MAX_ROWS = 2_000_000;
 const LIMIT = 2_000_000; // octets ; un export de plusieurs milliers d'essais tient largement
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
