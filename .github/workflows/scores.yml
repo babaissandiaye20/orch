@@ -1,12 +1,14 @@
 # Chaque nuit : refait data/scores.json depuis Arena et notre base, et le publie s'il a changé.
 # orch le télécharge au lancement s'il a plus de 24 h : personne ne reste avec d'anciennes notes.
+# Deux étapes : « build » installe pyarrow (version et empreinte fixées) sans aucun droit d'écriture ;
+# « publish » a le droit d'écrire mais n'installe rien et ne fait que contrôler puis commiter le fichier.
 name: scores
 on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: scores
   cancel-in-progress: false
@@ -16,17 +18,45 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pyarrow
+      - run: pip install --only-binary=:all: --require-hashes -r scripts/requirements-scores.txt
       - name: Build scores
         env:
           # Adresse du serveur de statistiques partagées, quand il sera en ligne (Settings > Secrets and variables > Actions > Variables).
           STATS_URL: ${{ vars.STATS_URL }}
         run: python3 scripts/build_scores.py
-      - name: Publish if changed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scores
+          path: data/scores.json
+          retention-days: 3
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: scores
+          path: incoming
+      - name: Check and publish if changed
         run: |
+          python3 -I - <<'PY'
+          import json, sys
+          d = json.load(open('incoming/scores.json'))
+          assert isinstance(d.get('generated'), str) and isinstance(d.get('models'), dict) and isinstance(d.get('aliases'), dict)
+          for k, m in d['models'].items():
+              assert len(k) < 120 and 1 <= m['power'] <= 3, k
+              assert all(0 <= v <= 1 for v in m['roles'].values()), k
+          print(len(d['models']), 'models')
+          PY
+          cp incoming/scores.json data/scores.json
           git diff --quiet -- data/scores.json && { echo "no change"; exit 0; }
           git config user.name "orch-scores"
           git config user.email "orch-scores@users.noreply.github.com"
