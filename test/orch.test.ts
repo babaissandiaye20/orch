@@ -328,6 +328,12 @@ test('compilation réelle : l’erreur de l’agent est renvoyée, node_modules 
   assert.deepEqual(r.files, ['a.js']);
   assert.equal(readFileSync(join(d, 'a.js'), 'utf8'), 'let a = 2\n');
   assert.ok(existsSync(join(d, 'node_modules', 'dep', 'x')));
+  // « accepter les changements » : le code est accepté, sa vérification aussi, sans question.
+  writeFileSync(join(d, 'a.js'), 'let a = 1\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'reset', '--allow-empty');
+  const e = setup(d, async (_r, _p, o) => { writeFileSync(join(o.cwd, 'a.js'), 'let a = 3\n'); return good('ok'); }, { level: 1 });
+  await e.run({ mode: 'edits' });
+  assert.ok(!e.asked.some(a => a.startsWith('check')), 'pas de question en mode accepter les changements');
+  assert.ok(e.notes.some(n => /npm run build/.test(n)), 'la vérification a quand même lieu');
 });
 
 test('diff : un bloc par fichier, droits et binaires signalés, séquences du terminal neutralisées', () => {

@@ -342,9 +342,10 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
   const compile = async (): Promise<string | undefined> => {
     const command = stage && files.length && !onlyNotes() && !options.noVerify ? buildCommand(cwd) : undefined;
     if (!command) return undefined;
-    // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : hors mode auto, on demande avant.
+    // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : en mode « demander », on demande avant.
     // « Toujours » retient la commande pour la suite de la demande ; sans moyen de demander, on ne lance rien.
-    if (!auto && !checkRules.has(command)) {
+    // En « accepter les changements », le code est déjà accepté : le tester fait partie du même accord.
+    if (!auto && mode !== 'edits' && !checkRules.has(command)) {
       const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], by: 'orch', title: t().checking(command) }, signal) : { allow: false };
       if (!r.allow) { hooks.onNote(t().checkSkipped(command)); return undefined; }
       if (r.remember) checkRules.add(command);
