@@ -129,6 +129,8 @@ export class StatsStore {
   /** Au-delà du plafond global, l'envoyeur ne peut remplacer que ses propres essais, les plus anciens d'abord ; sinon son envoi est refusé.
    *  Les données des autres ne sont jamais effacées. (En ligne, un jeton donné par le serveur et une limite par adresse compléteront.) */
   private evict(install: string): void {
+    // Durée de garde : au-delà de 6 mois, un essai ne dit plus grand-chose des modèles d'aujourd'hui ; un serveur plein se libère ainsi seul.
+    this.db.prepare('DELETE FROM shared WHERE received < ?').run(Date.now() - KEEP_MS);
     const { total } = this.db.prepare('SELECT COUNT(*) total FROM shared').get() as { total: number };
     if (total <= MAX_ROWS) return;
     const { own } = this.db.prepare("SELECT COUNT(*) own FROM shared WHERE install = ? AND received < ?").get(install, this.started) as { own: number };
@@ -152,7 +154,7 @@ export class StatsStore {
   close(): void { this.db.close(); }
 }
 
-const MAX_BATCH = 20_000, MAX_PER_INSTALL = 200_000;
+const MAX_BATCH = 20_000, MAX_PER_INSTALL = 200_000, KEEP_MS = 183 * 86_400_000;
 /** Plafond global ; une variable d'environnement permet de le régler (et de le tester). */
 const MAX_ROWS = Number(process.env.ORCH_STATS_MAX_ROWS ?? 2_000_000);
 const LIMIT = 2_000_000; // octets ; un export de plusieurs milliers d'essais tient largement
