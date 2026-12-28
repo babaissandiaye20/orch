@@ -112,6 +112,7 @@ export class StatsStore {
     const insert = this.db.prepare('INSERT OR IGNORE INTO shared VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
     let kept = 0, refused = 0;
     // Tout ou rien : d'abord vérifier et ajouter, puis seulement retirer l'excédent ; une erreur annule l'ensemble.
+    this.started = Date.now();
     this.db.exec('BEGIN');
     try {
       for (const raw of runs) {
@@ -119,23 +120,22 @@ export class StatsStore {
         if (!r) { refused++; continue; }
         kept += Number(insert.run(install, r.at, r.role, r.route, r.level, r.ok, r.review, r.checked, r.accepted, r.ms, r.tokens, r.skills, Date.now()).changes);
       }
-      this.evict();
+      this.evict(install);
       this.db.exec('COMMIT');
     } catch (e) { this.db.exec('ROLLBACK'); throw e; }
     // Pas de remise à zéro du cache : le rapport se rafraîchit au plus une fois par minute, quoi qu'on envoie.
     return { kept, refused };
   }
-  /** Au-delà du plafond global, l'excédent est pris chez l'installation qui a le plus d'essais, ses plus anciens d'abord :
-   *  qui inonde le serveur efface d'abord ses propres données, pas celles des autres. */
-  private evict(): void {
-    let { total } = this.db.prepare('SELECT COUNT(*) total FROM shared').get() as { total: number };
-    while (total > MAX_ROWS) {
-      const { install, n } = this.db.prepare('SELECT install, COUNT(*) n FROM shared GROUP BY install ORDER BY n DESC LIMIT 1').get() as { install: string; n: number };
-      const drop = Math.min(n, total - MAX_ROWS);
-      this.db.prepare('DELETE FROM shared WHERE rowid IN (SELECT rowid FROM shared WHERE install = ? ORDER BY received, at LIMIT ?)').run(install, drop);
-      total -= drop;
-    }
+  /** Au-delà du plafond global, l'envoyeur ne peut remplacer que ses propres essais, les plus anciens d'abord ; sinon son envoi est refusé.
+   *  Les données des autres ne sont jamais effacées. (En ligne, un jeton donné par le serveur et une limite par adresse compléteront.) */
+  private evict(install: string): void {
+    const { total } = this.db.prepare('SELECT COUNT(*) total FROM shared').get() as { total: number };
+    if (total <= MAX_ROWS) return;
+    const { own } = this.db.prepare("SELECT COUNT(*) own FROM shared WHERE install = ? AND received < ?").get(install, this.started) as { own: number };
+    if (own < total - MAX_ROWS) throw new Error('server full');
+    this.db.prepare('DELETE FROM shared WHERE rowid IN (SELECT rowid FROM shared WHERE install = ? AND received < ? ORDER BY received, at LIMIT ?)').run(install, this.started, total - MAX_ROWS);
   }
+  private started = 0;
   private cached: { at: number; report: Report } | null = null;
   /** Analyse gardée une minute : appeler le rapport en boucle ne recalcule rien. */
   report(): Report {
@@ -185,7 +185,7 @@ export function statsServer(store: StatsStore): Server {
       if (req.method === 'GET' && path === '/v1/report') return send(res, 200, store.report());
       return send(res, 404, { error: 'not found' });
     } catch (e) {
-      const m = (e as Error).message, big = m === 'too large' || m === 'too many runs';
+      const m = (e as Error).message, big = m === 'too large' || m === 'too many runs' || m === 'server full';
       return send(res, big ? 413 : 400, { error: big ? m : 'bad request' });
     }
   });

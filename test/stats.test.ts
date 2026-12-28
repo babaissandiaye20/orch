@@ -43,17 +43,18 @@ test('serveur : POST /v1/runs puis GET /v1/report, doublons ignorés', async () 
   server.close(); store.close();
 });
 
-test('plafond global : l’excédent est pris chez celui qui envoie le plus, jamais avant de vérifier', async () => {
+test('plafond global : personne n’efface les données d’un autre', async () => {
   process.env.ORCH_STATS_MAX_ROWS = '10';
   const { StatsStore: Fresh } = await import(`../src/stats.js?cap=${Date.now()}`) as typeof import('../src/stats.js');
   const store = new Fresh(':memory:');
   const a = '11111111-1111-1111-1111-111111111111', b = '22222222-2222-2222-2222-222222222222';
   store.add(a, Array.from({ length: 4 }, (_, i) => run({ at: i + 1 })));
-  store.add(b, Array.from({ length: 9 }, (_, i) => run({ at: i + 1 })));
+  store.add(b, Array.from({ length: 6 }, (_, i) => run({ at: i + 1 })));
+  assert.throws(() => store.add('33333333-3333-3333-3333-333333333333', [run({ at: 99 })]), /server full/, 'un nouveau venu ne pousse personne dehors');
+  await new Promise(r => setTimeout(r, 5));
+  assert.deepEqual(store.add(b, [run({ at: 50 }), run({ at: 51 })]), { kept: 2, refused: 0 }, 'b remplace ses propres anciens essais');
   const r = store.report();
-  assert.equal(r.runs, 10);
-  assert.equal(r.installs, 2, 'les 4 essais de la petite installation restent');
-  assert.equal(store.add(b, [run({ role: 'hack' })]).refused, 1);
+  assert.deepEqual([r.runs, r.installs], [10, 2]);
   delete process.env.ORCH_STATS_MAX_ROWS;
   store.close();
 });
