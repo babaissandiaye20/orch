@@ -50,11 +50,14 @@ async function main(): Promise<number> {
     const { Journal } = await import('./journal.js');
     const url = new URL('/v1/runs', positionals[1]), journal = new Journal(process.cwd());
     if (url.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new Error(t().httpsOnly);
-    const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ install: installId(), runs: journal.export() }), signal: AbortSignal.timeout(30_000) });
+    const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ install: installId(), runs: journal.export() }), signal: AbortSignal.timeout(30_000), redirect: 'error' }); // une redirection pourrait mener hors de https
     journal.close();
     const r = await response.json().catch(() => ({})) as { kept?: number; refused?: number; error?: string };
-    if (!response.ok) throw new Error(`${response.status} ${r.error ?? ''}`);
-    console.log(t().shared(r.kept ?? 0, r.refused ?? 0));
+    // La réponse vient d'un serveur distant : ni séquence de terminal, ni texte sans fin à l'écran.
+    const plain = (v: unknown) => typeof v === 'string' ? v.replace(/[\x00-\x1f\x7f-\x9f]/g, '').slice(0, 200) : '';
+    const whole = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 ? v as number : 0;
+    if (!response.ok) throw new Error(`${response.status} ${plain(r.error)}`);
+    console.log(t().shared(whole(r.kept), whole(r.refused)));
     return 0;
   }
   const { connect } = await import('./connect.js');

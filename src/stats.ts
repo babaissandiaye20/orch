@@ -65,8 +65,8 @@ export interface Report { runs: number; installs: number; models: ModelLine[]; s
 export function analyse(runs: SharedRun[], installs = 0): Report {
   const groups = new Map<string, SharedRun[]>();
   for (const r of runs) {
-    const k = `${r.route}\t${r.role}\t${r.level ?? ''}`;
-    groups.set(k, [...groups.get(k) ?? [], r]);
+    const k = `${r.route}\t${r.role}\t${r.level ?? ''}`, list = groups.get(k);
+    if (list) list.push(r); else groups.set(k, [r]);
   }
   const models = [...groups].map(([k, list]): ModelLine => {
     const [route, role, level] = k.split('\t') as [string, string, string], g = list.reduce((a, r) => a + good(r), 0);
@@ -74,18 +74,21 @@ export function analyse(runs: SharedRun[], installs = 0): Report {
       ms: median(list.flatMap(r => r.ms === null ? [] : [r.ms])), tokens: median(list.flatMap(r => r.tokens === null ? [] : [r.tokens])) };
   }).sort((a, b) => b.sure - a.sure || b.runs - a.runs);
 
-  // Apport d'un skill : réussite du modèle avec ce skill, comparée à sa réussite sans lui.
-  const byRoute = new Map<string, SharedRun[]>();
-  for (const r of runs) byRoute.set(r.route, [...byRoute.get(r.route) ?? [], r]);
-  const skills: SkillLine[] = [];
-  for (const [route, list] of byRoute) {
-    const names = new Set(list.flatMap(r => r.skills?.split(',') ?? []));
-    for (const skill of names) {
-      const withIt = list.filter(r => r.skills?.split(',').includes(skill)), without = list.filter(r => !r.skills?.split(',').includes(skill));
-      const q = withIt.reduce((a, r) => a + good(r), 0) / withIt.length;
-      const w = without.length ? without.reduce((a, r) => a + good(r), 0) / without.length : q;
-      skills.push({ route, skill, runs: withIt.length, quality: round(q), without: round(w), lift: round(q - w) });
+  // Apport d'un skill, en un seul passage : totaux par modèle et par couple modèle + skill ; « sans » = total moins « avec ».
+  const total = new Map<string, [number, number]>(), pair = new Map<string, [number, number]>();
+  for (const r of runs) {
+    const g = good(r), t = total.get(r.route) ?? [0, 0];
+    t[0] += g; t[1]++; total.set(r.route, t);
+    for (const skill of new Set(r.skills?.split(',') ?? [])) {
+      const k = `${r.route}\t${skill}`, p = pair.get(k) ?? [0, 0];
+      p[0] += g; p[1]++; pair.set(k, p);
     }
+  }
+  const skills: SkillLine[] = [];
+  for (const [k, [g, n]] of pair) {
+    const [route, skill] = k.split('\t') as [string, string], [tg, tn] = total.get(route)!;
+    const q = g / n, w = tn > n ? (tg - g) / (tn - n) : q;
+    skills.push({ route, skill, runs: n, quality: round(q), without: round(w), lift: round(q - w) });
   }
   skills.sort((a, b) => b.lift - a.lift || b.runs - a.runs);
   return { runs: runs.length, installs, models, skills };
@@ -103,6 +106,10 @@ export class StatsStore {
   }
   /** Ajoute les essais valides ; un essai déjà reçu est ignoré. */
   add(install: string, runs: unknown[]): { kept: number; refused: number } {
+    if (runs.length > MAX_BATCH) throw new Error('too many runs');
+    const { n } = this.db.prepare('SELECT COUNT(*) n FROM shared WHERE install = ?').get(install) as { n: number };
+    if (n + runs.length > MAX_PER_INSTALL) throw new Error('too many runs');
+    this.cached = null;
     const insert = this.db.prepare('INSERT OR IGNORE INTO shared VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
     let kept = 0, refused = 0;
     for (const raw of runs) {
@@ -112,7 +119,15 @@ export class StatsStore {
     }
     return { kept, refused };
   }
+  private cached: { at: number; report: Report } | null = null;
+  /** Analyse gardée une minute : appeler le rapport en boucle ne recalcule rien. */
   report(): Report {
+    if (this.cached && Date.now() - this.cached.at < 60_000) return this.cached.report;
+    const report = this.compute();
+    this.cached = { at: Date.now(), report };
+    return report;
+  }
+  private compute(): Report {
     const runs = this.db.prepare('SELECT at, role, route, level, ok, review, checked, accepted, ms, tokens, skills FROM shared').all() as unknown as SharedRun[];
     const { n } = this.db.prepare('SELECT COUNT(DISTINCT install) n FROM shared').get() as { n: number };
     return analyse(runs, n);
@@ -120,6 +135,7 @@ export class StatsStore {
   close(): void { this.db.close(); }
 }
 
+const MAX_BATCH = 20_000, MAX_PER_INSTALL = 200_000;
 const LIMIT = 2_000_000; // octets ; un export de plusieurs milliers d'essais tient largement
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -150,7 +166,8 @@ export function statsServer(store: StatsStore): Server {
       if (req.method === 'GET' && path === '/v1/report') return send(res, 200, store.report());
       return send(res, 404, { error: 'not found' });
     } catch (e) {
-      return send(res, (e as Error).message === 'too large' ? 413 : 400, { error: (e as Error).message === 'too large' ? 'too large' : 'bad request' });
+      const m = (e as Error).message, big = m === 'too large' || m === 'too many runs';
+      return send(res, big ? 413 : 400, { error: big ? m : 'bad request' });
     }
   });
 }
