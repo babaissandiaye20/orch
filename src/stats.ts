@@ -109,19 +109,32 @@ export class StatsStore {
     if (runs.length > MAX_BATCH) throw new Error('too many runs');
     const { n } = this.db.prepare('SELECT COUNT(*) n FROM shared WHERE install = ?').get(install) as { n: number };
     if (n + runs.length > MAX_PER_INSTALL) throw new Error('too many runs');
-    // Le numéro d'installation est choisi par le client : un plafond global protège quand même le disque.
-    const { total } = this.db.prepare('SELECT COUNT(*) total FROM shared').get() as { total: number };
-    // Plafond atteint : les essais reçus le plus anciennement laissent la place, pour que personne ne bloque le serveur pour de bon.
-    if (total + runs.length > MAX_ROWS) this.db.prepare('DELETE FROM shared WHERE rowid IN (SELECT rowid FROM shared ORDER BY received LIMIT ?)').run(total + runs.length - MAX_ROWS);
-    // Pas de remise à zéro du cache ici : le rapport se rafraîchit au plus une fois par minute, quoi qu'on envoie.
     const insert = this.db.prepare('INSERT OR IGNORE INTO shared VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
     let kept = 0, refused = 0;
-    for (const raw of runs) {
-      const r = clean(raw);
-      if (!r) { refused++; continue; }
-      kept += Number(insert.run(install, r.at, r.role, r.route, r.level, r.ok, r.review, r.checked, r.accepted, r.ms, r.tokens, r.skills, Date.now()).changes);
-    }
+    // Tout ou rien : d'abord vérifier et ajouter, puis seulement retirer l'excédent ; une erreur annule l'ensemble.
+    this.db.exec('BEGIN');
+    try {
+      for (const raw of runs) {
+        const r = clean(raw);
+        if (!r) { refused++; continue; }
+        kept += Number(insert.run(install, r.at, r.role, r.route, r.level, r.ok, r.review, r.checked, r.accepted, r.ms, r.tokens, r.skills, Date.now()).changes);
+      }
+      this.evict();
+      this.db.exec('COMMIT');
+    } catch (e) { this.db.exec('ROLLBACK'); throw e; }
+    // Pas de remise à zéro du cache : le rapport se rafraîchit au plus une fois par minute, quoi qu'on envoie.
     return { kept, refused };
+  }
+  /** Au-delà du plafond global, l'excédent est pris chez l'installation qui a le plus d'essais, ses plus anciens d'abord :
+   *  qui inonde le serveur efface d'abord ses propres données, pas celles des autres. */
+  private evict(): void {
+    let { total } = this.db.prepare('SELECT COUNT(*) total FROM shared').get() as { total: number };
+    while (total > MAX_ROWS) {
+      const { install, n } = this.db.prepare('SELECT install, COUNT(*) n FROM shared GROUP BY install ORDER BY n DESC LIMIT 1').get() as { install: string; n: number };
+      const drop = Math.min(n, total - MAX_ROWS);
+      this.db.prepare('DELETE FROM shared WHERE rowid IN (SELECT rowid FROM shared WHERE install = ? ORDER BY received, at LIMIT ?)').run(install, drop);
+      total -= drop;
+    }
   }
   private cached: { at: number; report: Report } | null = null;
   /** Analyse gardée une minute : appeler le rapport en boucle ne recalcule rien. */
@@ -139,7 +152,9 @@ export class StatsStore {
   close(): void { this.db.close(); }
 }
 
-const MAX_BATCH = 20_000, MAX_PER_INSTALL = 200_000, MAX_ROWS = 2_000_000;
+const MAX_BATCH = 20_000, MAX_PER_INSTALL = 200_000;
+/** Plafond global ; une variable d'environnement permet de le régler (et de le tester). */
+const MAX_ROWS = Number(process.env.ORCH_STATS_MAX_ROWS ?? 2_000_000);
 const LIMIT = 2_000_000; // octets ; un export de plusieurs milliers d'essais tient largement
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
