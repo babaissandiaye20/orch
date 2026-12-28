@@ -11,8 +11,6 @@ export interface Permission {
   detail: string;
   /** Règles retenues si l'utilisateur répond « toujours » ; vide = réponse valable une seule fois. */
   rules: string[];
-  /** « Toujours » est retenu pour ce projet, même après un redémarrage (et non pour la session seule). */
-  project?: boolean;
 }
 export interface Reply { allow: boolean; remember?: boolean; message?: string }
 

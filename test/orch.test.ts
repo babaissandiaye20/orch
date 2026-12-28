@@ -330,14 +330,15 @@ test('compilation réelle : l’erreur de l’agent est renvoyée, node_modules 
   assert.ok(existsSync(join(d, 'node_modules', 'dep', 'x')));
   // « accepter les changements » demande aussi ; un « toujours » vaut pour le projet, même dans une nouvelle demande.
   writeFileSync(join(d, 'a.js'), 'let a = 1\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'reset', '--allow-empty');
+  const session = new Set<string>(); // même session d'orch pour les deux demandes
   const edit = (remember: boolean) => { const e = setup(d, async (_r, _p, o) => { writeFileSync(join(o.cwd, 'a.js'), `let a = ${Math.random()}\n`); return good('ok'); }, { level: 1 });
-    e.env.cwd = d; const asked: string[] = [];
+    e.env.cwd = d; e.env.rules = session; const asked: string[] = [];
     return { e, run: () => runRequest('demande', [], { mode: 'edits' }, e.env, new AbortController().signal, { onNote: n => e.notes.push(n), onAgents: () => {}, approve: async () => 'accept',
       permit: async p => { asked.push(p.tool); return { allow: true, remember }; } }), asked }; };
   const first = edit(true); await first.run();
   assert.ok(first.asked.includes('check'), 'mode accepter : on demande avant de lancer le code de l’agent');
   const second = edit(false); await second.run();
-  assert.ok(!second.asked.includes('check'), '« toujours » retenu pour ce projet');
+  assert.ok(!second.asked.includes('check'), '« toujours » retenu pour la session');
   assert.ok(second.e.notes.some(n => /npm run build/.test(n)), 'la vérification a lieu');
   // L'agent change package.json : l'accord ne vaut plus, on redemande.
   const third = setup(d, async (_r, _p, o) => { writeFileSync(join(o.cwd, 'package.json'), JSON.stringify({ scripts: { build: 'node --check a.js' }, x: Math.random() })); writeFileSync(join(o.cwd, 'a.js'), 'let a = 9\n'); return good('ok'); }, { level: 1 });

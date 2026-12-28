@@ -103,7 +103,7 @@ export async function projectMap(cwd: string): Promise<string> {
 /** Ce qui a changé entre deux photos. */
 export async function changesBetween(cwd: string, before: string | null, after: string | null, limit = 60_000): Promise<{ files: string[]; diff: string }> {
   if (!before || !after || before === after) return { files: [], diff: '' };
-  const files = (await git(cwd, 'diff', '--name-only', '-z', before, after, ...ALL)).split('\0').filter(Boolean);
+  const files = (await git(cwd, 'diff', '--no-renames', '--name-only', '-z', before, after, ...ALL)).split('\0').filter(Boolean);
   const diff = await git(cwd, 'diff', before, after, ...ALL);
   return { files, diff: diff.length > limit ? `${files.join('\n')}\n${diff.slice(0, limit)}\n[truncated: read the listed files]` : diff };
 }
@@ -160,7 +160,7 @@ export async function isolate(cwd: string, tree0: string): Promise<Workspace> {
   const save = async () => {
     await git(tree, 'add', '-A', ...ALL);
     // Comparé à la base : les commits faits par l'agent dans sa copie sont inclus.
-    const files = (await git(tree, 'diff', '--cached', '--name-only', '-z', base, ...ALL)).split('\0').filter(Boolean);
+    const files = (await git(tree, 'diff', '--cached', '--no-renames', '--name-only', '-z', base, ...ALL)).split('\0').filter(Boolean);
     if (!files.length) return { files };
     const dir = join(HOME, 'patches');
     mkdirSync(dir, { recursive: true });

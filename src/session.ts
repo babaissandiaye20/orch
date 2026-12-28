@@ -6,7 +6,7 @@ import { look as openPage, PHOTOS } from './browser.js';
 import type { Catalog } from './catalog.js';
 import { runHooks } from './hooks.js';
 import { buildCommand, check, testCommand, type Check } from './checks.js';
-import { activePauses, modelFor, pause, forgetCheck, trustCheck, trustedCheck, type Config } from './config.js';
+import { activePauses, modelFor, pause, type Config } from './config.js';
 import { heartbeat, lastBeat } from './heartbeat.js';
 import { t } from './i18n.js';
 import { isFollowUp } from './local.js';
@@ -351,13 +351,15 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
     // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : hors mode auto, on demande avant.
     // « Toujours » retient la commande pour la suite de la demande ; sans moyen de demander, on ne lance rien.
     // « Toujours » vaut pour ce projet, même après un redémarrage : la question n'est posée qu'une fois.
-    // Hors code source ordinaire, aucun accord passé ne vaut (ni celui de la demande, ni celui du projet), et celui du projet est oublié.
+    // « Toujours » vaut pour la session (jusqu'à la fermeture d'orch ou au changement de projet), rien n'est écrit sur le disque.
+    // Si l'agent touche autre chose que du code source ordinaire, l'accord est oublié et on redemande.
+    const rule = `check: ${command}`, session = env.rules ??= new Set<string>();
     const redefined = !files.every(plainSource);
-    if (redefined) { checkRules.delete(command); forgetCheck(env.cwd, command); }
-    if (!auto && (redefined || (!checkRules.has(command) && !trustedCheck(env.cwd, command)))) {
-      const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], project: true, by: 'orch', title: t().checking(command) }, signal) : { allow: false };
+    if (redefined) { checkRules.delete(command); session.delete(rule); }
+    if (!auto && (redefined || (!checkRules.has(command) && !session.has(rule)))) {
+      const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], by: 'orch', title: t().checking(command) }, signal) : { allow: false };
       if (!r.allow) { hooks.onNote(t().checkSkipped(command)); return undefined; }
-      if (r.remember) { checkRules.add(command); trustCheck(env.cwd, command); }
+      if (r.remember) { checkRules.add(command); session.add(rule); }
     }
     hooks.onNote(t().checking(command));
     const now = await check(command, cwd, signal);
