@@ -64,5 +64,7 @@ export function scoreFor(model: string, s = scores()): ModelScore | null {
   const short = model.replace(/^.*\//, '');
   if (short in s.aliases) { const to = s.aliases[short]; return to ? s.models[to] ?? null : null; }
   const key = norm(short);
-  return s.models[key] ?? s.models[key.replace(/-(free|preview|latest)$/, '')] ?? null;
+  const plain = key.replace(/-(free|preview|latest)$/, '');
+  // Arena ne classe souvent qu'un réglage (« xhigh ») : -high ou -medium prennent la note du modèle ; -low reste estimé.
+  return s.models[key] ?? s.models[plain] ?? (/-(xhigh|high|medium|max)$/.test(plain) ? s.models[plain.replace(/-(xhigh|high|medium|max)$/, '')] ?? null : null);
 }

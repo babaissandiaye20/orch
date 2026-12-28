@@ -723,6 +723,8 @@ test('notes mesurées : alias, nom complet, puis sans suffixe ; elles remplacent
   assert.equal(norm('Claude Sonnet 5.6'), 'claude-sonnet-5-6');
   assert.equal(scoreFor('sonnet')!.power, 2.9);
   assert.equal(scoreFor('glm-5')!.power, 2.2);
+  assert.equal(scoreFor('glm-5-high')!.power, 2.2, 'réglage non classé : note du modèle');
+  assert.equal(scoreFor('glm-5-low'), null, '-low : on garde l’estimation');
   assert.equal(scoreFor('opencode/iceman-free'), null, 'alias à null : pas d’équivalent, on garde l’estimation');
   assert.equal(powerOf('gemini-helium-xhigh'), 1.6, 'nos données démentent le nom : la mesure gagne');
   assert.equal(powerOf('inconnu-mini'), 1.4, 'inconnu partout : estimation par le nom');
