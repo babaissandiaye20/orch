@@ -220,7 +220,8 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
     if (!found.length) return screen.show(null);
     for (const cli of found) proposed.add(cli);
     screen.show({ title: t().pickClis, items: found.map(cli => ({ label: cli, hint: t().addCliHint, value: () => {} })),
-      checks: { checked: found.map(() => false), onDone: chosen => void addClis(found, chosen.map(i => found[i]!)) } });
+      // Échap = « aucune » : la question n'est posée qu'une fois (/clis permet de les ajouter plus tard).
+      checks: { checked: found.map(() => false), onDone: chosen => void addClis(found, chosen.map(i => found[i]!)), onCancel: () => void addClis(found, []) } });
   }
   async function addClis(found: Cli[], chosen: Cli[]): Promise<void> {
     screen.show(null);
@@ -230,7 +231,9 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
       screen.say(t().tryingCli(cli));
       const r = await join1(env.config, cli).catch((e: Error) => ({ ok: false, error: e.message }));
       if (r.ok) { if (!env.available.includes(cli)) env.available.push(cli); screen.say(t().joined(cli)); continue; }
-      screen.fail(t().cliFailed(cli, r.error, ADAPTERS[cli].login));
+      // Client abandonné par son éditeur (gemini → Antigravity) : se reconnecter n'y changerait rien.
+      const retired = /no longer supported|please migrate|deprecated/i.test(r.error);
+      screen.fail(t().cliFailed(cli, r.error, retired ? '' : ADAPTERS[cli].login));
       dismiss(env.config, cli); left = true; // plus de relance à chaque démarrage
     }
     if (left) screen.say(t().canAdd);

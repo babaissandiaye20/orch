@@ -57,7 +57,7 @@ export function Prompt({ active, history, onSubmit, onTab }: { active: boolean; 
 export interface MenuItem<T> { label: string; hint?: string; value: T }
 
 /** Cases à cocher : Espace coche ou décoche, Entrée valide la liste (indices dans `items`). */
-export interface Checks { checked: boolean[]; onDone(chosen: number[]): void }
+export interface Checks { checked: boolean[]; onDone(chosen: number[]): void; /** Échap : sinon on ferme sans rien changer. */ onCancel?(): void }
 
 /** Liste à choisir : flèches, Entrée, Échap ; taper du texte filtre. Avec `checks`, Espace coche. */
 export function Menu<T>({ title, items, loading, checks, onSelect, onCancel }: { title: string; items: MenuItem<T>[]; loading?: string; checks?: Checks; onSelect(value: T): void; onCancel(): void }) {
@@ -69,7 +69,7 @@ export function Menu<T>({ title, items, loading, checks, onSelect, onCancel }: {
   const at = Math.min(index, Math.max(0, shown.length - 1)), size = 12;
   const from = Math.max(0, Math.min(at - 5, shown.length - size));
   useInput((input, key) => {
-    if (key.escape || (key.ctrl && input === 'c')) onCancel();
+    if (key.escape || (key.ctrl && input === 'c')) { checks?.onCancel?.(); onCancel(); }
     else if (checks && key.return) checks.onDone(ticked.flatMap((on, i) => on ? [i] : []));
     else if (checks && input === ' ') { const item = shown[at]; if (item) setTicked(t => t.map((on, i) => i === item.i ? !on : on)); }
     else if (key.return) { const item = shown[at]; if (item) onSelect(item.value); }

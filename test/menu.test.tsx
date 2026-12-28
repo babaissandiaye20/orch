@@ -33,3 +33,15 @@ test('sans cases, Espace filtre comme avant et Entrée choisit', async () => {
   assert.equal(picked, 'mimo');
   ui.unmount();
 });
+
+test('cases à cocher : Échap prévient le panneau (au démarrage = « aucune », plus reposée)', async () => {
+  let cancelled = 0, closed = 0;
+  const ui = render(<Menu title="IA" items={items} checks={{ checked: [false, false, false], onDone: () => {}, onCancel: () => { cancelled++; } }}
+    onSelect={() => {}} onCancel={() => { closed++; }} />);
+  await tick();
+  ui.stdin.write('\u001B');
+  await tick(); await tick();
+  assert.equal(cancelled, 1);
+  assert.equal(closed, 1);
+  ui.unmount();
+});
