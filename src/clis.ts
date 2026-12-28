@@ -21,13 +21,14 @@ export interface Sheet {
   install?: string;
 }
 
+/** Fiches des CLI. Un drapeau qui approuve tout (yolo, force) va dans `auto`, jamais dans `write`. */
 const SHEETS: Record<string, Sheet> = {
   codex: { args: ['exec', '--skip-git-repo-check'], write: ['-s', 'workspace-write', '-'], readonly: ['-s', 'read-only', '-'], model: ['-m', '{model}'], login: 'codex login', install: 'npm install -g @openai/codex' },
   gemini: { args: ['--skip-trust', '-o', 'text', '-p', 'Do the task given above.'], write: ['--approval-mode', 'auto_edit'], auto: ['--approval-mode', 'yolo'], readonly: ['--approval-mode', 'plan'], model: ['-m', '{model}'], login: 'gemini' },
   qwen: { args: ['-p', 'Do the task given above.'], write: ['--approval-mode', 'auto-edit'], auto: ['--approval-mode', 'yolo'], readonly: ['--approval-mode', 'plan'], model: ['-m', '{model}'], login: 'qwen' },
-  kimi: { args: ['-p', '--stdin', '--output-format', 'text'], write: ['--yolo'], auto: ['--auto'], readonly: ['--plan'], model: ['-m', '{model}'], login: 'kimi login' },
+  kimi: { args: ['-p', '--stdin', '--output-format', 'text'], write: [], auto: ['--yolo'], readonly: ['--plan'], model: ['-m', '{model}'], login: 'kimi login' },
   mimo: { args: ['run'], readonly: ['--agent', 'plan'], model: ['-m', '{model}'], login: 'mimo auth login' },
-  'cursor-agent': { args: ['-p', '--output-format', 'text', '{prompt}'], write: ['--force'], model: ['--model', '{model}'], login: 'cursor-agent login' },
+  'cursor-agent': { args: ['-p', '--output-format', 'text', '{prompt}'], write: [], auto: ['--force'], model: ['--model', '{model}'], login: 'cursor-agent login' },
   pi: { args: ['-p', '--no-session'], readonly: ['--tools', 'read,grep,find,ls'], model: ['--model', '{model}'], login: 'pi' },
   goose: { args: ['run', '--no-session', '-q', '-i', '-'], model: ['--model', '{model}'], login: 'goose configure' },
 };

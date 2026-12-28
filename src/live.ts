@@ -1,5 +1,6 @@
 /** Conversation à double sens avec une CLI : elle demande une permission, l'utilisateur répond, elle continue. */
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { lstatSync, realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { ADAPTERS, type Mode } from './adapters.js';
 import { forAcp, type Servers } from './mcp.js';
 import type { Cli } from './types.js';
@@ -27,7 +28,22 @@ type Talk = (message: any) => unknown;
 interface Live { args(model: string, mode: Mode): string[]; open(line: Line): Talk }
 
 const REFUSED = 'The user refused. Do not try to do the same thing another way: continue with the rest of the task, and say what was not done.';
-const inside = (dir: string, path: string) => { const r = relative(dir, path); return r === '' || (!isAbsolute(r) && r !== '..' && !r.startsWith(`..${sep}`)); };
+const within = (dir: string, path: string) => { const r = relative(dir, path); return r === '' || (!isAbsolute(r) && r !== '..' && !r.startsWith(`..${sep}`)); };
+/** Chemin réel, liens symboliques suivis ; pour un fichier pas encore créé, celui de son plus proche parent existant. Null si un lien est cassé. */
+export function real(path: string): string | null {
+  let at = path, rest: string[] = [];
+  for (;;) {
+    try { return join(realpathSync(at), ...rest); } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') return null;
+      try { lstatSync(at); return null; } catch { /* absent : on remonte */ } // présent mais irrésolu = lien cassé
+      const up = dirname(at);
+      if (up === at) return null;
+      rest = [basename(at), ...rest]; at = up;
+    }
+  }
+}
+/** Un lien symbolique dans le projet ne doit pas faire sortir l'agent du dossier autorisé. */
+export const inside = (dir: string, path: string) => { const d = real(dir), p = real(path); return Boolean(d && p && within(d, p)); };
 
 const claude: Live = {
   args: (model, mode) => [...ADAPTERS.claude.args(model, mode, ''), '--input-format', 'stream-json', '--permission-prompt-tool', 'stdio'],

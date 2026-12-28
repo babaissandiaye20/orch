@@ -78,8 +78,9 @@ export const ADAPTERS: Record<Cli, Adapter> = {
   opencode: {
     stdin: true,
     // --standalone : sans lui, le travail se fait dans un service de fond que l'arrêt n'atteint pas.
-    args: (model, { readonly }) => ['run', '--standalone', '--format', 'json',
-      ...(readonly ? ['--agent', 'plan'] : ['--auto']), ...(model === 'default' ? [] : ['-m', model])],
+    // --auto approuve tout, commandes comprises : seulement si l'utilisateur a choisi le mode auto.
+    args: (model, { readonly, auto }) => ['run', '--standalone', '--format', 'json',
+      ...(readonly ? ['--agent', 'plan'] : auto ? ['--auto'] : []), ...(model === 'default' ? [] : ['-m', model])],
     parse(d) {
       if (d.type === 'tool_use') return [activity(describeTool(d.part?.tool ?? 'tool', d.part?.state?.input))];
       if (d.type === 'text') return [{ type: 'text', text: d.part?.text ?? '' }];

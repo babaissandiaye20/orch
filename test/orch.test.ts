@@ -649,3 +649,21 @@ test('la rotation départage des égaux mais ne fait pas passer un faible devant
   assert.equal(order[0], 'sonnet-4.5', 'égal en compétence et moins utilisé : il passe devant');
   assert.ok(order.indexOf('sonnet') < order.indexOf('flash'), 'le faible reste derrière le fort, même très utilisé');
 });
+
+test('permission : un lien symbolique ne fait pas sortir du dossier autorisé', async () => {
+  const { inside } = await import('../src/live.js');
+  const { symlinkSync } = await import('node:fs');
+  const root = mkdtempSync(join(tmpdir(), 'orch-l-')), project = join(root, 'p'), outside = join(root, 'secret');
+  mkdirSync(project); mkdirSync(outside); symlinkSync(outside, join(project, 'lien'));
+  assert.equal(inside(project, join(project, 'a.txt')), true, 'fichier à créer dans le projet');
+  assert.equal(inside(project, join(project, 'lien', 'x')), false, 'le lien mène hors du projet');
+  symlinkSync(join(root, 'nulle-part'), join(project, 'casse'));
+  assert.equal(inside(project, join(project, 'casse')), false, 'lien cassé : on demande');
+  rmSync(root, { recursive: true });
+});
+
+test('vérification : un fichier qui définit la commande lancée est repéré', async () => {
+  const { BUILD_FILES } = await import('../src/session.js');
+  for (const f of ['package.json', 'web/package.json', 'mvnw', 'pom.xml', 'vite.config.ts', '.mvn/wrapper/maven-wrapper.properties']) assert.ok(BUILD_FILES.test(f), f);
+  for (const f of ['src/app.ts', 'README.md', 'package-lock.json']) assert.ok(!BUILD_FILES.test(f), f);
+});
