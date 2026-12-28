@@ -6,7 +6,7 @@ import { look as openPage, PHOTOS } from './browser.js';
 import type { Catalog } from './catalog.js';
 import { runHooks } from './hooks.js';
 import { buildCommand, check, testCommand, type Check } from './checks.js';
-import { activePauses, modelFor, pause, trustCheck, trustedCheck, type Config } from './config.js';
+import { activePauses, modelFor, pause, forgetCheck, trustCheck, trustedCheck, type Config } from './config.js';
 import { heartbeat, lastBeat } from './heartbeat.js';
 import { t } from './i18n.js';
 import { isFollowUp } from './local.js';
@@ -37,8 +37,11 @@ export interface AgentView {
   run?: number;
 }
 /** « ask » : approuver avant d'écrire ; « edits » : appliquer sans demander ; « plan » : proposer sans écrire ; « auto » : tout permettre. */
-/** Fichiers qui décident de ce qu'exécute une vérification : les modifier annule un « toujours » donné avant. */
-const BUILD_DEFINITION = /(^|\/)(package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Makefile|pom\.xml|build\.gradle(\.kts)?|settings\.gradle(\.kts)?|gradlew(\.bat)?|mvnw(\.cmd)?|Cargo\.toml|build\.rs|pyproject\.toml|setup\.py|setup\.cfg|tox\.ini|noxfile\.py|go\.mod|composer\.json|Gemfile|Rakefile|[\w.-]*\.config\.[cm]?[jt]s|tsconfig[\w.-]*\.json|\.npmrc)$/i;
+/** « Toujours » ne couvre que du code source ordinaire. Tout autre fichier (configuration, scripts, wrappers, build…) peut changer
+ *  ce qu'exécute la vérification : on redemande. Liste de fichiers permis plutôt que d'interdits, pour ne rien oublier. */
+const PLAIN_SOURCE = /\.(tsx?|jsx?|mjs|cjs|vue|svelte|py|java|kt|go|rs|rb|php|cs|swift|dart|c|h|cpp|hpp|css|scss|less|html|md|mdx|txt|svg|png|jpe?g|webp|gif|json)$/i;
+const NOT_PLAIN = /(^|\/)(scripts|bin|\.mvn|gradle|buildSrc|\.cargo|\.husky|\.github|tools)\/|(^|\/)([^/]*\.config\.[^/]+|[^/]*rc(\.\w+)?|package(-lock)?\.json|tsconfig[^/]*\.json|composer\.json|setup\.py|conftest\.py|noxfile\.py|build\.rs|manage\.py)$/i;
+const plainSource = (f: string) => PLAIN_SOURCE.test(f) && !NOT_PLAIN.test(f);
 
 export const MODES = ['ask', 'edits', 'plan', 'auto'] as const;
 export type WorkMode = (typeof MODES)[number];
@@ -327,8 +330,8 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
     if (criteria.length) hooks.onNote(t().criteriaAre(criteria.map((c, i) => `${i + 1}) ${c}`).join('  ')));
   }
 
-  // Un travail difficile passe toujours par le planificateur, même demandé en une phrase.
-  const share = decision.parallel || (decision.level === 3 && !readonly);
+  // Dès le niveau 2, le planificateur est consulté : c'est lui qui juge, après avoir lu le projet, si plusieurs agents vont plus vite.
+  const share = decision.parallel || (decision.level >= 2 && !readonly);
   const outcome = (team || (share && !planning && !options.single && config.maxParallel > 1) ? await together() : null) ?? await alone();
   let { files, diff } = await changesBetween(cwd, before, await snapshot(cwd));
   outcome.files = files;
@@ -348,9 +351,10 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
     // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : hors mode auto, on demande avant.
     // « Toujours » retient la commande pour la suite de la demande ; sans moyen de demander, on ne lance rien.
     // « Toujours » vaut pour ce projet, même après un redémarrage : la question n'est posée qu'une fois.
-    // L'accord retenu ne vaut plus si l'agent a touché ce qui définit la commande (scripts, wrappers, configuration du build).
-    const redefined = files.some(f => BUILD_DEFINITION.test(f));
-    if (!auto && !checkRules.has(command) && (redefined || !trustedCheck(env.cwd, command))) {
+    // Hors code source ordinaire, aucun accord passé ne vaut (ni celui de la demande, ni celui du projet), et celui du projet est oublié.
+    const redefined = !files.every(plainSource);
+    if (redefined) { checkRules.delete(command); forgetCheck(env.cwd, command); }
+    if (!auto && (redefined || (!checkRules.has(command) && !trustedCheck(env.cwd, command)))) {
       const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], project: true, by: 'orch', title: t().checking(command) }, signal) : { allow: false };
       if (!r.allow) { hooks.onNote(t().checkSkipped(command)); return undefined; }
       if (r.remember) { checkRules.add(command); trustCheck(env.cwd, command); }
@@ -419,7 +423,8 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
   };
   await ownChecks();
 
-  if (verify && !onlyNotes() && (files.length || (!before && (decision.role === 'design' || decision.role === 'logic')))) {
+  // Sans copie, orch ne voit pas les fichiers changés : le superviseur relit quand même tout travail qui pouvait écrire.
+  if (verify && !onlyNotes() && (files.length || !before)) {
     // Le superviseur est de préférence une autre CLI que les auteurs.
     const all = routesFor('review', Math.max(decision.level, 2) as Level, [], {}), others = all.filter(r => !outcome.by.includes(`${r.cli} (`));
     // Une seule CLI installée : un autre modèle, sinon le même dans une session neuve, vaut mieux que rien ; on le dit.

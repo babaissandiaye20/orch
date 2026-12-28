@@ -32,6 +32,8 @@ export interface Config {
   browser: boolean;
   /** Serveurs MCP de Claude Code partagés avec les autres IA. */
   mcp: string[];
+  /** Fichier audio joué quand un agent attend ta réponse (sinon le bip du terminal). */
+  sound?: string;
 }
 
 export const DEFAULTS: Config = {
@@ -97,6 +99,12 @@ export const saveConfig = (config: Config) => writeJson(configPath(), config);
 const trustPath = () => join(HOME, 'trusted-checks.json');
 export function trustedCheck(project: string, command: string): boolean {
   return (readJson<Record<string, string[]>>(trustPath(), {})[project] ?? []).includes(command);
+}
+export function forgetCheck(project: string, command: string): void {
+  const all = readJson<Record<string, string[]>>(trustPath(), {});
+  if (!all[project]?.includes(command)) return;
+  all[project] = all[project]!.filter(c => c !== command);
+  writeJson(trustPath(), all);
 }
 export function trustCheck(project: string, command: string): void {
   const all = readJson<Record<string, string[]>>(trustPath(), {});

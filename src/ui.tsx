@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ring } from './sound.js';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { Box, Static, Text, useApp, useInput } from 'ink';
@@ -162,7 +163,7 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
       gone.addEventListener('abort', leave, { once: true });
       setViewing(false);
       void runHooks('waiting', env.cwd, env.cwd, controller.signal);
-      process.stdout.write('\x07'); // un agent attend : sonnerie du terminal
+      ring(env.config.sound); // un agent attend : ton son, sinon la sonnerie du terminal
       setQuestions(q => [...q, { id, question, answer }]);
     });
     const approve = (change: Change) => new Promise<Answer>(done => {

@@ -296,7 +296,7 @@ test('« continue » reprend la dernière vraie demande, ou le dit quand il n’
 
 test('une simple note : ni compilation ni superviseur', async () => {
   let calls = 0;
-  const r = await setup(repo(), async (_r, _p, o) => { calls++; writeFileSync(join(o.cwd, 'note.md'), 'x'); return good('noté'); }, {}).run();
+  const r = await setup(repo(), async (_r, p, o) => { if (p.startsWith('You are the planner')) return good('[]'); calls++; writeFileSync(join(o.cwd, 'note.md'), 'x'); return good('noté'); }, {}).run();
   assert.equal(calls, 1);
   assert.deepEqual(r.files, ['note.md']);
 });
@@ -600,9 +600,9 @@ test('sans git : approbation, plusieurs agents, et aucun .git créé chez l’ut
   const d = folder();
   writeFileSync(join(d, 'a.txt'), 'a\n'); writeFileSync(join(d, '.env'), 'SECRET=1\n');
   mkdirSync(join(d, 'node_modules/x'), { recursive: true }); writeFileSync(join(d, 'node_modules/x/i.js'), '');
-  let name = 'b.txt';
+  let name = 'b.txt', split = false;
   const start: Launch = async (_r, prompt, o) => {
-    if (prompt.startsWith('You are the planner')) return good('[{"title":"un","task":"UN","files":["un.txt"]},{"title":"deux","task":"DEUX","files":["deux.txt"]}]');
+    if (prompt.startsWith('You are the planner')) return good(split ? '[{"title":"un","task":"UN","files":["un.txt"]},{"title":"deux","task":"DEUX","files":["deux.txt"]}]' : '[]');
     if (prompt.startsWith('You are the supervisor')) return good('{"ok": true, "problems": []}');
     assert.notEqual(o.cwd, d);
     assert.ok(existsSync(join(o.cwd, 'a.txt')) && !existsSync(join(o.cwd, '.env')));
@@ -614,10 +614,11 @@ test('sans git : approbation, plusieurs agents, et aucun .git créé chez l’ut
   assert.deepEqual([shown, refused.files, existsSync(join(d, 'b.txt'))], [[['b.txt']], [], false]);
   await setup(d, start, {}).run();
   assert.ok(existsSync(join(d, 'b.txt')));
+  split = true;
   assert.deepEqual((await setup(d, start, { parallel: true }).run()).files, ['deux.txt', 'un.txt']);
   assert.ok(!existsSync(join(d, '.git')) && existsSync(join(d, '.env')));
   // Un vrai dépôt créé ensuite prend le relais.
-  git(d, 'init', '-q'); writeFileSync(join(d, '.gitignore'), '.env\nnode_modules\n'); name = 'c.txt';
+  git(d, 'init', '-q'); writeFileSync(join(d, '.gitignore'), '.env\nnode_modules\n'); name = 'c.txt'; split = false;
   assert.deepEqual((await setup(d, start, {}).run()).files, ['c.txt']);
   assert.equal(git(d, 'worktree', 'list').trim().split('\n').length, 1);
 });
