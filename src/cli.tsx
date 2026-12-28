@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+
+// node:sqlite est encore signalé « expérimental » par Node 22 ; ce message casserait l'affichage.
+process.removeAllListeners('warning');
+process.on('warning', w => { if (w.name !== 'ExperimentalWarning') console.error(w.message); });
+
+import { chmodSync, mkdirSync } from 'node:fs';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
+import { HOME, loadConfig, hasConfig } from './config.js';
+import { setLanguage, t } from './i18n.js';
+
+// Node abandonne chaque adresse après 250 ms : trop peu sur une connexion lointaine ou chargée.
+setDefaultAutoSelectFamilyAttemptTimeout(5000);
+
+async function main(): Promise<number> {
+  mkdirSync(HOME, { recursive: true, mode: 0o700 });
+  chmodSync(HOME, 0o700); // historique et clés : réservés à l'utilisateur
+  setLanguage(loadConfig().language);
+  if (process.env.ORCH_DEPTH) { console.error(t().nested); return 4; }
+  const { registerClis, knownClis } = await import('./clis.js');
+  const unreadable = registerClis();
+  if (unreadable.length) console.error(t().badSheet(unreadable.join(', ')));
+  const { values: v, positionals } = parseArgs({ allowPositionals: true, options: {
+    cli: { type: 'string' }, model: { type: 'string' }, role: { type: 'string' }, level: { type: 'string' },
+    plan: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' }, why: { type: 'boolean' }, solo: { type: 'boolean' }, 'no-verify': { type: 'boolean' }, auto: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
+  if (v.help) { console.log(t().usage); return 0; }
+
+  const [{ ROLES }, { installed }] = await Promise.all([import('./types.js'), import('./runner.js')]);
+  const cli = v.cli === 'kiro' ? 'kiro-cli' : v.cli;
+  if (cli && !knownClis().includes(cli as never)) throw new Error(t().badCli(cli, knownClis().join(', ')));
+  if (v.model && !cli) throw new Error(t().modelNeedsCli);
+  if (v.role && !(v.role in ROLES)) throw new Error(t().badRole(v.role, Object.keys(ROLES).join(', ')));
+  if (v.level && !['1', '2', '3'].includes(v.level)) throw new Error(t().badLevel);
+  // Un signal doit passer par « exit », qui arrête les agents lancés.
+  for (const s of ['SIGTERM', 'SIGHUP'] as const) process.on(s, () => process.exit(143));
+
+  const command = positionals.length === 1 ? positionals[0] : undefined;
+  const { connect } = await import('./connect.js');
+  if (command === 'connect') return connect();
+  const interactive = !positionals.length;
+  if (interactive && !(process.stdin.isTTY && process.stdout.isTTY)) { console.log(t().usage); return 2; }
+  if (interactive && !hasConfig()) { console.log(t().firstRun); if (await connect()) return 1; }
+
+  const config = loadConfig();
+  const available = config.enabled.filter(installed);
+  const { statusText } = await import('./status.js');
+  if (command === 'status') { console.log(statusText({ available, config })); return 0; }
+
+  const [{ Catalog, skillDirs }, { Journal }, { runRequest }] = await Promise.all([import('./catalog.js'), import('./journal.js'), import('./session.js')]);
+  const cwd = process.cwd(), dirs = skillDirs(cwd, config.skillDirs);
+  const catalog = new Catalog(), journal = new Journal(cwd);
+  const options = { ...(cli && { cli }), ...(v.model && { model: v.model }), ...(v.role && { role: v.role }), ...(v.level && { level: Number(v.level) }),
+    mode: v.auto ? 'auto' : v.plan ? 'plan' : v.yes ? 'edits' : 'ask', ...(v.why && { why: true }), ...(v.solo && { single: true }), ...(v['no-verify'] && { noVerify: true }) } as import('./session.js').Options;
+  const env = { cwd, config, catalog, dirs, available, journal };
+
+  if (command === 'doctor') {
+    const { doctor, doctorText } = await import('./doctor.js');
+    catalog.sync(dirs);
+    const { sections } = await doctor(env);
+    console.log(doctorText(sections));
+    return sections.some(s => s.lines.some(l => l.ok === false)) ? 1 : 0;
+  }
+  if (interactive) {
+    catalog.sync(dirs);
+    const [{ render }, { App }] = await Promise.all([import('ink'), import('./ui.js')]);
+    await render(<App env={env} journal={journal} initial={options} />, { exitOnCtrlC: false }).waitUntilExit();
+    return 0;
+  }
+  const { askJev, jevAvailable } = await import('./jev.js');
+  catalog.refresh(dirs, jevAvailable() ? askJev : null).catch(e => console.error(`• ${t().catalogError((e as Error).message)}`));
+  const controller = new AbortController();
+  process.once('SIGINT', () => controller.abort());
+  const isTeam = positionals[0] === 'team' && positionals.length <= 2;
+  let task = isTeam ? positionals[1] ?? '' : positionals.join(' ');
+  const seen = new Map<number, string>();
+  const { runHooks } = await import('./hooks.js');
+  if (!options.why) await runHooks('start', cwd, cwd, controller.signal, { ORCH_TASK: task });
+  const hooks: import('./session.js').Hooks = {
+    onNote: note => console.error(`• ${note}`),
+    // Sans personne pour répondre (script, CI), rien n'est appliqué : le travail est gardé et son chemin affiché.
+    approve: async ({ diff }) => {
+      if (!process.stdin.isTTY || !process.stderr.isTTY) return 'refuse';
+      const { createInterface } = await import('node:readline/promises');
+      const { wrap } = await import('./views.js');
+      console.error(wrap(diff.split('\n').map(text => ({ text })), 10_000).map(l => l.text).join('\n'));
+      const ask = createInterface({ input: process.stdin, output: process.stderr });
+      try { return /^(y|yes|o|oui)$/i.test((await ask.question(t().applyNow, { signal: controller.signal })).trim()) ? 'accept' : 'refuse'; }
+      catch { return 'refuse'; } finally { ask.close(); }
+    },
+    onAgents: agents => agents.forEach(a => {
+      const line = `${a.status} ${a.route?.cli ?? ''} ${a.activity}`;
+      if (seen.get(a.id) !== line) { seen.set(a.id, line); console.error(`  [${a.id}] ${line}`); }
+    }),
+  };
+  if (isTeam) {
+    const [{ runTeam }, { runGoal }] = await Promise.all([import('./team.js'), import('./follow.js')]);
+    const show = { ...hooks, onRound: (done: string, o: import('./session.js').Outcome) => { console.log(`${o.output}\n`); console.error(`— ${o.by}`); journal.add({ task: done, by: o.by, output: o.output, files: o.files }); } };
+    const build = await runTeam(task, options, env, controller.signal, show);
+    if (build) await runGoal(build, () => journal.last(), () => options, env, controller.signal, show);
+    await runHooks('done', cwd, cwd, controller.signal, { ORCH_TASK: task });
+    return build ? 0 : 1;
+  }
+  const { output, by, files } = await runRequest(task, journal.last(), options, env, controller.signal, hooks);
+  console.log(output);
+  console.error(`— ${by}`);
+  if (!options.why) { journal.add({ task, by, output, files }); await runHooks('done', cwd, cwd, controller.signal, { ORCH_TASK: task }); }
+  return 0;
+}
+
+main().then(code => process.exit(code), (e: Error) => { console.error(`✗ ${e.message}`); process.exit(1); });

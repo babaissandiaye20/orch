@@ -1,0 +1,124 @@
+# orch
+
+One terminal interface for **Claude Code, OpenCode, Kiro and Antigravity**, plus the providers you add (OpenRouter, Groq, Mistral…).
+Describe your task: `orch` picks the skills, the CLI and the model, runs one or several agents, then has another AI check the result.
+
+## Install
+
+You need Node.js 22.13 or later, git, and at least one of the CLIs signed in to your own account.
+
+```sh
+npm install -g @babaissandiaye20/orch
+orch connect   # tests your CLIs and chooses their models
+orch           # opens the interface
+```
+
+From the sources: `git clone https://github.com/babaissandiaye20/orch && cd orch && npm install && npm run build && npm install -g .`
+
+### Understanding your task
+
+`orch` needs to know the type of work, its difficulty and which skills would help. It uses the first of these that you have:
+
+1. **Jev**, if you add a TypeSafe key in `/settings`: the most precise choice of skills. Optional.
+2. **Your own cheapest AI**: one short question. Skills are then found by a search on your computer.
+3. **Local analysis**, without any AI: instant, but less precise. Used if the AI does not answer, for simple tasks, or if you choose it in `/settings`.
+
+One CLI is enough. With a single CLI, the check is done by another of its models, or in a fresh session, and `orch` tells you so.
+
+## Providers
+
+`/provider` adds a provider: paste its API key, see its models (free and paid, with prices), and choose free only or paid too. `orch` then tests its favourite models for real, because a key being present does not prove that it works. Provider models run through OpenCode, which gives them file tools.
+
+## How a task is placed
+
+The scheduler follows the ideas of [kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/). It does not need Kubernetes.
+
+| Kubernetes | orch |
+|---|---|
+| Node | a CLI with a model |
+| Pod | a task: type, difficulty, skills |
+| Filter | installed, not paused, able to do this type of task |
+| Score | difficulty 40, relevance 30, past success 30, rotation 40, load 25, price 10, own skills 5 |
+| Taint with an expiry | pause after a used-up quota, a refused key or an unknown model |
+| Readiness probe | a real question sent to the model |
+| Node heartbeat | every 5 minutes: sign-in and model list, without tokens; a paused AI gets a real question and returns as soon as it answers |
+| `nodeName` | `/model`: your choice is never overridden |
+
+Each model is rated on its own: its power (1 to 3) is estimated from its models.dev card and its name, so a small or "flash" model is never treated as a frontier one, even when it sits in the "hard" slot of a CLI. Relevance is the CLI's rank for the task type, scaled by that power.
+
+Rotation shares the work, but only between models close enough to the best one: 60 % of its competence for an easy task (free OpenCode models, agy… all take turns), 80 % for a medium one, 95 % for a hard one. A weaker model never jumps ahead of a stronger one on a hard task.
+
+`/why` shows the scores without running anything. `/status` shows the nodes, `/check` asks each of their models a real question.
+
+## You approve before your project changes
+
+Agents work in a **protected copy** of your folder, with or without git. `orch` compiles it, another AI reviews it, then you see the changes file by file and accept, refuse, or ask for a correction. You can run the tests from that screen. Refused or interrupted work is kept as a patch.
+
+| Mode (Shift+Tab) | |
+|---|---|
+| ask (default) | you approve the changes |
+| accept | changes are applied without asking |
+| plan | an agent proposes a plan and changes nothing |
+| auto (`/mode` only) | any command is allowed, changes are applied without asking |
+
+Press **Tab** to see the agents while they work: ←→ to switch, `d` for what each one has changed.
+
+When a Claude Code or Kiro agent wants to run a command that is not already allowed, `orch` shows you the exact command: yes, always in this session, no, or no with an instruction. The agent waits, then continues. Antigravity refuses such commands by itself, and OpenCode runs them without asking.
+
+The copy is not a sandbox: a command run by an agent can still reach the rest of your computer. `orch` warns you if the project itself changed during the work. 
+
+No git in the folder? Nothing to do: `orch` keeps its own copy in `~/.config/orch/shadow` and creates no `.git` in your folder. `.env` files, `node_modules` and what your `.gitignore` lists are left out. Run `git init` whenever you like: `orch` then uses your repository. Only your home folder, very big folders (over 20,000 files or 500 MB) and folders holding several projects are not copied: `orch` asks where to work first. `/forget` also deletes these copies.
+
+## What else it does
+
+- **Skills**: one catalog for all CLIs, Claude Code plugins included, updated when you add a skill. One skill per aspect of the task.
+- **Several agents**: independent parts run at the same time, each in its own git worktree, then the changes are merged. On a conflict nothing is overwritten: the patch is kept and its path shown.
+- **Supervisor**: for medium and hard tasks that change files, another CLI (when you have one) looks for gaps and faked results (hard-coded values, invented data, weakened tests) and can ask for a fix. It reads the code; the compilation is run by `orch` itself.
+- **Goes to the end**: after you accept a round, `orch` starts the next one with what remains of your request, and shares it between several agents when it can. It stops when you refuse, when nothing changes any more, or after 8 rounds.
+- **Uses all your AIs**: the one that worked the most in the last 24 hours gives its place to the others; hard tasks still go to the strongest. Free OpenCode models are discovered and replace each other.
+- **You see everything**: files added (+), changed (~) or deleted (−) while the agent works, tokens or credits per agent, totals in `/usage`.
+- **Survives failures**: a network error is retried (3 tries, growing delays); without internet it waits up to 15 minutes and resumes; an agent that stays silent is stopped and replaced; the number of simultaneous agents follows the free memory.
+- **Memory per project**: each agent gets the history of what the others did.
+- **Sessions**: `/history` lists the conversations of the current folder, git or not, in every CLI; *Other folders* opens the rest, folder by folder. Read one, continue it in its own CLI, or give it to `orch` as context. Session files are only read, never changed.
+- **Languages**: English and French, in `/settings`.
+
+## Start a project with a team
+
+`/team your idea` (or `orch team "your idea"`) has roles write short documents in `docs/team`, before any code:
+
+1. the **analyst** writes the needs and their acceptance criteria → you approve or correct;
+2. the **database designer** and the **UI/UX designer** work at the same time from the approved needs;
+3. another agent reads all the documents once. If two of them contradict each other, only the roles concerned answer and correct theirs: at most 3 questions, a single round → you approve;
+4. the development starts from the approved documents, with the usual checks.
+
+- Correct a document by hand, then `/team`: only what depends on it is written again.
+- Each role is a file in `~/.config/orch/team`: edit it, delete it, or add yours (`title`, `writes`, `after`, `role`, `skills`, then the instructions). Skills are chosen for each role as for any task; those you name are always used.
+- For a small task, do not use a team: one agent is faster and cheaper.
+
+## Add your own tools
+
+- **AIs.** orch proposes any known CLI it finds at startup (Codex, Gemini, Qwen, Kimi, MiMo, Cursor, Pi, Goose). `/clis` adds or removes one. For another CLI, describe it in `~/.config/orch/clis.json`: `{ "mine": { "args": ["run"], "readonly": ["--plan"], "model": ["-m", "{model}"] } }`.
+- **MCP servers.** Put them in `~/.config/orch/mcp.json` (same format as Claude Code, `${VARIABLE}` allowed): Claude, OpenCode and Kiro receive them when they start. `/mcp` opens each server, says why it fails, and shares those of Claude Code. Antigravity keeps its own list (`agy mcp add`). Kiro receives them only in the modes where it can ask you; OpenCode uses their tools without asking. A project's `.mcp.json` is not passed on by orch.
+- **Hooks.** `~/.config/orch/hooks.json` runs your commands at `start`, `beforeApproval`, `waiting`, `applied` and `done`: `{ "beforeApproval": ["npm run lint"] }`. A failing `beforeApproval` is sent back to the agent.
+- **Pages.** When a web page changes, orch opens it in headless Chrome or Chromium, sends its errors back to the agent and keeps a screenshot in `~/.config/orch/captures`.
+
+## Keep it healthy
+
+- `/doctor` (or `orch doctor`): computer, AIs, MCP servers, skills and settings, checked without tokens, with what to do for each problem.
+- `/update`: new versions are looked up once a day and proposed; each CLI installs its own.
+- `/reload`: reads skills and CLIs again. Hooks and MCP servers are read at each use.
+
+## Privacy and security
+
+- With a TypeSafe key, your requests and the descriptions of your skills are sent to TypeSafe. The CLIs send your requests to their own providers, as usual.
+- Keys pasted in `orch` are stored in plain text in `~/.config/orch/keys.json`, readable only by your user, and passed to OpenCode through the environment. OpenCode and the commands it runs can read them.
+- The history is stored in plain text in `~/.config/orch`. `/forget` deletes it for the current project.
+- The protected copy shares `node_modules` with your project, to build and test without reinstalling: a package that an agent installs or removes there also changes in your project. The copy guards your files; it is not a sandbox against a hostile program.
+- `orch` runs the official programs unmodified and does not read how they sign in. To list or share MCP servers, it does read those of Claude Code in `~/.claude.json`, keys included; a server you share is passed with its keys to OpenCode and Kiro.
+- Claude Code agents can also run the usual build and test commands (`npm test`, `go test`…). The `auto` mode allows any command. OpenCode always runs with `--auto` when it has to write.
+
+## Develop
+
+`npm test`. To add a CLI: its name in `src/types.ts`, its adapter in `src/adapters.ts`, its models in `src/config.ts`. To add a language: `src/i18n.ts`.
+
+Independent project, not affiliated with Anthropic, AWS, Google or OpenCode.

@@ -1,0 +1,117 @@
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+import type { Language } from './i18n.js';
+import type { Cli, Level, Role, Route } from './types.js';
+
+export const HOME = process.env.ORCH_HOME ?? join(homedir(), '.config', 'orch');
+
+export interface Config {
+  /** CLI utilisables ; les autres ne sont jamais lancées. */
+  enabled: Cli[];
+  /** Par rôle, de la plus pertinente à la moins pertinente. */
+  order: Record<Role, Cli[]>;
+  /** Par CLI : modèle pour une tâche simple, moyenne, difficile. */
+  models: Record<Cli, [string, string, string]>;
+  /** Skills toujours chargés pour un rôle. */
+  requiredSkills: Partial<Record<Role, string[]>>;
+  /** Dossiers de skills en plus de ceux des CLI. */
+  skillDirs: string[];
+  language: Language;
+  /** Sans Jev : « ai » demande à l'IA la moins chère de l'utilisateur, « local » n'attend personne. */
+  understanding: 'ai' | 'local';
+  /** Providers utilisés à travers OpenCode. Absent = désactivé. */
+  providers: Record<string, { paid: boolean; first: boolean }>;
+  /** Prix de sortie maximum d'un modèle payant, en $ par million de tokens. */
+  maxPrice: number;
+  maxParallel: number;
+  timeoutMinutes: number;
+  /** CLI que l'utilisateur ne veut pas : elles ne sont plus proposées. */
+  declined: Cli[];
+  /** Regarder les pages modifiées dans Chromium. */
+  browser: boolean;
+  /** Serveurs MCP de Claude Code partagés avec les autres IA. */
+  mcp: string[];
+}
+
+export const DEFAULTS: Config = {
+  enabled: ['claude', 'opencode', 'kiro-cli', 'agy'],
+  order: {
+    architecture: ['claude', 'agy', 'kiro-cli', 'opencode'],
+    logic: ['claude', 'kiro-cli', 'agy', 'opencode'],
+    design: ['claude', 'agy', 'kiro-cli', 'opencode'],
+    quick: ['claude', 'kiro-cli', 'opencode', 'agy'],
+    review: ['claude', 'kiro-cli', 'agy', 'opencode'],
+    research: ['claude', 'agy', 'kiro-cli', 'opencode'],
+  },
+  models: {
+    claude: ['haiku', 'sonnet', 'opus'],
+    opencode: ['opencode/flint-v1.1-free', 'opencode/deepseek-v4.1-flash-free', 'opencode/deepseek-v4.1-flash-free'],
+    'kiro-cli': ['qwen3-coder-next', 'claude-sonnet-4.5', 'claude-sonnet-4.5'],
+    agy: ['gemini-4-hydrogen-low', 'gemini-4-hydrogen-high', 'gemini-helium-xhigh'],
+  },
+  requiredSkills: {},
+  skillDirs: [],
+  language: 'en',
+  understanding: 'ai',
+  providers: {},
+  maxPrice: 15,
+  maxParallel: 4,
+  timeoutMinutes: 30,
+  declined: [],
+  browser: true,
+  mcp: [],
+};
+
+export const configPath = () => join(HOME, 'config.json');
+export const hasConfig = () => existsSync(configPath());
+
+export function readJson<T>(path: string, fallback: T): T {
+  if (!existsSync(path)) return fallback;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as T;
+  } catch (e) {
+    throw new Error(`Unreadable file: ${path} (${(e as Error).message})`);
+  }
+}
+
+/** Écrit puis renomme : une coupure ne laisse jamais un fichier à moitié écrit. */
+export function writeJson(path: string, value: unknown): void {
+  mkdirSync(dirname(path), { recursive: true });
+  const tmp = `${path}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
+  renameSync(tmp, path);
+}
+
+export function loadConfig(): Config {
+  const saved = readJson<Partial<Config>>(configPath(), {});
+  return {
+    ...DEFAULTS, ...saved,
+    order: { ...DEFAULTS.order, ...saved.order },
+    models: { ...DEFAULTS.models, ...saved.models },
+  };
+}
+export const saveConfig = (config: Config) => writeJson(configPath(), config);
+
+/** Nœuds en pause (quota, clé refusée…). Clé : "cli", "cli:modèle" ou "opencode:provider/*". */
+const pausesPath = () => join(HOME, 'pauses.json');
+export function activePauses(now = Date.now()): Record<string, number> {
+  const all = readJson<Record<string, number>>(pausesPath(), {});
+  return Object.fromEntries(Object.entries(all).filter(([, until]) => until > now));
+}
+export function pause(key: string, until: number): void {
+  writeJson(pausesPath(), { ...activePauses(), [key]: until });
+}
+/** Lève les pauses d'un provider dont la clé vient de changer. */
+export function unpause(prefix: string): void {
+  writeJson(pausesPath(), Object.fromEntries(Object.entries(activePauses()).filter(([k]) => !k.startsWith(prefix))));
+}
+/** Lève une pause précise : cette IA vient de répondre. */
+export function lift(key: string): void {
+  const { [key]: was, ...rest } = activePauses();
+  if (was !== undefined) writeJson(pausesPath(), rest);
+}
+export const isPaused = (route: Route, pauses: Record<string, number>) =>
+  route.cli in pauses || `${route.cli}:${route.model}` in pauses || `${route.cli}:${route.model.split('/')[0]}/*` in pauses;
+
+export const modelFor = (config: Config, cli: Cli, level: Level) => config.models[cli][level - 1]!;

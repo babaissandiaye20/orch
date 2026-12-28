@@ -1,0 +1,122 @@
+/**
+ * Ordonnanceur, sur le modèle de kube-scheduler : filtrer les nœuds capables, noter ceux qui restent, prendre le meilleur.
+ * Nœud = une CLI avec un modèle. Tâche = un pod. Pause après un quota ou une panne = un taint qui expire.
+ */
+import { isPaused, type Config } from './config.js';
+import { allowed, cachedModels, estimate, type ModelInfo, type RatedModel } from './providers.js';
+import type { Cli, Level, Role, Route, Skill } from './types.js';
+
+export interface Choice { cli?: Cli; model?: string }
+export interface Node extends Route {
+  /** Niveaux de difficulté que ce modèle couvre. */
+  levels: Level[];
+  /** Aptitude par type de tâche, de 0 à 1. */
+  fit: Record<Role, number>;
+  /** $ par million de tokens en sortie ; 0 = gratuit ou compris dans l'abonnement. */
+  price: number;
+  /** Choisi par l'utilisateur pour passer avant les autres. */
+  priority: boolean;
+  /** Puissance estimée du modèle, de 1 (petit) à 3 (le plus fort). */
+  power?: number;
+}
+export interface Task { role: Role; level: Level; skills: Skill[] }
+export interface State {
+  available: Cli[];
+  pauses: Record<string, number>;
+  /** Agents déjà au travail, par CLI. */
+  running: Map<string, number>;
+  /** Taux de réussite observé par nœud pour ce type de tâche, de 0 à 1. */
+  success: Map<string, number>;
+  /** Part du travail des dernières 24 h faite par chaque CLI, de 0 à 1. */
+  used?: Map<string, number>;
+}
+export interface Ranked { node: Node; score: number; details: Record<string, number> }
+
+export const key = (r: Route) => `${r.cli}:${r.model}`;
+
+/** Fiche d'un modèle de CLI : celle de models.dev si son nom y figure, sinon son seul nom. */
+export function card(model: string, known: ModelInfo[] = cachedModels()): ModelInfo {
+  const name = model.toLowerCase().replace(/^.*\//, '');
+  return known.find(m => m.id.toLowerCase().endsWith(`/${name}`))
+    ?? { id: model, name: model, description: '', free: false, input: null, output: null, context: 0, reasoning: false, released: '' };
+}
+/** Niveau qu'un modèle peut vraiment tenir d'après sa puissance. */
+export const reach = (power: number): Level => power >= 2.5 ? 3 : power >= 1.8 ? 2 : 1;
+/** L'aptitude d'une CLI (son rang choisi par l'utilisateur) corrigée par la puissance du modèle. */
+const scaled = (fit: Record<Role, number>, power: number) =>
+  Object.fromEntries(Object.entries(fit).map(([r, f]) => [r, Math.min(1, f * (0.55 + 0.15 * power))])) as Record<Role, number>;
+
+/** Inventaire du cluster : les modèles des CLI, puis ceux des providers activés. */
+export function nodes(config: Config, store: Record<string, RatedModel[]>, free: string[] = [], known: ModelInfo[] = cachedModels()): Node[] {
+  const found = new Map<string, Node>();
+  for (const cli of config.enabled) {
+    const rankFit = Object.fromEntries(Object.entries(config.order).map(([role, order]) => {
+      const rank = order.indexOf(cli);
+      return [role, rank < 0 ? 0 : Math.max(0.35, 1 - rank * 0.15)];
+    })) as Record<Role, number>;
+    config.models[cli].forEach((model, i) => {
+      // « default » : la CLI choisit elle-même, on garde la case donnée par l'utilisateur.
+      const power = model === 'default' ? 2 : estimate(card(model, known)).power;
+      const slot = (i + 1) as Level, level = model === 'default' ? slot : Math.min(slot, reach(power)) as Level;
+      const node = found.get(key({ cli, model })) ?? { cli, model, levels: [], fit: scaled(rankFit, power), price: 0, priority: false, power };
+      if (!node.levels.includes(level)) node.levels.push(level);
+      found.set(key(node), node);
+    });
+  }
+  // Modèles gratuits d'OpenCode découverts par le battement de cœur : quand le quota de l'un est vide, un autre prend la suite.
+  const base = config.enabled.includes('opencode') ? found.get(key({ cli: 'opencode', model: config.models.opencode[0]! })) : undefined;
+  for (const model of base ? free : []) {
+    const power = estimate(card(model, known)).power;
+    const node: Node = { cli: 'opencode', model, levels: [Math.min(2, reach(power)) as Level], price: 0, priority: false, power,
+      fit: Object.fromEntries(Object.entries(base!.fit).map(([r, f]) => [r, f * 0.9])) as Record<Role, number> };
+    if (!found.has(key(node))) found.set(key(node), node);
+  }
+  for (const [id, { paid, first }] of Object.entries(config.providers)) {
+    for (const m of allowed(store[id] ?? [], paid, config.maxPrice) as RatedModel[]) {
+      const node: Node = { cli: 'opencode', model: m.id, levels: [Math.min(3, Math.max(1, Math.round(m.power))) as Level], fit: m.roles, price: m.output ?? 0, priority: first, power: m.power };
+      if (!found.has(key(node))) found.set(key(node), node);
+    }
+  }
+  return [...found.values()];
+}
+
+/** Filtres : un seul refus suffit à écarter le nœud. */
+const FILTERS: Record<string, (n: Node, t: Task, s: State) => boolean> = {
+  installed: (n, _t, s) => s.available.includes(n.cli),
+  taint: (n, _t, s) => !isPaused(n, s.pauses),
+  capable: (n, t) => n.fit[t.role] >= 0.25,
+};
+
+/** Notes de 0 à 1, puis multipliées par leur poids. */
+const SCORES: Record<string, { weight: number; score(n: Node, t: Task, s: State): number }> = {
+  // Trop faible coûte plus cher que trop puissant : il faudra recommencer.
+  level: { weight: 40, score: (n, t) => Math.max(0, 1 - Math.min(...n.levels.map(l => l >= t.level ? (l - t.level) * 0.5 : (t.level - l) * 0.6))) },
+  fit: { weight: 30, score: (n, t) => n.fit[t.role] },
+  success: { weight: 30, score: (n, _t, s) => s.success.get(key(n)) ?? 1 },
+  // Répartit les agents simultanés entre les CLI : un quota s'épuise moins vite.
+  // Assez lourd pour que le 2e agent aille à une autre CLI, pas assez pour choisir un modèle trop faible.
+  load: { weight: 25, score: (n, _t, s) => 1 / (1 + (s.running.get(n.cli) ?? 0)) },
+  // Fait tourner les IA : celle qui a le plus travaillé laisse la place. Peu d'effet sur une tâche difficile, où la qualité passe avant.
+  share: { weight: 40, score: (n, t, s) => 1 - (s.used?.get(n.cli) ?? 0) * (t.level === 3 ? 0.25 : 1) },
+  skills: { weight: 5, score: (n, t) => t.skills.length ? t.skills.filter(k => k.clis?.includes(n.cli)).length / t.skills.length : 1 },
+  price: { weight: 10, score: n => 1 / (1 + n.price / 5) },
+};
+
+/** Compétence pour la tâche : niveau et aptitude, sans ce qui ne dit rien de la qualité. */
+const COMPETENCE = ['level', 'fit'] as const;
+/** Part de la compétence du meilleur qu'il faut atteindre pour entrer dans la rotation, selon la difficulté.
+ *  Facile : presque toutes les IA se partagent le travail (modèles gratuits d'OpenCode, agy…). Difficile : seuls les plus forts. */
+const CLOSE: Record<Level, number> = { 1: 0.6, 2: 0.8, 3: 0.95 };
+
+/** Du meilleur nœud au moins bon. Les suivants servent de secours si le premier échoue. */
+export function schedule(all: Node[], task: Task, state: State): Ranked[] {
+  const rated = all.filter(n => Object.values(FILTERS).every(ok => ok(n, task, state))).map(node => {
+    const details = Object.fromEntries(Object.entries(SCORES).map(([name, { weight, score }]) => [name, Math.round(weight * score(node, task, state) * 10) / 10]));
+    return { node, details, competence: COMPETENCE.reduce((a, k) => a + (details[k] ?? 0), 0) };
+  });
+  const best = Math.max(0, ...rated.map(r => r.competence));
+  return rated.map(({ node, details, competence }) => {
+    if (competence < best * CLOSE[task.level]) details.share = 0;
+    return { node, details, score: Math.round(Object.values(details).reduce((a, b) => a + b, 0) * 10) / 10 };
+  }).sort((a, b) => Number(b.node.priority) - Number(a.node.priority) || b.score - a.score);
+}
