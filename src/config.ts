@@ -93,6 +93,17 @@ export function loadConfig(): Config {
 }
 export const saveConfig = (config: Config) => writeJson(configPath(), config);
 
+/** Vérifications (npm test, build…) que l'utilisateur a permises « toujours » pour un projet : la question n'est posée qu'une fois. */
+const trustPath = () => join(HOME, 'trusted-checks.json');
+export function trustedCheck(project: string, command: string): boolean {
+  return (readJson<Record<string, string[]>>(trustPath(), {})[project] ?? []).includes(command);
+}
+export function trustCheck(project: string, command: string): void {
+  const all = readJson<Record<string, string[]>>(trustPath(), {});
+  all[project] = [...new Set([...(all[project] ?? []), command])];
+  writeJson(trustPath(), all);
+}
+
 /** Nœuds en pause (quota, clé refusée…). Clé : "cli", "cli:modèle" ou "opencode:provider/*". */
 const pausesPath = () => join(HOME, 'pauses.json');
 export function activePauses(now = Date.now()): Record<string, number> {

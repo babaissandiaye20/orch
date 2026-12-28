@@ -6,7 +6,7 @@ import { look as openPage, PHOTOS } from './browser.js';
 import type { Catalog } from './catalog.js';
 import { runHooks } from './hooks.js';
 import { buildCommand, check, testCommand, type Check } from './checks.js';
-import { activePauses, modelFor, pause, type Config } from './config.js';
+import { activePauses, modelFor, pause, trustCheck, trustedCheck, type Config } from './config.js';
 import { heartbeat, lastBeat } from './heartbeat.js';
 import { t } from './i18n.js';
 import { isFollowUp } from './local.js';
@@ -342,13 +342,13 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
   const compile = async (): Promise<string | undefined> => {
     const command = stage && files.length && !onlyNotes() && !options.noVerify ? buildCommand(cwd) : undefined;
     if (!command) return undefined;
-    // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : en mode « demander », on demande avant.
+    // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : hors mode auto, on demande avant.
     // « Toujours » retient la commande pour la suite de la demande ; sans moyen de demander, on ne lance rien.
-    // En « accepter les changements », le code est déjà accepté : le tester fait partie du même accord.
-    if (!auto && mode !== 'edits' && !checkRules.has(command)) {
+    // « Toujours » vaut pour ce projet, même après un redémarrage : la question n'est posée qu'une fois.
+    if (!auto && !checkRules.has(command) && !trustedCheck(env.cwd, command)) {
       const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], by: 'orch', title: t().checking(command) }, signal) : { allow: false };
       if (!r.allow) { hooks.onNote(t().checkSkipped(command)); return undefined; }
-      if (r.remember) checkRules.add(command);
+      if (r.remember) { checkRules.add(command); trustCheck(env.cwd, command); }
     }
     hooks.onNote(t().checking(command));
     const now = await check(command, cwd, signal);

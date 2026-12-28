@@ -328,12 +328,17 @@ test('compilation réelle : l’erreur de l’agent est renvoyée, node_modules 
   assert.deepEqual(r.files, ['a.js']);
   assert.equal(readFileSync(join(d, 'a.js'), 'utf8'), 'let a = 2\n');
   assert.ok(existsSync(join(d, 'node_modules', 'dep', 'x')));
-  // « accepter les changements » : le code est accepté, sa vérification aussi, sans question.
+  // « accepter les changements » demande aussi ; un « toujours » vaut pour le projet, même dans une nouvelle demande.
   writeFileSync(join(d, 'a.js'), 'let a = 1\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'reset', '--allow-empty');
-  const e = setup(d, async (_r, _p, o) => { writeFileSync(join(o.cwd, 'a.js'), 'let a = 3\n'); return good('ok'); }, { level: 1 });
-  await e.run({ mode: 'edits' });
-  assert.ok(!e.asked.some(a => a.startsWith('check')), 'pas de question en mode accepter les changements');
-  assert.ok(e.notes.some(n => /npm run build/.test(n)), 'la vérification a quand même lieu');
+  const edit = (remember: boolean) => { const e = setup(d, async (_r, _p, o) => { writeFileSync(join(o.cwd, 'a.js'), `let a = ${Math.random()}\n`); return good('ok'); }, { level: 1 });
+    e.env.cwd = d; const asked: string[] = [];
+    return { e, run: () => runRequest('demande', [], { mode: 'edits' }, e.env, new AbortController().signal, { onNote: n => e.notes.push(n), onAgents: () => {}, approve: async () => 'accept',
+      permit: async p => { asked.push(p.tool); return { allow: true, remember }; } }), asked }; };
+  const first = edit(true); await first.run();
+  assert.ok(first.asked.includes('check'), 'mode accepter : on demande avant de lancer le code de l’agent');
+  const second = edit(false); await second.run();
+  assert.ok(!second.asked.includes('check'), '« toujours » retenu pour ce projet');
+  assert.ok(second.e.notes.some(n => /npm run build/.test(n)), 'la vérification a lieu');
 });
 
 test('diff : un bloc par fichier, droits et binaires signalés, séquences du terminal neutralisées', () => {
