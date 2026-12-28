@@ -745,3 +745,13 @@ test('échec d’une nouvelle IA : vraie raison, bon remède', async () => {
   assert.equal(notReady("error: No provider configured. Run 'goose configure' first.", 'goose configure').fix, 'goose configure');
   assert.ok(!/[#\[\]{}]/.test(notReady('11}[]-+############oppqqIl Press any key', 'x').why), 'pas de caractères parasites');
 });
+
+test('plan : parties qui se chevauchent regroupées, parties en trop remises à plus tard', () => {
+  const s = (...files: string[][]) => JSON.stringify(files.map((f, i) => ({ title: `t${i}`, task: `x${i}`, files: f })));
+  const merged = parsePlan(s(['src'], ['web'], ['src/a.ts']), 4);
+  assert.equal(merged.parts.length, 2, 'le chevauchement ne fait plus tomber tout le partage');
+  assert.match(merged.parts[0]!.task, /x0[\s\S]*Also: x2/);
+  const many = parsePlan(s(['a'], ['b'], ['c'], ['d'], ['e']), 3);
+  assert.equal(many.parts.length, 3);
+  assert.deepEqual(many.later, ['t3: x3', 't4: x4']);
+});

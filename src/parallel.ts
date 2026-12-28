@@ -36,19 +36,23 @@ export function parsePlan(output: string, max: number): { parts: SubTask[]; late
     try { plan = JSON.parse(json ?? ''); break; } catch { /* autre forme */ }
   }
   const items: unknown = Array.isArray(plan) ? plan : plan?.now;
-  if (!Array.isArray(items) || items.length < 2 || items.length > max) return none;
-  const claimed: string[] = [];
-  const parts: SubTask[] = [];
+  if (!Array.isArray(items) || items.length < 2) return none;
+  const parts: (SubTask & { claimed: string[] })[] = [];
   for (const item of items) {
-    if (typeof item?.title !== 'string' || typeof item?.task !== 'string') return none;
+    if (typeof item?.title !== 'string' || typeof item?.task !== 'string') continue; // une ligne mal formée ne fait pas tomber le plan
     const files = (Array.isArray(item.files) ? item.files : []).filter((f: unknown) => typeof f === 'string')
       .map((f: string) => f.replace(/^\.\//, '').replace(/[/*]+$/, ''));
-    const overlaps = files.some((f: string) => claimed.some(c => c === f || c.startsWith(`${f}/`) || f.startsWith(`${c}/`)));
-    if (overlaps) return none;
-    claimed.push(...files);
-    parts.push({ title: item.title.slice(0, 60), task: item.task, files });
+    const same = (f: string, c: string) => c === f || c.startsWith(`${f}/`) || f.startsWith(`${c}/`);
+    // Deux parties sur les mêmes fichiers : on les confie au même agent au lieu d'abandonner tout le partage.
+    const owner = parts.find(p => files.some((f: string) => p.claimed.some(c => same(f, c))));
+    if (owner) { owner.task += `\n\nAlso: ${item.task}`; owner.claimed.push(...files); owner.files = owner.claimed; continue; }
+    parts.push({ title: item.title.slice(0, 60), task: item.task, files, claimed: [...files] });
   }
-  return { parts, later: (Array.isArray(plan?.later) ? plan.later : []).filter((x: unknown) => typeof x === 'string' && x.trim()).slice(0, 12) };
+  if (parts.length < 2) return none;
+  // Plus de parties que d'agents permis : les premières maintenant, les autres ensuite (au lieu de tout refuser).
+  const extra = parts.splice(max).map(p => `${p.title}: ${p.task}`);
+  const later0 = extra;
+  return { parts: parts.map(({ claimed: _, ...p }) => p), later: [...later0, ...(Array.isArray(plan?.later) ? plan.later : []).filter((x: unknown) => typeof x === 'string' && x.trim())].slice(0, 12) };
 }
 
 /** Demandé à chaque agent qui écrit : sans cette liste, orch ne saurait pas qu'il reste du travail. */
