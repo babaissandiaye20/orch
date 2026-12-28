@@ -1,0 +1,68 @@
+/**
+ * Notes de départ des modèles : data/scores.json, refait chaque nuit sur GitHub (Arena + nos statistiques partagées).
+ * Téléchargé au lancement s'il a plus de 24 h ; sinon la copie locale ; sans copie, l'estimation par le nom reste.
+ * Vos propres essais passent ensuite devant (journal.success).
+ */
+import { join } from 'node:path';
+import { HOME, readJson, writeJson } from './config.js';
+import type { Role } from './types.js';
+
+export interface ModelScore { power: number; roles: Partial<Record<Role, number>>; source: 'arena' | 'orch'; runs?: number }
+export interface Scores {
+  generated: string;
+  sources: { name: string; url?: string; license?: string; published?: string | null; models?: number }[];
+  aliases: Record<string, string | null>;
+  models: Record<string, ModelScore>;
+}
+
+export const SCORES_URL = process.env.ORCH_SCORES_URL ?? 'https://raw.githubusercontent.com/babaissandiaye20/orch/main/data/scores.json';
+const DAY = 86_400_000, file = () => join(HOME, 'scores.json');
+
+/** Même règle que scripts/build_scores.py : « Claude Sonnet 5.6 » et « claude-sonnet-5.6 » donnent « claude-sonnet-5-6 ». */
+export const norm = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+let loaded: Scores | null | undefined;
+/** Copie locale, lue une fois. */
+export function scores(): Scores | null {
+  if (loaded === undefined) loaded = readJson<Scores | null>(file(), null);
+  return loaded;
+}
+/** Pour les tests. */
+export function useScores(s: Scores | null): void { loaded = s; }
+
+/** Âge des notes en jours, ou null sans copie. Au-delà de 7, /status le signale. */
+export function scoresAge(s = scores()): number | null {
+  const at = s && Date.parse(s.generated);
+  return at ? Math.floor((Date.now() - at) / DAY) : null;
+}
+
+/** Télécharge les notes si la copie a plus de 24 h. Sans réseau, on garde ce qu'on a : jamais d'erreur au lancement. */
+export async function refreshScores(force = false): Promise<boolean> {
+  const current = scores(), age = current ? Date.now() - Date.parse(current.generated) : Infinity;
+  if (!force && age < DAY) return false;
+  try {
+    const response = await fetch(SCORES_URL, { signal: AbortSignal.timeout(15_000), redirect: 'error' });
+    if (!response.ok) return false;
+    const fresh = await response.json() as Scores;
+    if (!valid(fresh) || (current && Date.parse(fresh.generated) <= Date.parse(current.generated))) return false;
+    writeJson(file(), fresh);
+    loaded = fresh;
+    return true;
+  } catch { return false; }
+}
+
+/** Forme minimale, et des nombres raisonnables : un fichier abîmé ne doit rien casser. */
+function valid(s: any): s is Scores {
+  if (!s || typeof s.generated !== 'string' || Number.isNaN(Date.parse(s.generated)) || typeof s.models !== 'object' || typeof s.aliases !== 'object') return false;
+  return Object.values<any>(s.models).every(m => typeof m?.power === 'number' && m.power >= 1 && m.power <= 3 && typeof m.roles === 'object'
+    && Object.values<any>(m.roles).every(r => typeof r === 'number' && r >= 0 && r <= 1));
+}
+
+/** Note d'un modèle : son nom dans la table des alias, sinon son nom complet, sinon sans le réglage final (-high, -max…). */
+export function scoreFor(model: string, s = scores()): ModelScore | null {
+  if (!s) return null;
+  const short = model.replace(/^.*\//, '');
+  if (short in s.aliases) { const to = s.aliases[short]; return to ? s.models[to] ?? null : null; }
+  const key = norm(short);
+  return s.models[key] ?? s.models[key.replace(/-(free|preview|latest)$/, '')] ?? null;
+}

@@ -6,6 +6,7 @@ import { isPaused, type Config } from './config.js';
 import { allowed, cachedModels, estimate, type ModelInfo, type RatedModel } from './providers.js';
 import type { Cli, Level, Role, Route, Skill } from './types.js';
 import { rate, type Rated } from './journal.js';
+import { scoreFor, type ModelScore } from './scores.js';
 
 export interface Choice { cli?: Cli; model?: string }
 export interface Node extends Route {
@@ -48,8 +49,14 @@ export function card(model: string, known: ModelInfo[] = cachedModels()): ModelI
 /** Niveau qu'un modèle peut vraiment tenir d'après sa puissance. */
 export const reach = (power: number): Level => power >= 2.5 ? 3 : power >= 1.8 ? 2 : 1;
 /** L'aptitude d'une CLI (son rang choisi par l'utilisateur) corrigée par la puissance du modèle. */
-const scaled = (fit: Record<Role, number>, power: number) =>
-  Object.fromEntries(Object.entries(fit).map(([r, f]) => [r, Math.min(1, f * (0.55 + 0.15 * power))])) as Record<Role, number>;
+const scaled = (fit: Record<Role, number>, power: number, score?: ModelScore | null) =>
+  Object.fromEntries(Object.entries(fit).map(([r, f]) => {
+    const mine = Math.min(1, f * (0.55 + 0.15 * power)), bench = score?.roles[r as Role];
+    // Classement mesuré pour ce type de tâche (Arena ou nos données) : moitié votre ordre, moitié la mesure.
+    return [r, bench === undefined ? mine : (mine + bench) / 2];
+  })) as Record<Role, number>;
+/** Puissance d'un modèle : mesurée (scores.json) si on la connaît, sinon estimée d'après son nom et sa fiche. */
+export const powerOf = (model: string, known: ModelInfo[] = cachedModels()) => scoreFor(model)?.power ?? estimate(card(model, known)).power;
 
 /** Inventaire du cluster : les modèles des CLI, puis ceux des providers activés. */
 export function nodes(config: Config, store: Record<string, RatedModel[]>, free: string[] = [], known: ModelInfo[] = cachedModels()): Node[] {
@@ -61,9 +68,9 @@ export function nodes(config: Config, store: Record<string, RatedModel[]>, free:
     })) as Record<Role, number>;
     config.models[cli].forEach((model, i) => {
       // « default » : la CLI choisit elle-même, on garde la case donnée par l'utilisateur.
-      const power = model === 'default' ? 2 : estimate(card(model, known)).power;
+      const power = model === 'default' ? 2 : powerOf(model, known), score = model === 'default' ? null : scoreFor(model);
       const slot = (i + 1) as Level, level = model === 'default' ? slot : Math.min(slot, reach(power)) as Level;
-      const node = found.get(key({ cli, model })) ?? { cli, model, levels: [], fit: scaled(rankFit, power), price: 0, priority: false, power };
+      const node = found.get(key({ cli, model })) ?? { cli, model, levels: [], fit: scaled(rankFit, power, score), price: 0, priority: false, power };
       if (!node.levels.includes(level)) node.levels.push(level);
       found.set(key(node), node);
     });
@@ -71,7 +78,7 @@ export function nodes(config: Config, store: Record<string, RatedModel[]>, free:
   // Modèles gratuits d'OpenCode découverts par le battement de cœur : quand le quota de l'un est vide, un autre prend la suite.
   const base = config.enabled.includes('opencode') ? found.get(key({ cli: 'opencode', model: config.models.opencode[0]! })) : undefined;
   for (const model of base ? free : []) {
-    const power = estimate(card(model, known)).power;
+    const power = powerOf(model, known);
     const node: Node = { cli: 'opencode', model, levels: [Math.min(2, reach(power)) as Level], price: 0, priority: false, power,
       fit: Object.fromEntries(Object.entries(base!.fit).map(([r, f]) => [r, f * 0.9])) as Record<Role, number> };
     if (!found.has(key(node))) found.set(key(node), node);

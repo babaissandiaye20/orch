@@ -1,4 +1,5 @@
 /** /status : l'état du cluster, comme « kubectl get nodes ». */
+import { scores, scoresAge } from './scores.js';
 import { activePauses, type Config } from './config.js';
 import { t } from './i18n.js';
 import { allowed, providerModels } from './providers.js';
@@ -18,6 +19,13 @@ export function usageText(journal: Pick<Journal, 'spending'>): string {
   return `${part(t().today, 1)}\n${part(t().week, 7)}`;
 }
 
+/** Âge des notes des modèles : au-delà de 7 jours, le robot de GitHub a peut-être un problème. */
+function scoresLine(): string {
+  const age = scoresAge(), s = scores();
+  if (age === null || !s) return `  ${'scores'.padEnd(14)}${t().scoresNone}`;
+  return `  ${'scores'.padEnd(14)}${t().scoresAge(age, Object.keys(s.models).length)}${age > 7 ? `  ⚠ ${t().scoresOld}` : ''}`;
+}
+
 export function statusText({ available, config }: { available: string[]; config: Config }): string {
   const pauses = Object.entries(activePauses()), store = providerModels();
   const paused = (prefix: string) => pauses.filter(([k]) => k === prefix.slice(0, -1) || k.startsWith(prefix)).map(([k, until]) =>
@@ -29,5 +37,6 @@ export function statusText({ available, config }: { available: string[]; config:
       paused(`${cli}:`).filter(n => !isProvider(n)))),
     ...Object.entries(config.providers).map(([id, p]) => line(id,
       `${allowed(store[id] ?? [], p.paid, config.maxPrice).length} · ${p.paid ? t().freeAndPaid : t().freeOnly} · ${p.first ? t().first : t().backup}`, paused(`opencode:${id}/`))),
+    scoresLine(),
   ].join('\n');
 }

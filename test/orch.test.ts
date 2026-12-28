@@ -713,3 +713,18 @@ test('estimation : minimax, -high et les modèles gratuits sont bien rangés', a
   assert.equal(m('opencode/nemotron-lightning-free', { free: true, reasoning: true, context: 262_144 }), 1.4);
   assert.equal(m('opencode/iceman-free', { free: true, reasoning: true, context: 262_144 }), 2, 'gratuit ne veut pas dire puissant');
 });
+
+test('notes mesurées : alias, nom complet, puis sans suffixe ; elles remplacent l’estimation', async () => {
+  const { scoreFor, useScores, norm } = await import('../src/scores.js');
+  const { powerOf } = await import('../src/scheduler.js');
+  const s = { generated: new Date().toISOString(), sources: [], aliases: { sonnet: 'claude-sonnet-5-6', 'iceman-free': null },
+    models: { 'claude-sonnet-5-6': { power: 2.9, roles: { logic: 0.95 }, source: 'arena' }, 'glm-5': { power: 2.2, roles: {}, source: 'arena' }, 'gemini-helium-xhigh': { power: 1.6, roles: {}, source: 'orch', runs: 12 } } } as never;
+  useScores(s);
+  assert.equal(norm('Claude Sonnet 5.6'), 'claude-sonnet-5-6');
+  assert.equal(scoreFor('sonnet')!.power, 2.9);
+  assert.equal(scoreFor('glm-5')!.power, 2.2);
+  assert.equal(scoreFor('opencode/iceman-free'), null, 'alias à null : pas d’équivalent, on garde l’estimation');
+  assert.equal(powerOf('gemini-helium-xhigh'), 1.6, 'nos données démentent le nom : la mesure gagne');
+  assert.equal(powerOf('inconnu-mini'), 1.4, 'inconnu partout : estimation par le nom');
+  useScores(null);
+});

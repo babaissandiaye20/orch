@@ -1,0 +1,34 @@
+# Chaque nuit : refait data/scores.json depuis Arena et notre base, et le publie s'il a changé.
+# orch le télécharge au lancement s'il a plus de 24 h : personne ne reste avec d'anciennes notes.
+name: scores
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: scores
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build scores
+        env:
+          # Adresse du serveur de statistiques partagées, quand il sera en ligne (Settings > Secrets and variables > Actions > Variables).
+          STATS_URL: ${{ vars.STATS_URL }}
+        run: python3 scripts/build_scores.py
+      - name: Publish if changed
+        run: |
+          git diff --quiet -- data/scores.json && { echo "no change"; exit 0; }
+          git config user.name "orch-scores"
+          git config user.email "orch-scores@users.noreply.github.com"
+          git add data/scores.json
+          git commit -m "scores: nightly update"
+          git push

@@ -67,8 +67,12 @@ async function main(): Promise<number> {
   if (interactive && !hasConfig()) { console.log(t().firstRun); if (await connect()) return 1; }
 
   const config = loadConfig();
+  // Notes des modèles refaites chaque nuit : téléchargées en arrière-plan si la copie a plus de 24 h.
+  const { refreshScores } = await import('./scores.js');
+  const scoresReady = refreshScores();
   const available = config.enabled.filter(installed);
   const { statusText } = await import('./status.js');
+  if (command === 'status') await scoresReady;
   if (command === 'status') { console.log(statusText({ available, config })); return 0; }
 
   const [{ Catalog, skillDirs }, { Journal }, { runRequest }] = await Promise.all([import('./catalog.js'), import('./journal.js'), import('./session.js')]);
