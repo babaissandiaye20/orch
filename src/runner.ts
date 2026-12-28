@@ -30,7 +30,8 @@ export interface RunResult { ok: boolean; output: string; error: string; limit?:
 export type Launch = (route: Route, prompt: string, options: RunOptions) => Promise<RunResult>;
 
 const LIMIT = /hit your .*limit|usage limit|rate[ _-]?limit|limit reached|quota|\b429\b|too many requests|insufficient (balance|credits)|credit balance|resource[ _-]?exhausted|out of credits/i;
-const GLOBAL_LIMIT = /(session|weekly|monthly) limit|credit balance|insufficient (balance|credits)|out of credits/i;
+// Limite du compte entier (plus de crédit, facturation) : tous les modèles de cette CLI échoueraient pareil, on passe à une autre CLI.
+export const GLOBAL_LIMIT = /(session|weekly|monthly) limit|credit balance|insufficient[ _](balance|credits|quota)|out of credits|plan and billing|billing details|billing_hard_limit/i;
 /** Clé refusée (tout le provider) ou modèle inconnu : inutile de réessayer tout de suite. */
 const BAD_KEY = /\b401\b|unauthori[sz]ed|invalid.{0,20}(api )?key|incorrect api key/i;
 const BROKEN = /\b40[34]\b|model.{0,40}(not found|not exist|unavailable|not supported)|no endpoints/i;

@@ -730,3 +730,10 @@ test('notes mesurées : alias, nom complet, puis sans suffixe ; elles remplacent
   assert.equal(powerOf('inconnu-mini'), 1.4, 'inconnu partout : estimation par le nom');
   useScores(null);
 });
+
+test('quota du compte (Codex sans crédit) : toute la CLI en pause, pas modèle par modèle', async () => {
+  const { GLOBAL_LIMIT } = await import('../src/runner.js');
+  assert.ok(GLOBAL_LIMIT.test('ERROR: Quota exceeded. Check your plan and billing details.'));
+  assert.ok(GLOBAL_LIMIT.test('insufficient_quota'));
+  assert.ok(!GLOBAL_LIMIT.test('Rate limit reached for gpt-5.5, retry in 20s'), 'une limite de débit reste propre au modèle');
+});
