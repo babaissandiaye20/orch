@@ -57,9 +57,9 @@ jobs:
           print(len(d['models']), 'models')
           PY
           cp incoming/scores.json data/scores.json
-          git diff --quiet -- data/scores.json && { echo "no change"; exit 0; }
+          git add data/scores.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
           git config user.name "orch-scores"
           git config user.email "orch-scores@users.noreply.github.com"
-          git add data/scores.json
           git commit -m "scores: nightly update"
           git push
