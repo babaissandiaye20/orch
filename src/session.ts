@@ -37,6 +37,9 @@ export interface AgentView {
   run?: number;
 }
 /** « ask » : approuver avant d'écrire ; « edits » : appliquer sans demander ; « plan » : proposer sans écrire ; « auto » : tout permettre. */
+/** Fichiers qui décident de ce qu'exécute une vérification : les modifier annule un « toujours » donné avant. */
+const BUILD_DEFINITION = /(^|\/)(package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Makefile|pom\.xml|build\.gradle(\.kts)?|settings\.gradle(\.kts)?|gradlew(\.bat)?|mvnw(\.cmd)?|Cargo\.toml|build\.rs|pyproject\.toml|setup\.py|setup\.cfg|tox\.ini|noxfile\.py|go\.mod|composer\.json|Gemfile|Rakefile|[\w.-]*\.config\.[cm]?[jt]s|tsconfig[\w.-]*\.json|\.npmrc)$/i;
+
 export const MODES = ['ask', 'edits', 'plan', 'auto'] as const;
 export type WorkMode = (typeof MODES)[number];
 export interface Change { files: string[]; diff: string; test?: { command: string; run(): Promise<Check> } }
@@ -345,8 +348,10 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
     // La vérification exécute le code que l'agent vient d'écrire (tests, scripts, build) : hors mode auto, on demande avant.
     // « Toujours » retient la commande pour la suite de la demande ; sans moyen de demander, on ne lance rien.
     // « Toujours » vaut pour ce projet, même après un redémarrage : la question n'est posée qu'une fois.
-    if (!auto && !checkRules.has(command) && !trustedCheck(env.cwd, command)) {
-      const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], by: 'orch', title: t().checking(command) }, signal) : { allow: false };
+    // L'accord retenu ne vaut plus si l'agent a touché ce qui définit la commande (scripts, wrappers, configuration du build).
+    const redefined = files.some(f => BUILD_DEFINITION.test(f));
+    if (!auto && !checkRules.has(command) && (redefined || !trustedCheck(env.cwd, command))) {
+      const r = hooks.permit ? await hooks.permit({ tool: 'check', detail: `${command}  (${files.slice(0, 20).join(', ')})`, rules: [command], project: true, by: 'orch', title: t().checking(command) }, signal) : { allow: false };
       if (!r.allow) { hooks.onNote(t().checkSkipped(command)); return undefined; }
       if (r.remember) { checkRules.add(command); trustCheck(env.cwd, command); }
     }

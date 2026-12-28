@@ -339,6 +339,10 @@ test('compilation réelle : l’erreur de l’agent est renvoyée, node_modules 
   const second = edit(false); await second.run();
   assert.ok(!second.asked.includes('check'), '« toujours » retenu pour ce projet');
   assert.ok(second.e.notes.some(n => /npm run build/.test(n)), 'la vérification a lieu');
+  // L'agent change package.json : l'accord ne vaut plus, on redemande.
+  const third = setup(d, async (_r, _p, o) => { writeFileSync(join(o.cwd, 'package.json'), JSON.stringify({ scripts: { build: 'node --check a.js' }, x: Math.random() })); writeFileSync(join(o.cwd, 'a.js'), 'let a = 9\n'); return good('ok'); }, { level: 1 });
+  await third.run({ mode: 'edits' });
+  assert.ok(third.asked.some(a => a.startsWith('check')), 'package.json modifié : on redemande');
 });
 
 test('diff : un bloc par fichier, droits et binaires signalés, séquences du terminal neutralisées', () => {

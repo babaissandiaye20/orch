@@ -155,7 +155,7 @@ export function Permit({ question, more, active, onReply }: { question: Question
   const lines = wrap(question.detail.split('\n').map(text => ({ text })), Math.max(20, (stdout.columns || 80) - 8)), max = Math.max(5, (stdout.rows || 24) - 14);
   const items: { label: string; run(): void }[] = [
     { label: t().yes, run: () => onReply({ allow: true }) },
-    ...(question.rules.length ? [{ label: t().yesAlways(question.rules.map(r => wrap([{ text: r }], 200)[0]!.text).join(', ')), run: () => onReply({ allow: true, remember: true }) }] : []),
+    ...(question.rules.length ? [{ label: (question.project ? t().yesAlwaysProject : t().yesAlways)(question.rules.map(r => wrap([{ text: r }], 200)[0]!.text).join(', ')), run: () => onReply({ allow: true, remember: true }) }] : []),
     { label: t().no, run: () => onReply({ allow: false }) },
     { label: t().noTell, run: () => setTelling(true) },
   ];
