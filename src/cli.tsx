@@ -36,6 +36,27 @@ async function main(): Promise<number> {
   for (const s of ['SIGTERM', 'SIGHUP'] as const) process.on(s, () => process.exit(143));
 
   const command = positionals.length === 1 ? positionals[0] : undefined;
+  // Statistiques partagées : un serveur de collecte et d'analyse, et l'envoi de ses propres essais.
+  if (positionals[0] === 'stats-server' && positionals.length <= 2) {
+    const { StatsStore, statsServer } = await import('./stats.js');
+    const port = Number(positionals[1] ?? 7878), host = process.env.ORCH_STATS_HOST ?? '127.0.0.1';
+    const server = statsServer(new StatsStore());
+    await new Promise<void>(done => server.listen(port, host, done));
+    console.log(t().statsListening(`http://${host}:${port}`));
+    await new Promise(() => {}); // jusqu'à Ctrl+C
+  }
+  if (positionals[0] === 'share' && positionals.length === 2) {
+    const { installId } = await import('./stats.js');
+    const { Journal } = await import('./journal.js');
+    const url = new URL('/v1/runs', positionals[1]), journal = new Journal(process.cwd());
+    if (url.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw new Error(t().httpsOnly);
+    const response = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ install: installId(), runs: journal.export() }), signal: AbortSignal.timeout(30_000) });
+    journal.close();
+    const r = await response.json().catch(() => ({})) as { kept?: number; refused?: number; error?: string };
+    if (!response.ok) throw new Error(`${response.status} ${r.error ?? ''}`);
+    console.log(t().shared(r.kept ?? 0, r.refused ?? 0));
+    return 0;
+  }
   const { connect } = await import('./connect.js');
   if (command === 'connect') return connect();
   const interactive = !positionals.length;

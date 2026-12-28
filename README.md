@@ -58,6 +58,16 @@ orch export > runs.json
 
 The file holds numbers, task types, model and skill names only: no task text, no file names, no paths, no project names. Send it to the maintainers to help tune the scores (see issue #4).
 
+To test the shared pipeline on your machine:
+
+```sh
+orch stats-server              # http://127.0.0.1:7878, data in ~/.config/orch/stats-server.db
+orch share http://127.0.0.1:7878
+curl http://127.0.0.1:7878/v1/report
+```
+
+`POST /v1/runs` keeps only runs of the exact expected shape and ignores those already received. `GET /v1/report` gives, per model, task type and difficulty: runs, quality (real success rate), `sure` (the Wilson lower bound at 90 %, low when runs are few), median duration and tokens; and per model and skill, the success with and without that skill (`lift`). The server listens on 127.0.0.1 only, unless `ORCH_STATS_HOST` says otherwise.
+
 `/why` shows the scores without running anything. `/status` shows the nodes, `/check` asks each of their models a real question.
 
 ## You approve before your project changes

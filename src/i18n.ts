@@ -12,7 +12,8 @@ const en = {
   autoAi: 'automatic AI', autoModel: 'automatic model', automatic: 'Automatic',
   autoHint: 'orch chooses for each task', byLevel: 'model chosen by difficulty',
   whichAi: 'Which AI should work?', taskType: 'Task type', difficulty: 'Difficulty',
-  menuHelp: '↑↓ move · Enter select · Esc cancel · type to filter', checkHelp: '↑↓ move · Space check · Enter confirm · Esc later',
+  menuHelp: '↑↓ move · Enter select · Esc cancel · type to filter', statsListening: (url: string) => `Stats server on ${url} · POST /v1/runs · GET /v1/report · Ctrl+C to stop`,
+  shared: (kept: number, refused: number) => `Sent: ${kept} new run(s) kept${refused ? `, ${refused} refused` : ''}.`, httpsOnly: 'Use https, except for localhost.', checkHelp: '↑↓ move · Space check · Enter confirm · Esc later',
   pickClis: 'Check the AIs to add (unchecked ones will not be offered again)', skillWhere: (src: string) => `Install ${src} for which AIs?`,
   skillNoCli: 'No AI checked: nothing installed.', skillUsage: 'Usage: /skills add owner/repo (like npx skills add)', skillNotSupported: (c: string) => `${c} is not supported by npx skills`, nothing: 'no match', loading: 'loading… ',
   ctrlC: 'Ctrl-C again to quit', escStop: 'Esc to stop', modelHint: '/model to change',
@@ -133,6 +134,8 @@ const en = {
   orch team "your idea"   write and approve the needs, data and screens, then build
   orch doctor             check that everything works
   orch export > runs.json anonymous run statistics to share (no task text, files or paths)
+  orch share <url>        send them to a stats server (POST /v1/runs)
+  orch stats-server [port] collect (POST /v1/runs) and analyse (GET /v1/report), default 7878
 
 Options: --cli kiro  --model <name>  --role <type>  --level 1|2|3  --solo  --no-verify
          --plan (propose only)  --yes (apply without asking)  --auto (allow everything)  --why (show the decision only)`,
@@ -152,7 +155,8 @@ const fr: Texts = {
   autoAi: 'IA automatique', autoModel: 'modèle automatique', automatic: 'Automatique',
   autoHint: 'orch choisit selon la tâche', byLevel: 'modèle choisi selon la difficulté',
   whichAi: 'Quelle IA utiliser ?', taskType: 'Type de tâche', difficulty: 'Difficulté',
-  menuHelp: '↑↓ choisir · Entrée valider · Échap annuler · tape pour filtrer', checkHelp: '↑↓ choisir · Espace cocher · Entrée valider · Échap plus tard',
+  menuHelp: '↑↓ choisir · Entrée valider · Échap annuler · tape pour filtrer', statsListening: url => `Serveur de statistiques sur ${url} · POST /v1/runs · GET /v1/report · Ctrl+C pour arrêter`,
+  shared: (kept, refused) => `Envoyé : ${kept} nouvel(s) essai(s) gardé(s)${refused ? `, ${refused} refusé(s)` : ''}.`, httpsOnly: 'Utilise https, sauf pour localhost.', checkHelp: '↑↓ choisir · Espace cocher · Entrée valider · Échap plus tard',
   pickClis: 'Coche les IA à ajouter (celles non cochées ne seront plus proposées)', skillWhere: src => `Installer ${src} pour quelles IA ?`,
   skillNoCli: 'Aucune IA cochée : rien n’est installé.', skillUsage: 'Usage : /skills add owner/repo (comme npx skills add)', skillNotSupported: c => `${c} n’est pas géré par npx skills`, nothing: 'rien ne correspond', loading: 'chargement… ',
   ctrlC: 'encore Ctrl-C pour quitter', escStop: 'Échap pour arrêter', modelHint: '/model pour changer',
@@ -269,6 +273,8 @@ const fr: Texts = {
   orch team "ton idée"    écrire et valider besoins, données et écrans, puis développer
   orch doctor             vérifie que tout marche
   orch export > runs.json statistiques anonymes à partager (ni texte des tâches, ni fichiers, ni chemins)
+  orch share <url>        les envoie à un serveur de statistiques (POST /v1/runs)
+  orch stats-server [port] collecte (POST /v1/runs) et analyse (GET /v1/report), 7878 par défaut
 
 Options : --cli kiro  --model <nom>  --role <type>  --level 1|2|3  --solo  --no-verify
           --plan (proposer seulement)  --yes (appliquer sans demander)  --auto (tout permettre)  --why (montrer la décision)`,
