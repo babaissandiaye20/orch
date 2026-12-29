@@ -1,4 +1,6 @@
-/** Interface texts. `fr` has the type of `en`: a missing translation does not compile. */
+/** Interface texts. Every language has the type of `en`: a missing translation does not compile. */
+import { de } from './i18n-de.js';
+import { zh } from './i18n-zh.js';
 const en = {
   tagline: 'one interface, all your AIs',
   placeholder: 'Describe your task, or / for commands',
@@ -288,9 +290,9 @@ Options : --cli kiro  --model <nom>  --role <type>  --level 1|2|3  --solo  --no-
           --plan (proposer seulement)  --yes (appliquer sans demander)  --auto (tout permettre)  --why (montrer la décision)`,
 };
 
-export const LANGUAGES = { en: 'English', fr: 'Français' } as const;
+export const LANGUAGES = { en: 'English', fr: 'Français', de: 'Deutsch', zh: '中文' } as const;
 export type Language = keyof typeof LANGUAGES;
-const all: Record<Language, Texts> = { en, fr };
+const all: Record<Language, Texts> = { en, fr, de, zh };
 let current: Texts = en;
 export const setLanguage = (language: Language) => { current = all[language] ?? en; };
 export const t = () => current;

@@ -26,6 +26,16 @@ async function main(): Promise<number> {
     plan: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' }, why: { type: 'boolean' }, solo: { type: 'boolean' }, 'no-verify': { type: 'boolean' }, auto: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
   // « orch help » est une commande, pas une demande à envoyer aux IA.
   if (v.help || (positionals.length === 1 && ['help', 'aide'].includes(positionals[0]!))) { console.log(t().usage); return 0; }
+  // Tout premier lancement, dans un terminal : on demande la langue avant le reste (anglais si on appuie sur Entrée).
+  const { hasConfig, saveConfig } = await import('./config.js');
+  if (!hasConfig() && process.stdin.isTTY && positionals[0] !== 'connect') {
+    const { createInterface } = await import('node:readline/promises');
+    const { askLanguage } = await import('./language.js');
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const config = loadConfig();
+    try { config.language = await askLanguage(rl); } finally { rl.close(); }
+    saveConfig(config); setLanguage(config.language);
+  }
 
   const [{ ROLES }, { installed }] = await Promise.all([import('./types.js'), import('./runner.js')]);
   const cli = v.cli === 'kiro' ? 'kiro-cli' : v.cli;
@@ -120,7 +130,7 @@ async function main(): Promise<number> {
       const { wrap } = await import('./views.js');
       console.error(wrap(diff.split('\n').map(text => ({ text })), 10_000).map(l => l.text).join('\n'));
       const ask = createInterface({ input: process.stdin, output: process.stderr });
-      try { return /^(y|yes|o|oui)$/i.test((await ask.question(t().applyNow, { signal: controller.signal })).trim()) ? 'accept' : 'refuse'; }
+      try { return /^(y|yes|o|oui|j|ja|是)$/i.test((await ask.question(t().applyNow, { signal: controller.signal })).trim()) ? 'accept' : 'refuse'; }
       catch { return 'refuse'; } finally { ask.close(); }
     },
     onAgents: agents => agents.forEach(a => {

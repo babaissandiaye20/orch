@@ -2,7 +2,8 @@
 import { createInterface } from 'node:readline/promises';
 import { ADAPTERS } from './adapters.js';
 import { configPath, hasConfig, loadConfig, saveConfig } from './config.js';
-import { LANGUAGES, setLanguage, t, type Language } from './i18n.js';
+import { setLanguage, t } from './i18n.js';
+import { askLanguage } from './language.js';
 import { jevAvailable } from './jev.js';
 import { installed, probe } from './runner.js';
 import { knownClis } from './clis.js';
@@ -12,8 +13,7 @@ export async function connect(): Promise<number> {
   const config = loadConfig();
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   if (!hasConfig()) {
-    const answer = (await rl.question(`Language / Langue (${Object.keys(LANGUAGES).join(', ')}) [en] `)).trim().toLowerCase();
-    if (answer in LANGUAGES) config.language = answer as Language;
+    config.language = await askLanguage(rl);
     setLanguage(config.language);
   }
   const present = knownClis().filter(installed);
@@ -32,7 +32,7 @@ export async function connect(): Promise<number> {
       const { ok } = state;
       console.log(ok ? t().connected(cli) : t().problem(cli, state.error, login));
       const answer = (await rl.question(t().use(cli, ok))).trim().toLowerCase();
-      if (!(answer ? /^[oy]/.test(answer) : ok)) { config.declined = [...new Set([...config.declined, cli])]; continue; }
+      if (!(answer ? /^[oyj是]/.test(answer) : ok)) { config.declined = [...new Set([...config.declined, cli])]; continue; }
       config.declined = config.declined.filter(c => c !== cli);
       for (const role of Object.keys(ROLES) as Role[]) if (!config.order[role].includes(cli)) config.order[role] = [...config.order[role], cli];
       enabled.push(cli);

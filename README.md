@@ -16,7 +16,7 @@ cd my-project
 orch
 ```
 
-The first time, orch lists the AI CLIs installed on your computer. Tick the ones you want with Space and confirm with Enter. Then type what you want, for example:
+The first time, orch asks for your language (English, French, German or Chinese; Enter keeps English) and lists the AI CLIs installed on your computer. Tick the ones you want with Space and confirm with Enter. Then type what you want, for example:
 
 ```
 add a contact form with validation and its tests
@@ -65,6 +65,7 @@ If an AI runs out of quota or fails, orch moves on to the next one.
 | `/team <idea>` | write the requirements, data and screens with you before coding |
 | `/history` | past sessions of every CLI for this folder |
 | `/doctor` | check that everything works, with what to fix |
+| `/settings` | language and preferences |
 | `/help` | all commands |
 
 ## Modes

@@ -831,3 +831,16 @@ test('efficacité en tokens : à réussite égale, le plus sobre passe devant ; 
   j.record('logic', 'claude:a', false, { level: 2, tokens: 5 });
   assert.deepEqual(j.efficiency('logic', 2).get('claude:a'), { median: 1001, runs: 3 }, 'un échec ne compte pas');
 });
+
+test('langues : anglais par défaut, choix par numéro ou par nom, 4 langues complètes', async () => {
+  const { pickLanguage } = await import('../src/language.js');
+  const { LANGUAGES, setLanguage, t } = await import('../src/i18n.js');
+  assert.deepEqual(Object.keys(LANGUAGES), ['en', 'fr', 'de', 'zh']);
+  assert.equal(pickLanguage(''), 'en');
+  assert.equal(pickLanguage('3'), 'de');
+  assert.equal(pickLanguage('中文'), 'zh');
+  assert.equal(pickLanguage('9'), 'en');
+  setLanguage('zh'); assert.match(t().tagline, /AI/);
+  setLanguage('de'); assert.match(t().commands.help, /Hilfe/);
+  setLanguage('en');
+});
