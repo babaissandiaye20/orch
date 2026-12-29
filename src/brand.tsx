@@ -31,15 +31,38 @@ export function logo(word: string): string[] {
   return [0, 1, 2].map(row => letters.map(l => l[row]).join(' '));
 }
 
-/** En-tête du démarrage : grand logo si la place le permet, sinon une ligne. */
+/** La mascotte : un tigre à dents de sabre. Symétrique sur 17 colonnes, rayures sur le front. */
+export const TIGER = [
+  '▄▀▄           ▄▀▄',
+  '█ ▀▄▄▄▄▄▄▄▄▄▄▄▀ █',
+  '█  ▀▄ ▄▄▄▄▄ ▄▀  █',
+  '█  ◢█▌     ▐█◣  █',
+  '█       ▼       █',
+  ' ▀▄  ▐▌   ▐▌  ▄▀ ',
+  '     ▐▌   ▐▌     ',
+  '      ▀   ▀      ',
+];
+
+/** Le tigre en dégradé, de l'or du front au violet des crocs. */
+function Tiger() {
+  return <Box flexDirection="column">{TIGER.map((row, r) =>
+    <Text key={r}>{[...row].map((c, i) => <Text key={i} color={shade(i / 17 * 0.5 + r / TIGER.length * 0.5)}>{c}</Text>)}</Text>)}</Box>;
+}
+
+/** En-tête du démarrage : le tigre et le grand logo si la place le permet, sinon une ligne. */
 export function Banner({ tagline, details }: { tagline: string; details: string }) {
   const width = (useStdout().stdout as NodeJS.WriteStream).columns || 80, rows = logo('ZIGFREAK');
-  const big = width >= rows[0]!.length + 8;
+  const big = width >= 17 + 3 + rows[0]!.length + 6;
+  const words = <>
+    <Text><Text bold color={THEME.glow}>orch</Text><Text color="white"> — {tagline}</Text></Text>
+    <Text dimColor>{details}</Text>
+  </>;
   return (
-    <Box borderStyle="round" borderColor={THEME.accent} paddingX={1} flexDirection="column">
-      {big ? rows.map((r, i) => <Gradient key={i} text={r} />) : <Gradient bold text="ZIGFREAK" />}
-      <Text><Text bold color={THEME.glow}>orch</Text><Text color="white"> — {tagline}</Text></Text>
-      <Text dimColor>{details}</Text>
+    <Box borderStyle="round" borderColor={THEME.accent} paddingX={1} flexDirection={big ? 'row' : 'column'}>
+      {big ? <>
+        <Tiger />
+        <Box flexDirection="column" marginLeft={3} marginTop={2}>{rows.map((r, i) => <Gradient key={i} text={r} />)}<Box marginTop={1} flexDirection="column">{words}</Box></Box>
+      </> : <><Gradient bold text="ZIGFREAK" />{words}</>}
     </Box>
   );
 }
