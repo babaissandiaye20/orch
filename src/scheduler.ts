@@ -31,6 +31,8 @@ export interface State {
   success: Map<string, Rated | number>;
   /** Réussite de chaque « nœud|skill » : ce qu'un skill apporte vraiment à une CLI. */
   skills?: Map<string, Rated>;
+  /** Tokens médians pour réussir ce type de tâche, par nœud. */
+  tokens?: Map<string, { median: number; runs: number }>;
   /** Part du travail des dernières 24 h faite par chaque CLI, de 0 à 1. */
   used?: Map<string, number>;
 }
@@ -130,6 +132,14 @@ const SCORES: Record<string, { weight: number; score(n: Node, t: Task, s: State)
     return sum + (learned && learned.runs >= 3 ? learned.rate : k.clis?.includes(n.cli) ? 1 : 0.8);
   }, 0) / t.skills.length },
   price: { weight: 10, score: n => 1 / (1 + n.price / 5) },
+  // Efficacité : à travail réussi égal, moins de tokens (entrée + sortie). Le plus sobre vaut 1, deux fois plus gourmand 0,5.
+  // Sans 3 essais réussis mesurés, 0,7 : ni récompensé ni puni avant d'avoir des données.
+  tokens: { weight: 15, score: (n, _t, s) => {
+    const mine = s.tokens?.get(key(n));
+    if (!mine || mine.runs < 3) return 0.7;
+    const best = Math.min(...[...s.tokens!.values()].filter(x => x.runs >= 3).map(x => x.median));
+    return Math.max(0.1, Math.min(1, best / mine.median));
+  } },
 };
 
 /** Compétence pour la tâche : niveau et aptitude, sans ce qui ne dit rien de la qualité. */

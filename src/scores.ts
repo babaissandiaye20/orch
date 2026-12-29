@@ -7,7 +7,9 @@ import { join } from 'node:path';
 import { HOME, readJson, writeJson } from './config.js';
 import type { Role } from './types.js';
 
-export interface ModelScore { power: number; roles: Partial<Record<Role, number>>; source: 'arena' | 'orch'; runs?: number }
+export interface ModelScore { power: number; roles: Partial<Record<Role, number>>; source: 'arena' | 'orch'; runs?: number;
+  /** Tokens médians (entrée + sortie) pour réussir chaque type de tâche, mesurés par les utilisateurs d'orch. */
+  tokens?: Partial<Record<Role, number>> }
 export interface Scores {
   generated: string;
   sources: { name: string; url?: string; license?: string; published?: string | null; models?: number }[];
@@ -55,7 +57,8 @@ export async function refreshScores(force = false): Promise<boolean> {
 function valid(s: any): s is Scores {
   if (!s || typeof s.generated !== 'string' || Number.isNaN(Date.parse(s.generated)) || typeof s.models !== 'object' || typeof s.aliases !== 'object') return false;
   return Object.values<any>(s.models).every(m => typeof m?.power === 'number' && m.power >= 1 && m.power <= 3 && typeof m.roles === 'object'
-    && Object.values<any>(m.roles).every(r => typeof r === 'number' && r >= 0 && r <= 1));
+    && Object.values<any>(m.roles).every(r => typeof r === 'number' && r >= 0 && r <= 1)
+    && (m.tokens === undefined || (typeof m.tokens === 'object' && Object.values<any>(m.tokens).every(v => Number.isInteger(v) && v > 0 && v < 1e9))));
 }
 
 /** Note d'un modèle : son nom dans la table des alias, sinon son nom complet, sinon sans le réglage final (-high, -max…). */

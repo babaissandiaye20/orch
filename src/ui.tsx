@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Banner, THEME } from './brand.js';
 import { ring } from './sound.js';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
@@ -41,10 +42,10 @@ function Agents({ agents }: { agents: AgentView[] }) {
   const [tick, setTick] = useState(0);
   useEffect(() => { const timer = setInterval(() => setTick(n => n + 1), 120); return () => clearInterval(timer); }, []);
   const icon = { waiting: '○', working: FRAMES[tick % FRAMES.length]!, done: '●', failed: '✗' };
-  const color = { waiting: 'gray', working: 'cyan', done: 'green', failed: 'red' };
+  const color = { waiting: 'gray', working: THEME.warm, done: 'green', failed: 'red' };
   return (
     <Box flexDirection="column" marginY={1}>
-      {!agents.length && <Text color="cyan">{icon.working} {t().thinking}</Text>}
+      {!agents.length && <Text color={THEME.accent}>{icon.working} {t().thinking}</Text>}
       {agents.map(a => (
         <Box key={a.id} flexDirection="column">
           <Text wrap="truncate"><Text color={color[a.status]}>{icon[a.status]} </Text><Text bold>{a.title.replace(/\s+/g, ' ').slice(0, 50)}</Text>
@@ -325,16 +326,13 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
     <>
       <Static items={[{ id: -1, kind: 'note', text: '' } as Item, ...items]}>
         {item => item.id === -1 ? (
-          <Box key="title" borderStyle="round" borderColor="cyan" paddingX={1} flexDirection="column">
-            <Text bold color="cyan">orch <Text color="white">— {t().tagline}</Text></Text>
-            <Text dimColor>{env.cwd.replace(homedir(), '~')} · {env.available.join(', ') || t().noCli} · {t().skillsCount(env.catalog.list(env.dirs).length)}</Text>
-          </Box>
+          <Box key="title"><Banner tagline={t().tagline} details={`${env.cwd.replace(homedir(), '~')} · ${env.available.join(', ') || t().noCli} · ${t().skillsCount(env.catalog.list(env.dirs).length)}`} /></Box>
         ) : (
           <Box key={item.id} flexDirection="column" marginTop={item.kind === 'note' ? 0 : 1}>
-            {item.kind === 'user' ? <Text><Text color="cyan" bold>› </Text><Text bold>{item.text}</Text></Text>
+            {item.kind === 'user' ? <Text><Text color={THEME.accent} bold>› </Text><Text bold>{item.text}</Text></Text>
               : item.kind === 'note' ? <Text dimColor>• {item.text}</Text>
                 : item.kind === 'error' ? <Text color="red">✗ {item.text}</Text>
-                  : <Box><Text color="cyan">● </Text><Box flexDirection="column" flexShrink={1}><Markdown text={item.text} /><Text dimColor>⎿ {item.by}</Text></Box></Box>}
+                  : <Box><Text color={THEME.accent}>● </Text><Box flexDirection="column" flexShrink={1}><Markdown text={item.text} /><Text dimColor>⎿ {item.by}</Text></Box></Box>}
           </Box>
         )}
       </Static>
@@ -347,7 +345,7 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
       {menu?.secret ? <Secret key={screen.current} title={menu.title} onSubmit={menu.secret} onCancel={() => setMenu(null)} />
         : menu ? <Menu key={`${screen.current} ${menu.title}`} title={menu.title} items={menu.items} {...(menu.loading && { loading: menu.loading })} {...(menu.checks && { checks: menu.checks })} onSelect={run => run()} onCancel={() => { screens.current.cancel(); setMenu(null); }} />
         : <Prompt active={!viewing && !review && !asking} history={asked} onSubmit={submit} onTab={() => { if (agents.length) setViewing(true); }} />}
-      <Text wrap="truncate">  <Text color={{ ask: 'gray', edits: 'magenta', plan: 'cyan', auto: 'red' }[mode]}>{{ ask: '⏸', edits: '⏵⏵', plan: '◇', auto: '⚠' }[mode]} {t().modes[mode]}</Text><Text dimColor> ({t().cycle})  {env.available.map(c => `${c in paused ? '✗' : '♥'} ${c.replace('-cli', '')}`).join(' ')} · {basename(env.cwd)} · {options.cli ? `${options.cli} · ${options.model ?? t().autoModel}` : t().autoAi}{flags.length ? ` · ${flags.join(' · ')}` : ''}</Text></Text>
+      <Text wrap="truncate">  <Text color={{ ask: 'gray', edits: 'magenta', plan: THEME.glow, auto: 'red' }[mode]}>{{ ask: '⏸', edits: '⏵⏵', plan: '◇', auto: '⚠' }[mode]} {t().modes[mode]}</Text><Text dimColor> ({t().cycle})  {env.available.map(c => `${c in paused ? '✗' : '♥'} ${c.replace('-cli', '')}`).join(' ')} · {basename(env.cwd)} · {options.cli ? `${options.cli} · ${options.model ?? t().autoModel}` : t().autoAi}{flags.length ? ` · ${flags.join(' · ')}` : ''}</Text></Text>
       <Text dimColor wrap="truncate">  {leaving ? t().ctrlC : [busy && t().escStop, agents.length > 0 && t().tabAgents, !busy && t().modelHint].filter(Boolean).join(' · ')}</Text>
     </>
   );

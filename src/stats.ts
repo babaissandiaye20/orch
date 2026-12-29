@@ -14,7 +14,7 @@ import { ROLES } from './types.js';
 export interface SharedRun {
   at: number; role: string; route: string; level: number | null; ok: number;
   review: number | null; checked: number | null; accepted: number | null;
-  ms: number | null; tokens: number | null; skills: string | null;
+  ms: number | null; tokens: number | null; tokens_in: number | null; tokens_out: number | null; skills: string | null;
 }
 
 const NAME = /^[\w.:/@+-]{1,120}$/, SKILL = /^[\w.:@+-]{1,80}$/;
@@ -26,11 +26,12 @@ export function clean(r: any): SharedRun | null {
   if (!r || typeof r !== 'object') return null;
   const at = count(r.at, 4_102_444_800_000), level = r.level === null || r.level === undefined ? null : [1, 2, 3].includes(r.level) ? r.level : undefined;
   const ms = count(r.ms, 86_400_000), tokens = count(r.tokens, 1e9), ok = flag(r.ok);
+  const tokensIn = count(r.tokens_in, 1e9), tokensOut = count(r.tokens_out, 1e9);
   const review = flag(r.review), checked = flag(r.checked), accepted = flag(r.accepted);
   const skills = r.skills === null || r.skills === undefined ? null
     : typeof r.skills === 'string' && r.skills.split(',').length <= 20 && r.skills.split(',').every((s: string) => SKILL.test(s)) ? r.skills : undefined;
-  if (!at || !(r.role in ROLES) || typeof r.route !== 'string' || !NAME.test(r.route) || ok === null || [level, ms, tokens, ok, review, checked, accepted, skills].includes(undefined)) return null;
-  return { at, role: r.role, route: r.route, level, ok: ok!, review: review!, checked: checked!, accepted: accepted!, ms: ms!, tokens: tokens!, skills: skills! };
+  if (!at || !(r.role in ROLES) || typeof r.route !== 'string' || !NAME.test(r.route) || ok === null || [level, ms, tokens, tokensIn, tokensOut, ok, review, checked, accepted, skills].includes(undefined)) return null;
+  return { at, role: r.role, route: r.route, level, ok: ok!, review: review!, checked: checked!, accepted: accepted!, ms: ms!, tokens: tokens!, tokens_in: tokensIn!, tokens_out: tokensOut!, skills: skills! };
 }
 
 /** Numéro d'installation tiré au hasard : il évite de compter deux fois le même envoi, sans dire qui l'envoie. */
@@ -57,7 +58,9 @@ const median = (values: number[]) => {
 };
 const round = (x: number) => Math.round(x * 1000) / 1000;
 
-export interface ModelLine { route: string; role: string; level: number | null; runs: number; quality: number; sure: number; ms: number | null; tokens: number | null }
+export interface ModelLine { route: string; role: string; level: number | null; runs: number; quality: number; sure: number; ms: number | null; tokens: number | null;
+  /** Médianes des tokens d'entrée (contexte lu) et de sortie (texte écrit), sur les essais réussis : l'efficacité. */
+  tokensIn: number | null; tokensOut: number | null }
 export interface SkillLine { route: string; skill: string; runs: number; quality: number; without: number; lift: number }
 export interface Report { runs: number; installs: number; models: ModelLine[]; skills: SkillLine[] }
 
@@ -71,7 +74,8 @@ export function analyse(runs: SharedRun[], installs = 0): Report {
   const models = [...groups].map(([k, list]): ModelLine => {
     const [route, role, level] = k.split('\t') as [string, string, string], g = list.reduce((a, r) => a + good(r), 0);
     return { route, role, level: level ? Number(level) : null, runs: list.length, quality: round(g / list.length), sure: round(sure(g, list.length)),
-      ms: median(list.flatMap(r => r.ms === null ? [] : [r.ms])), tokens: median(list.flatMap(r => r.tokens === null ? [] : [r.tokens])) };
+      ms: median(list.flatMap(r => r.ms === null ? [] : [r.ms])), tokens: median(list.flatMap(r => r.tokens === null ? [] : [r.tokens])),
+      tokensIn: median(list.flatMap(r => good(r) && r.tokens_in !== null ? [r.tokens_in] : [])), tokensOut: median(list.flatMap(r => good(r) && r.tokens_out !== null ? [r.tokens_out] : [])) };
   }).sort((a, b) => b.sure - a.sure || b.runs - a.runs);
 
   // Apport d'un skill, en un seul passage : totaux par modèle et par couple modèle + skill ; « sans » = total moins « avec ».
@@ -103,13 +107,16 @@ export class StatsStore {
       CREATE TABLE IF NOT EXISTS shared(install TEXT NOT NULL, at INTEGER NOT NULL, role TEXT NOT NULL, route TEXT NOT NULL, level INTEGER,
         ok INTEGER NOT NULL, review INTEGER, checked INTEGER, accepted INTEGER, ms INTEGER, tokens INTEGER, skills TEXT, received INTEGER NOT NULL,
         PRIMARY KEY(install, at, route));`);
+    // Ajoutées ensuite : une base existante les reçoit sans perdre ses essais.
+    const have = new Set((this.db.prepare('PRAGMA table_info(shared)').all() as { name: string }[]).map(c => c.name));
+    for (const c of ['tokens_in', 'tokens_out']) if (!have.has(c)) this.db.exec(`ALTER TABLE shared ADD COLUMN ${c} INTEGER`);
   }
   /** Ajoute les essais valides ; un essai déjà reçu est ignoré. */
   add(install: string, runs: unknown[]): { kept: number; refused: number } {
     if (runs.length > MAX_BATCH) throw new Error('too many runs');
     const { n } = this.db.prepare('SELECT COUNT(*) n FROM shared WHERE install = ?').get(install) as { n: number };
     if (n + runs.length > MAX_PER_INSTALL) throw new Error('too many runs');
-    const insert = this.db.prepare('INSERT OR IGNORE INTO shared VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    const insert = this.db.prepare('INSERT OR IGNORE INTO shared(install, at, role, route, level, ok, review, checked, accepted, ms, tokens, skills, received, tokens_in, tokens_out) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
     let kept = 0, refused = 0;
     // Tout ou rien : d'abord vérifier et ajouter, puis seulement retirer l'excédent ; une erreur annule l'ensemble.
     this.started = Date.now();
@@ -118,7 +125,7 @@ export class StatsStore {
       for (const raw of runs) {
         const r = clean(raw);
         if (!r) { refused++; continue; }
-        kept += Number(insert.run(install, r.at, r.role, r.route, r.level, r.ok, r.review, r.checked, r.accepted, r.ms, r.tokens, r.skills, Date.now()).changes);
+        kept += Number(insert.run(install, r.at, r.role, r.route, r.level, r.ok, r.review, r.checked, r.accepted, r.ms, r.tokens, r.skills, Date.now(), r.tokens_in, r.tokens_out).changes);
       }
       this.evict(install);
       this.db.exec('COMMIT');
@@ -147,7 +154,7 @@ export class StatsStore {
     return report;
   }
   private compute(): Report {
-    const runs = this.db.prepare('SELECT at, role, route, level, ok, review, checked, accepted, ms, tokens, skills FROM shared').all() as unknown as SharedRun[];
+    const runs = this.db.prepare('SELECT at, role, route, level, ok, review, checked, accepted, ms, tokens, tokens_in, tokens_out, skills FROM shared').all() as unknown as SharedRun[];
     const { n } = this.db.prepare('SELECT COUNT(DISTINCT install) n FROM shared').get() as { n: number };
     return analyse(runs, n);
   }

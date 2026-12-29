@@ -58,3 +58,13 @@ test('plafond global : personne n’efface les données d’un autre', async () 
   delete process.env.ORCH_STATS_MAX_ROWS;
   store.close();
 });
+
+test('tokens d’entrée et de sortie : acceptés, stockés, médianes des essais réussis dans le rapport', () => {
+  const store = new StatsStore(':memory:');
+  const run = (at: number, ok: 0 | 1, tin: number, tout: number) => ({ at, role: 'logic', route: 'claude:sonnet', level: 2, ok, review: null, checked: null, accepted: null, ms: 1000, tokens: tin + tout, tokens_in: tin, tokens_out: tout, skills: null });
+  const id = '123e4567-e89b-42d3-a456-426614174000';
+  store.add(id, [run(1_798_000_000_000, 1, 900, 100), run(1_798_000_000_001, 1, 1100, 300), run(1_798_000_000_002, 0, 5, 5)]);
+  const line = store.report().models.find(m => m.route === 'claude:sonnet')!;
+  assert.deepEqual([line.tokensIn, line.tokensOut], [1000, 200], 'l’échec ne compte pas');
+  assert.equal(clean({ ...run(1, 1, 1, 1), tokens_in: -3 }), null, 'valeur invalide refusée');
+});

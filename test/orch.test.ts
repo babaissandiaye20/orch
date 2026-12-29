@@ -25,7 +25,7 @@ import { MAX_ROUNDS, runGoal } from '../src/follow.js';
 import { changesBetween, parsePlan, parseRemaining, snapshot, touched } from '../src/parallel.js';
 import { allowed, keyVariable, providerEnv, rate, saveKey, type ModelInfo } from '../src/providers.js';
 import { backoff, isTransient, type Network } from '../src/resilience.js';
-import { nodes, schedule, type State } from '../src/scheduler.js';
+import { key, nodes, schedule, type State } from '../src/scheduler.js';
 import { runWithFallback, type Launch, type RunOptions } from '../src/runner.js';
 import { runRequest, type Env, type Hooks, type Options } from '../src/session.js';
 import { listSessions, readSession, resumeArgs } from '../src/sessions.js';
@@ -817,4 +817,17 @@ test('projet confidentiel : aucun modèle gratuit d’OpenCode, ni pour comprend
   assert.ok(used.length > 0 && used.every(u => !u.includes('free')), used.join(', '));
   await assert.rejects(setup(d, async () => good('x'), { level: 1 }, ['opencode']).run({ cli: 'opencode', model: 'opencode/iceman-free' }).catch(e => { throw e; }), /confidenti/, 'choix à la main refusé aussi');
   assert.equal(togglePrivate(config, d), false);
+});
+
+test('efficacité en tokens : à réussite égale, le plus sobre passe devant ; sans données, ni bonus ni pénalité', () => {
+  const sober = { cli: 'claude' as const, model: 'a', levels: [2 as const], fit: { architecture: 1, logic: 1, design: 1, quick: 1, review: 1, research: 1 }, price: 0, priority: false, power: 2 };
+  const greedy = { ...sober, cli: 'kiro-cli' as const, model: 'b' };
+  const tokens = new Map([[key(sober), { median: 10_000, runs: 5 }], [key(greedy), { median: 40_000, runs: 5 }]]);
+  const ranked = schedule([greedy, sober], { role: 'logic', level: 2, skills: [] }, state({ available: ['claude', 'kiro-cli'], tokens }));
+  assert.equal(ranked[0]!.node.model, 'a');
+  assert.ok(ranked[0]!.details.tokens! > ranked[1]!.details.tokens!);
+  const j = new Journal(folder(), join(folder(), 'j.db'));
+  for (let i = 0; i < 3; i++) j.record('logic', 'claude:a', true, { level: 2, tokens: 1000 + i, tokensIn: 800, tokensOut: 200 + i });
+  j.record('logic', 'claude:a', false, { level: 2, tokens: 5 });
+  assert.deepEqual(j.efficiency('logic', 2).get('claude:a'), { median: 1001, runs: 3 }, 'un échec ne compte pas');
 });

@@ -1,4 +1,5 @@
 /** Déroule une demande : interpréter, router, lancer un ou plusieurs agents, réunir, relire. */
+import { scoreFor } from './scores.js';
 import { existsSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ADAPTERS } from './adapters.js';
@@ -54,7 +55,7 @@ export interface Hooks { onAgents(agents: AgentView[]): void; onNote(text: strin
   permit?(p: Permission & { by: string; title: string }, gone: AbortSignal): Promise<Reply> }
 export interface Outcome { output: string; by: string; files: string[]; /** Ce qui reste de la demande. */ next?: string[]; /** Ne pas enchaîner : refusé, ou défaut non corrigé. */ stop?: boolean }
 
-export interface Env { cwd: string; config: Config; catalog: Catalog; dirs: string[]; available: Cli[]; journal?: Pick<Journal, 'record' | 'success'> & Partial<Pick<Journal, 'used' | 'spend' | 'judge' | 'skillSuccess'>>; start?: Launch; decide?: typeof interpret; /** Vérifie les IA ; remplacé dans les tests. */ beat?: typeof heartbeat;
+export interface Env { cwd: string; config: Config; catalog: Catalog; dirs: string[]; available: Cli[]; journal?: Pick<Journal, 'record' | 'success'> & Partial<Pick<Journal, 'used' | 'spend' | 'judge' | 'skillSuccess' | 'efficiency'>>; start?: Launch; decide?: typeof interpret; /** Vérifie les IA ; remplacé dans les tests. */ beat?: typeof heartbeat;
   /** Permissions « toujours » de cette session ; oubliées en quittant ou en changeant de projet. */
   rules?: Set<string>;
   /** Mémoire libre, en octets ; remplacé dans les tests. */
@@ -136,7 +137,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
         onResult: (r, ok, limited) => {
           if (limited) return;
           const tokens = agent.spent ? agent.spent.input + agent.spent.output : undefined;
-          agent.run = env.journal?.record(role, key(r), ok, { ...(level.now && { level: level.now }), skills: skills.map(k => k.name), ms: Date.now() - agent.startedAt, ...(tokens !== undefined && { tokens }) });
+          agent.run = env.journal?.record(role, key(r), ok, { ...(level.now && { level: level.now }), skills: skills.map(k => k.name), ms: Date.now() - agent.startedAt, ...(tokens !== undefined && { tokens, tokensIn: agent.spent!.input, tokensOut: agent.spent!.output }) });
         },
         onWait: text => { hooks.onNote(text); update(agent, { activity: text }); },
         onFailure: (r, why) => hooks.onNote(`${label(r)}: ${why}${options.cli ? '' : t().failedNext}`),
@@ -174,8 +175,17 @@ export async function runRequest(task: string, history: Turn[], options: Options
   // Projet confidentiel : les modèles gratuits d'OpenCode n'y travaillent pas, ni pour comprendre la demande ni pour la faire.
   const secret = isPrivate(config, env.cwd), free = freeModels();
   const cluster = nodes(config, providerModels(), free).filter(n => !(secret && freeNode(n, free)));
+  /** Vos tokens mesurés d'abord ; sans 3 essais réussis, ceux que les autres utilisateurs ont mesurés (scores.json). */
+  const spending = (role: Role, level: Level) => {
+    const mine = new Map([...(env.journal?.efficiency?.(role, level) ?? new Map())].filter(([, s]) => s.runs >= 3));
+    for (const n of cluster) {
+      const shared = scoreFor(n.model)?.tokens?.[role];
+      if (!mine.has(key(n)) && shared) mine.set(key(n), { median: shared, runs: 3 });
+    }
+    return mine;
+  };
   const rank = (role: Role, level: Level, skills: Skill[]): Ranked[] =>
-    schedule(cluster, { role, level, skills }, { available, pauses: activePauses(), running, success: env.journal?.success(role, level) ?? new Map(), skills: env.journal?.skillSuccess?.(role) ?? new Map(), used: env.journal?.used?.() ?? new Map() });
+    schedule(cluster, { role, level, skills }, { available, pauses: activePauses(), running, success: env.journal?.success(role, level) ?? new Map(), tokens: spending(role, level), skills: env.journal?.skillSuccess?.(role) ?? new Map(), used: env.journal?.used?.() ?? new Map() });
   // Un choix explicite est respecté tel quel : pas de bascule surprise vers une autre CLI.
   const routesFor = (role: Role, level: Level, skills: Skill[] = [], choice: Choice = options): Route[] => {
     const routes = choice.cli ? [{ cli: choice.cli, model: choice.model ?? modelFor(config, choice.cli, level) }] : rank(role, level, skills).slice(0, 8).map(r => ({ cli: r.node.cli, model: r.node.model }));

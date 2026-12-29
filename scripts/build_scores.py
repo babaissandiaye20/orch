@@ -142,6 +142,14 @@ def main() -> int:
                 name = line["route"].split(":", 1)[-1].split("/")[-1]
                 per.setdefault(norm(name), []).append(line)
             for key, lines in per.items():
+                # Efficacité : tokens médians (entrée + sortie) des essais réussis, par type de tâche, pour tout modèle mesuré.
+                spent = {}
+                for l in lines:
+                    if l["runs"] >= MIN_RUNS and isinstance(l.get("tokensIn"), (int, float)) and isinstance(l.get("tokensOut"), (int, float)):
+                        total = l["tokensIn"] + l["tokensOut"]
+                        spent[l["role"]] = min(spent.get(l["role"], total), total)
+                if spent and key in models:
+                    models[key]["tokens"] = {r: int(v) for r, v in spent.items()}
                 runs = sum(l["runs"] for l in lines)
                 if key in models or runs < MIN_RUNS:
                     continue
@@ -150,7 +158,7 @@ def main() -> int:
                     if l["runs"] >= MIN_RUNS:
                         roles[l["role"]] = max(roles.get(l["role"], 0), l["sure"])
                 mean = sum(l["sure"] * l["runs"] for l in lines) / runs
-                models[key] = {"power": round(1 + 2 * mean, 2), "roles": roles, "source": "orch", "runs": runs}
+                models[key] = {"power": round(1 + 2 * mean, 2), "roles": roles, "source": "orch", "runs": runs, **({"tokens": {r: int(v) for r, v in spent.items()}} if spent else {})}
                 ours += 1
         except Exception as e:
             print(f"stats {url}: {e}", file=sys.stderr)

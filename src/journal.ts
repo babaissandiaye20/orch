@@ -12,7 +12,7 @@ export interface Task { text: string; done: boolean }
 
 const RECENT = 4, OLDER = 12, MAX_OUTPUT = 3000;
 /** Détails d'un essai. review, check, accepted : 1 oui, 0 non, NULL pas encore su ou sans objet. */
-const RUN_COLUMNS = [['level', 'INTEGER'], ['skills', 'TEXT'], ['ms', 'INTEGER'], ['tokens', 'INTEGER'],
+const RUN_COLUMNS = [['level', 'INTEGER'], ['skills', 'TEXT'], ['ms', 'INTEGER'], ['tokens', 'INTEGER'], ['tokens_in', 'INTEGER'], ['tokens_out', 'INTEGER'],
   ['review', 'INTEGER'], ['checked', 'INTEGER'], ['accepted', 'INTEGER']] as const;
 /** Un essai réussi pour de bon : l'agent a fini, et ni la revue, ni la vérification, ni l'utilisateur ne l'ont refusé. */
 const GOOD = 'ok = 1 AND COALESCE(review, 1) = 1 AND COALESCE(checked, 1) = 1 AND COALESCE(accepted, 1) = 1';
@@ -20,7 +20,9 @@ const GOOD = 'ok = 1 AND COALESCE(review, 1) = 1 AND COALESCE(checked, 1) = 1 AN
 const PRIOR = 0.7, WEIGHT = 3;
 export const rate = (good: number, n: number) => (good + PRIOR * WEIGHT) / (n + WEIGHT);
 
-export interface RunDetails { level?: number; skills?: string[]; ms?: number; tokens?: number }
+export interface RunDetails { level?: number; skills?: string[]; ms?: number; tokens?: number; tokensIn?: number; tokensOut?: number }
+/** Tokens médians d'un modèle sur ses essais réussis, et sur combien d'essais. */
+export interface Spend { median: number; runs: number }
 export type Verdict = 'review' | 'checked' | 'accepted';
 export interface Rated { rate: number; runs: number }
 
@@ -65,8 +67,23 @@ export class Journal {
   /** Résultats réels, tous projets confondus : ils corrigent le classement de départ. */
   /** Un essai terminé ; renvoie son numéro pour y ajouter ensuite le verdict de la revue, de la vérification et de l'utilisateur. */
   record(role: string, route: string, ok: boolean, d: RunDetails = {}): number {
-    return Number(this.db.prepare('INSERT INTO runs(at, role, route, ok, level, skills, ms, tokens) VALUES(?,?,?,?,?,?,?,?)')
-      .run(Date.now(), role, route, ok ? 1 : 0, d.level ?? null, d.skills?.length ? d.skills.join(',') : null, d.ms ?? null, d.tokens ?? null).lastInsertRowid);
+    return Number(this.db.prepare('INSERT INTO runs(at, role, route, ok, level, skills, ms, tokens, tokens_in, tokens_out) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .run(Date.now(), role, route, ok ? 1 : 0, d.level ?? null, d.skills?.length ? d.skills.join(',') : null, d.ms ?? null, d.tokens ?? null, d.tokensIn ?? null, d.tokensOut ?? null).lastInsertRowid);
+  }
+  /** Tokens dépensés (entrée + sortie) par modèle pour réussir ce type de tâche : médiane des 20 derniers essais réussis (30 jours),
+   *  à la difficulté demandée quand il y en a assez. Un essai raté ne compte pas : peu de tokens pour rien n'est pas de l'efficacité. */
+  efficiency(role: string, level?: number): Map<string, Spend> {
+    const rows = this.db.prepare(`SELECT route, level, tokens FROM (
+      SELECT route, level, tokens, ROW_NUMBER() OVER (PARTITION BY route ORDER BY id DESC) r FROM runs WHERE role = ? AND at > ? AND tokens > 0 AND ${GOOD})
+      WHERE r <= 20`).all(role, Date.now() - 30 * 86_400_000) as { route: string; level: number | null; tokens: number }[];
+    const by = new Map<string, { all: number[]; same: number[] }>();
+    for (const r of rows) {
+      const e = by.get(r.route) ?? { all: [], same: [] };
+      e.all.push(r.tokens); if (level !== undefined && r.level === level) e.same.push(r.tokens);
+      by.set(r.route, e);
+    }
+    const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
+    return new Map([...by].map(([route, { all, same }]) => { const pick = same.length >= 3 ? same : all; return [route, { median: median(pick), runs: pick.length }]; }));
   }
   /** Verdict arrivé après coup sur un essai : revue, vérification automatique, accepté ou refusé par l'utilisateur. */
   judge(run: number, what: Verdict, ok: boolean): void {
@@ -102,7 +119,7 @@ export class Journal {
   }
   /** Statistiques anonymes à partager : ni texte des tâches, ni fichiers, ni chemins, ni noms de projet. */
   export(): Record<string, unknown>[] {
-    return this.db.prepare(`SELECT at, role, route, level, ok, review, checked, accepted, ms, tokens, skills FROM runs ORDER BY id`).all() as Record<string, unknown>[];
+    return this.db.prepare(`SELECT at, role, route, level, ok, review, checked, accepted, ms, tokens, tokens_in, tokens_out, skills FROM runs ORDER BY id`).all() as Record<string, unknown>[];
   }
   /** Part de chaque CLI dans les essais des dernières 24 h ; lissée, pour qu'un seul essai ne compte pas pour 100 %. */
   used(): Map<string, number> {
