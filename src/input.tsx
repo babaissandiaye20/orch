@@ -43,7 +43,7 @@ export function Prompt({ active, history, onSubmit, onTab }: { active: boolean; 
   const under = text[at];
   return (
     <Box flexDirection="column">
-      <Box borderStyle="round" borderColor={active ? THEME.accent : 'gray'} paddingX={1}>
+      <Box borderStyle="round" borderColor="gray" paddingX={1}>
         <Text color={THEME.accent}>› </Text>
         {text ? <Text>{text.slice(0, at)}<Text inverse>{under && under !== '\n' ? under : ' '}</Text>{under === '\n' ? '\n' : ''}{text.slice(at + 1)}</Text>
           : <Text dimColor><Text inverse> </Text>{t().placeholder}</Text>}
