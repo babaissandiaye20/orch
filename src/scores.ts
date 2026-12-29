@@ -46,6 +46,7 @@ export async function refreshScores(force = false): Promise<boolean> {
     const response = await fetch(SCORES_URL, { signal: AbortSignal.timeout(15_000), redirect: 'error' });
     if (!response.ok) return false;
     const fresh = await response.json() as Scores;
+    if (valid(fresh)) dropBadTokens(fresh);
     if (!valid(fresh) || (current && Date.parse(fresh.generated) <= Date.parse(current.generated))) return false;
     writeJson(file(), fresh);
     loaded = fresh;
@@ -57,8 +58,16 @@ export async function refreshScores(force = false): Promise<boolean> {
 function valid(s: any): s is Scores {
   if (!s || typeof s.generated !== 'string' || Number.isNaN(Date.parse(s.generated)) || typeof s.models !== 'object' || typeof s.aliases !== 'object') return false;
   return Object.values<any>(s.models).every(m => typeof m?.power === 'number' && m.power >= 1 && m.power <= 3 && typeof m.roles === 'object'
-    && Object.values<any>(m.roles).every(r => typeof r === 'number' && r >= 0 && r <= 1)
-    && (m.tokens === undefined || (typeof m.tokens === 'object' && Object.values<any>(m.tokens).every(v => Number.isInteger(v) && v > 0 && v < 1e9))));
+    && Object.values<any>(m.roles).every(r => typeof r === 'number' && r >= 0 && r <= 1));
+}
+
+/** Tokens facultatifs : une valeur aberrante est retirée, sans rejeter tout le fichier (et donc la mise à jour). */
+function dropBadTokens(s: Scores): void {
+  for (const m of Object.values(s.models)) {
+    if (m.tokens === undefined) continue;
+    if (typeof m.tokens !== 'object' || m.tokens === null) { delete m.tokens; continue; }
+    for (const [r, v] of Object.entries(m.tokens)) if (!(Number.isInteger(v) && v! >= 100 && v! < 1e9)) delete m.tokens[r as Role];
+  }
 }
 
 /** Note d'un modèle : son nom dans la table des alias, sinon son nom complet, sinon sans le réglage final (-high, -max…). */

@@ -143,11 +143,14 @@ def main() -> int:
                 per.setdefault(norm(name), []).append(line)
             for key, lines in per.items():
                 # Efficacité : tokens médians (entrée + sortie) des essais réussis, par type de tâche, pour tout modèle mesuré.
-                spent = {}
+                # Médiane pondérée par le nombre d'essais (pas le minimum : une ligne truquée ne doit pas fixer la valeur),
+                # et seulement des totaux plausibles, dans les bornes que le client accepte.
+                per_role = {}
                 for l in lines:
-                    if l["runs"] >= MIN_RUNS and isinstance(l.get("tokensIn"), (int, float)) and isinstance(l.get("tokensOut"), (int, float)):
-                        total = l["tokensIn"] + l["tokensOut"]
-                        spent[l["role"]] = min(spent.get(l["role"], total), total)
+                    tin, tout = l.get("tokensIn"), l.get("tokensOut")
+                    if l["runs"] >= MIN_RUNS and isinstance(tin, (int, float)) and isinstance(tout, (int, float)) and 100 <= tin + tout < 1e9:
+                        per_role.setdefault(l["role"], []).extend([int(tin + tout)] * min(int(l["runs"]), 50))
+                spent = {r: sorted(v)[len(v) // 2] for r, v in per_role.items()}
                 if spent and key in models:
                     models[key]["tokens"] = {r: int(v) for r, v in spent.items()}
                 runs = sum(l["runs"] for l in lines)

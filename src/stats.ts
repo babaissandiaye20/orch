@@ -31,6 +31,8 @@ export function clean(r: any): SharedRun | null {
   const skills = r.skills === null || r.skills === undefined ? null
     : typeof r.skills === 'string' && r.skills.split(',').length <= 20 && r.skills.split(',').every((s: string) => SKILL.test(s)) ? r.skills : undefined;
   if (!at || !(r.role in ROLES) || typeof r.route !== 'string' || !NAME.test(r.route) || ok === null || [level, ms, tokens, tokensIn, tokensOut, ok, review, checked, accepted, skills].includes(undefined)) return null;
+  // Entrée et sortie doivent faire le total annoncé : sinon l'essai est incohérent, donc refusé.
+  if (typeof tokensIn === 'number' && typeof tokensOut === 'number' && typeof tokens === 'number' && tokensIn + tokensOut !== tokens) return null;
   return { at, role: r.role, route: r.route, level, ok: ok!, review: review!, checked: checked!, accepted: accepted!, ms: ms!, tokens: tokens!, tokens_in: tokensIn!, tokens_out: tokensOut!, skills: skills! };
 }
 

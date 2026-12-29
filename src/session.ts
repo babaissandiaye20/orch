@@ -178,6 +178,8 @@ export async function runRequest(task: string, history: Turn[], options: Options
   /** Vos tokens mesurés d'abord ; sans 3 essais réussis, ceux que les autres utilisateurs ont mesurés (scores.json). */
   const spending = (role: Role, level: Level) => {
     const mine = new Map([...(env.journal?.efficiency?.(role, level) ?? new Map())].filter(([, s]) => s.runs >= 3));
+    // Les valeurs partagées ne servent que sans aucune mesure à vous : elles ne doivent pas servir d'étalon à vos propres mesures.
+    if (mine.size) return mine;
     for (const n of cluster) {
       const shared = scoreFor(n.model)?.tokens?.[role];
       if (!mine.has(key(n)) && shared) mine.set(key(n), { median: shared, runs: 3 });
