@@ -129,7 +129,7 @@ const en = {
   nested: 'You were started by orch: do the task yourself, do not delegate it.',
   badCli: (s: string, all: string) => `unknown CLI: ${s} (choices: ${all})`, badRole: (s: string, all: string) => `unknown type: ${s} (choices: ${all})`,
   modelNeedsCli: '--model needs --cli', badLevel: '--level: 1, 2 or 3',
-  usage: `orch — one interface for Claude Code, OpenCode, Kiro and Antigravity
+  usage: `orch — one interface for Claude Code, OpenCode, Kiro, Antigravity and Codex
 
   orch                    open the interface
   orch "your task"        do one task and print the result
@@ -272,7 +272,7 @@ const fr: Texts = {
   nested: 'Tu es déjà lancé par orch : fais la tâche toi-même, sans déléguer.',
   badCli: (s, all) => `CLI inconnue : ${s} (choix : ${all})`, badRole: (s, all) => `type inconnu : ${s} (choix : ${all})`,
   modelNeedsCli: '--model demande --cli', badLevel: '--level : 1, 2 ou 3',
-  usage: `orch — une seule interface pour Claude Code, OpenCode, Kiro et Antigravity
+  usage: `orch — une seule interface pour Claude Code, OpenCode, Kiro, Antigravity et Codex
 
   orch                    ouvre l’interface
   orch "ta demande"       fait une seule tâche et affiche le résultat
