@@ -8,21 +8,37 @@ Works with **Claude Code, OpenCode, Kiro, Antigravity and Codex**, plus any prov
 
 ## Quick start
 
-You need Node.js 22.13+, git, and at least one AI CLI already signed in (for example `claude`).
+You need **Node.js 22.13+** (`node -v`), **git**, and **at least one AI CLI signed in** (see below).
 
 ```sh
-npm install -g @babaissandiaye20/orch
+npm install -g github:babaissandiaye20/orch
 cd my-project
 orch
 ```
 
-At the first start, orch finds the AI CLIs on your computer and lets you tick the ones to use (Space to tick, Enter to confirm). Then type what you want, for example:
+At the first start, orch lists the AI CLIs **installed on your computer** and lets you tick the ones to use (Space to tick, Enter to confirm). Then type what you want, for example:
 
 ```
 add a contact form with validation and its tests
 ```
 
 From the sources: `git clone https://github.com/babaissandiaye20/orch && cd orch && npm install && npm run build && npm install -g .`
+
+## Install an AI CLI
+
+Install one or more, sign in once, then run `orch` (or `/clis` inside orch to add one later).
+
+| AI | Install (Linux / macOS) | Sign in | Note |
+|---|---|---|---|
+| **OpenCode** | `curl -fsSL https://opencode.ai/v2/install \| bash` | `opencode auth login` | free models included, good to start |
+| **Kiro CLI** | `curl -fsSL https://cli.kiro.dev/install \| bash` | `kiro-cli login` | free tier with a Kiro account |
+| **Claude Code** | `curl -fsSL https://claude.ai/install.sh \| bash` | `claude auth login` | Claude subscription or API key |
+| **Antigravity** | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | `agy` | Google account |
+| **Codex** | `npm install -g @openai/codex` | `codex login` | ChatGPT plan or OpenAI credit |
+
+Check that it works on its own first, for example `opencode run "say OK"`. orch only drives these official CLIs: your accounts and keys stay with them.
+
+> Free models (OpenCode `*-free`) may keep what you send them. For confidential code, type `/private` in orch: it then refuses free models for that project.
 
 ## What happens when you ask something
 
