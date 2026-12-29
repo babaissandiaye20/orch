@@ -22,9 +22,13 @@ export async function connect(): Promise<number> {
   const states = new Map(await Promise.all(present.map(async cli => [cli, await probe({ cli, model: config.models[cli][0] })] as const)));
   const enabled: Cli[] = [];
   try {
-    for (const cli of knownClis()) {
-      const { install, login } = ADAPTERS[cli], state = states.get(cli);
-      if (!state) { if (install.unix) console.log(t().missing(cli, process.platform === 'win32' ? install.windows : install.unix)); continue; }
+    // Seules les IA installées sur cette machine sont proposées. Sans aucune, on dit comment en installer une.
+    if (!present.length) for (const cli of knownClis()) {
+      const { install } = ADAPTERS[cli];
+      if (install.unix) console.log(t().missing(cli, process.platform === 'win32' ? install.windows : install.unix));
+    }
+    for (const cli of present) {
+      const { login } = ADAPTERS[cli], state = states.get(cli)!;
       const { ok } = state;
       console.log(ok ? t().connected(cli) : t().problem(cli, state.error, login));
       const answer = (await rl.question(t().use(cli, ok))).trim().toLowerCase();
