@@ -1,4 +1,5 @@
 /** Écrans plein format : ce que fait chaque agent, et l'approbation des changements. */
+import { THEME } from './brand.js';
 import { useEffect, useRef, useState } from 'react';
 import { Box, Text, useInput, useStdout } from 'ink';
 import { t } from './i18n.js';
@@ -27,7 +28,7 @@ export function parseDiff(diff: string): FileDiff[] {
     const name = (prefix: string) => head.find(l => l.startsWith(prefix))?.slice(prefix.length).replace(/^"?[ab]\//, '').replace(/"?\t?$/, '');
     const to = name('+++ '), from = name('--- ');
     const file = (to && to !== '/dev/null' ? to : from && from !== '/dev/null' ? from : / "?b\/(.*?)"?$/.exec(all[0]!)?.[1]) ?? '?';
-    const lines = body.map((l): Line => l.startsWith('@@') ? { text: l, color: 'cyan', dim: true } : l.startsWith('+') ? { text: l, color: 'green' } : l.startsWith('-') ? { text: l, color: 'red' } : { text: l });
+    const lines = body.map((l): Line => l.startsWith('@@') ? { text: l, color: THEME.accent, dim: true } : l.startsWith('+') ? { text: l, color: 'green' } : l.startsWith('-') ? { text: l, color: 'red' } : { text: l });
     // Droits, renommage, binaire : aucune ligne de contenu, mais il faut quand même le voir avant d'approuver.
     const facts = head.slice(1).filter(l => /^(new file|deleted file|old mode|new mode|rename|Binary)/.test(l)).map((l): Line => ({ text: l, dim: true }));
     return { file, lines: [...facts, ...lines], added: body.filter(l => l.startsWith('+')).length, removed: body.filter(l => l.startsWith('-')).length };
@@ -58,7 +59,7 @@ function Pane({ tabs, at, lines, help, follow, onTab, onBack, onKey }: { tabs: {
   // Les onglets voisins restent visibles même s'il y a des dizaines de fichiers.
   const near = Math.max(0, Math.min(at - 1, tabs.length - 4));
   return (
-    <Box flexDirection="column" borderStyle="round" borderColor="cyan" paddingX={1}>
+    <Box flexDirection="column" borderStyle="round" borderColor={THEME.accent} paddingX={1}>
       <Text wrap="truncate">{near > 0 ? '… ' : ''}{tabs.slice(near, near + 4).map((x, i) => <Text key={near + i} inverse={near + i === at} {...(x.color && { color: x.color })}> {x.label} </Text>)}{near + 4 < tabs.length ? ' …' : ''}<Text dimColor>  {at + 1}/{tabs.length}</Text></Text>
       <Box flexDirection="column" height={Math.min(height, Math.max(1, shown.length))}>
         {shown.slice(from, from + height).map((l, i) => <Text key={from + i} wrap="truncate" dimColor={l.dim ?? false} bold={l.bold ?? false} {...(l.color && { color: l.color })}>{l.text || ' '}</Text>)}
@@ -68,7 +69,7 @@ function Pane({ tabs, at, lines, help, follow, onTab, onBack, onKey }: { tabs: {
   );
 }
 
-const COLOR = { waiting: 'gray', working: 'cyan', done: 'green', failed: 'red' } as const;
+const COLOR = { waiting: 'gray', working: THEME.warm, done: 'green', failed: 'red' } as const;
 
 /** Passer d'un agent à l'autre, pendant et après le travail. */
 export function AgentsView({ agents, onBack }: { agents: AgentView[]; onBack(): void }) {
@@ -89,7 +90,7 @@ export function AgentsView({ agents, onBack }: { agents: AgentView[]; onBack(): 
     void refresh();
     return () => { closed = true; clearTimeout(timer); };
   }, [changes, id, agent.status, read]);
-  const log = agent.log.flatMap((e): Line[] => e.kind === 'tool' ? [{ text: `● ${e.text}`, color: 'cyan' }] : e.text.trim().split('\n').map(text => ({ text })));
+  const log = agent.log.flatMap((e): Line[] => e.kind === 'tool' ? [{ text: `● ${e.text}`, color: THEME.accent }] : e.text.trim().split('\n').map(text => ({ text })));
   if (agent.status === 'failed') log.push({ text: `✗ ${agent.activity}`, color: 'red' });
   const files = changes ? parseDiff(diff) : [];
   const lines: Line[] = changes
@@ -108,7 +109,7 @@ export function Review({ change, onAnswer, onAcceptAll }: { change: Change; onAn
   const [tests, setTests] = useState<{ title: string; output: string; color: string } | null>(null);
   const files = parseDiff(change.diff);
   const run = async () => {
-    setTests({ title: t().testing1, output: '', color: 'cyan' });
+    setTests({ title: t().testing1, output: '', color: THEME.accent });
     setScreen('tests');
     const r = await change.test!.run();
     setTests({ title: r.ok === null ? t().testsNone : r.ok ? t().testsOk : t().testsBad, output: r.output, color: r.ok ? 'green' : r.ok === null ? 'yellow' : 'red' });
@@ -139,7 +140,7 @@ export function Review({ change, onAnswer, onAcceptAll }: { change: Change; onAn
       {files.slice(0, 10).map(f => <Text key={f.file} wrap="truncate">  {f.file} <Text color="green">+{f.added}</Text> <Text color="red">−{f.removed}</Text></Text>)}
       {files.length > 10 && <Text dimColor>  … {files.length - 10}</Text>}
       <Text> </Text>
-      {items.map((item, i) => <Text key={i} wrap="truncate" {...(i === index && { color: 'cyan' })}>{i === index ? '❯ ' : '  '}{i + 1}. {item.label}{item.hint ? <Text dimColor>  {item.hint}</Text> : null}</Text>)}
+      {items.map((item, i) => <Text key={i} wrap="truncate" {...(i === index && { color: THEME.accent })}>{i === index ? '❯ ' : '  '}{i + 1}. {item.label}{item.hint ? <Text dimColor>  {item.hint}</Text> : null}</Text>)}
       <Text dimColor>{t().reviewKeys}</Text>
     </Box>
   );
@@ -176,7 +177,7 @@ export function Permit({ question, more, active, onReply }: { question: Question
         {lines.slice(0, max).map((l, i) => <Text key={i}>{l.text || ' '}</Text>)}
         {lines.length > max && <Text color="red">{t().moreLines(lines.length - max)}</Text>}
       </Box>
-      {items.map((item, i) => <Text key={i} {...(i === index && { color: 'cyan' })}>{i === index ? '❯ ' : '  '}{i + 1}. {item.label}</Text>)}
+      {items.map((item, i) => <Text key={i} {...(i === index && { color: THEME.accent })}>{i === index ? '❯ ' : '  '}{i + 1}. {item.label}</Text>)}
       <Text dimColor>{t().permitHint}</Text>
       <Text dimColor>{more ? `${t().morePermits(more)} · ` : ''}{t().reviewKeys}</Text>
     </Box>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { THEME } from './brand.js';
 import { Box, Text, useInput, usePaste } from 'ink';
 import { matching } from './commands.js';
 import { t } from './i18n.js';
@@ -42,13 +43,13 @@ export function Prompt({ active, history, onSubmit, onTab }: { active: boolean; 
   const under = text[at];
   return (
     <Box flexDirection="column">
-      <Box borderStyle="round" borderColor={active ? 'cyan' : 'gray'} paddingX={1}>
-        <Text color="cyan">› </Text>
+      <Box borderStyle="round" borderColor={active ? THEME.accent : 'gray'} paddingX={1}>
+        <Text color={THEME.accent}>› </Text>
         {text ? <Text>{text.slice(0, at)}<Text inverse>{under && under !== '\n' ? under : ' '}</Text>{under === '\n' ? '\n' : ''}{text.slice(at + 1)}</Text>
           : <Text dimColor><Text inverse> </Text>{t().placeholder}</Text>}
       </Box>
       {options.map(([name, help]) => (
-        <Text key={name} {...(name === selected?.[0] ? { color: 'cyan' } : { dimColor: true })}>  /{name.padEnd(12)}{help}</Text>
+        <Text key={name} {...(name === selected?.[0] ? { color: THEME.accent } : { dimColor: true })}>  /{name.padEnd(12)}{help}</Text>
       ))}
     </Box>
   );
@@ -79,10 +80,10 @@ export function Menu<T>({ title, items, loading, checks, onSelect, onCancel }: {
     else if (input && !key.ctrl && !key.meta) { setFilter(filter + input); setIndex(0); }
   });
   return (
-    <Box flexDirection="column" borderStyle="round" borderColor="cyan" paddingX={1}>
+    <Box flexDirection="column" borderStyle="round" borderColor={THEME.accent} paddingX={1}>
       <Text bold>{title}{filter ? <Text color="yellow">  “{filter}”</Text> : null}</Text>
       {shown.slice(from, from + size).map((item, i) => (
-        <Text key={from + i} wrap="truncate" {...(from + i === at && { color: 'cyan' })}>{from + i === at ? '❯ ' : '  '}{checks ? (ticked[item.i] ? '◉ ' : '○ ') : ''}{item.label}{item.hint ? <Text dimColor>  {item.hint}</Text> : null}</Text>
+        <Text key={from + i} wrap="truncate" {...(from + i === at && { color: THEME.accent })}>{from + i === at ? '❯ ' : '  '}{checks ? (ticked[item.i] ? '◉ ' : '○ ') : ''}{item.label}{item.hint ? <Text dimColor>  {item.hint}</Text> : null}</Text>
       ))}
       {!shown.length && !loading && <Text dimColor>{t().nothing}</Text>}
       <Text dimColor>{loading ? `${loading} ` : ''}{shown.length > size ? `${at + 1}/${shown.length} · ` : ''}{checks ? t().checkHelp : t().menuHelp}</Text>

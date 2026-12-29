@@ -24,7 +24,8 @@ async function main(): Promise<number> {
   const { values: v, positionals } = parseArgs({ allowPositionals: true, options: {
     cli: { type: 'string' }, model: { type: 'string' }, role: { type: 'string' }, level: { type: 'string' },
     plan: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' }, why: { type: 'boolean' }, solo: { type: 'boolean' }, 'no-verify': { type: 'boolean' }, auto: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
-  if (v.help) { console.log(t().usage); return 0; }
+  // « orch help » est une commande, pas une demande à envoyer aux IA.
+  if (v.help || (positionals.length === 1 && ['help', 'aide'].includes(positionals[0]!))) { console.log(t().usage); return 0; }
 
   const [{ ROLES }, { installed }] = await Promise.all([import('./types.js'), import('./runner.js')]);
   const cli = v.cli === 'kiro' ? 'kiro-cli' : v.cli;
