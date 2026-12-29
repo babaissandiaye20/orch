@@ -1,7 +1,6 @@
 {
   "name": "@babaissandiaye20/orch",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "One interface for Claude Code, OpenCode, Kiro and Antigravity: picks the skills, the CLI and the model for each task.",
   "type": "module",

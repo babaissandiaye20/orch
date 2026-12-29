@@ -100,16 +100,19 @@ const privatePath = () => join(HOME, 'private.json');
 const realOrSame = (dir: string) => { try { return realpathSync(dir); } catch { return dir; } };
 const privateList = () => { const l = readJson<unknown>(privatePath(), []); return Array.isArray(l) ? l.filter((p): p is string => typeof p === 'string') : []; };
 /** Un projet confidentiel l'est aussi pour ses sous-dossiers. */
-export function isPrivate(_config: Config, dir: string): boolean {
+export function isPrivate(config: Config, dir: string): boolean {
   const here = realOrSame(dir);
-  return privateList().some(p => here === p || here.startsWith(p.endsWith(sep) ? p : p + sep));
+  // Avec l'ancienne liste de config.json (versions précédentes), pour ne perdre aucun projet confidentiel.
+  return [...privateList(), ...legacyPrivate(config)].some(p => here === p || here.startsWith(p.endsWith(sep) ? p : p + sep));
 }
 /** Bascule le projet confidentiel (lecture, changement, écriture du fichier) ; renvoie le nouvel état. */
-export function togglePrivate(_config: Config, dir: string): boolean {
-  const here = realOrSame(dir), list = privateList(), on = !list.includes(here);
+export function togglePrivate(config: Config, dir: string): boolean {
+  const old = legacyPrivate(config), here = realOrSame(dir), list = [...new Set([...privateList(), ...old])], on = !list.includes(here);
   writeJson(privatePath(), on ? [...list, here] : list.filter(p => p !== here));
+  if (old.length) { delete (config as { private?: unknown }).private; saveConfig(config); } // migré dans private.json
   return on;
 }
+const legacyPrivate = (config: Config) => { const l = (config as { private?: unknown }).private; return Array.isArray(l) ? l.filter((p): p is string => typeof p === 'string') : []; };
 
 /** Nœuds en pause (quota, clé refusée…). Clé : "cli", "cli:modèle" ou "opencode:provider/*". */
 const pausesPath = () => join(HOME, 'pauses.json');

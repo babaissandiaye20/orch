@@ -799,6 +799,12 @@ test('projet confidentiel : aucun modèle gratuit d’OpenCode, ni pour comprend
   assert.ok(freeNode({ cli: 'opencode', model: 'opencode/big-pickle' }));
   assert.ok(!freeNode({ cli: 'opencode', model: 'openrouter/anthropic/claude-sonnet', price: 15 }));
   assert.ok(freeNode({ cli: 'opencode', model: 'zai/glm-inconnu' }, [], []), 'prix inconnu : refusé par défaut');
+  const known = [{ id: 'paid/glm-x', name: 'g', description: '', free: false, input: 1, output: 4, context: 0, reasoning: false, released: '' },
+    { id: 'zen/glm-x', name: 'g', description: '', free: true, input: 0, output: 0, context: 0, reasoning: false, released: '' }];
+  assert.ok(freeNode({ cli: 'opencode', model: 'zen/glm-x' }, [], known), 'même nom court qu’un payant : reste gratuit');
+  assert.ok(!freeNode({ cli: 'opencode', model: 'paid/glm-x' }, [], known));
+  const legacy = { ...structuredClone(DEFAULTS), private: ['/ancien/projet'] } as never;
+  assert.ok(isPrivate(legacy, '/ancien/projet/src'), 'ancienne liste de config.json reprise');
   assert.ok(!freeNode({ cli: 'claude', model: 'sonnet' }));
   const d = repo(), sub = join(d, 'src'); mkdirSync(sub);
   const config = structuredClone(DEFAULTS);

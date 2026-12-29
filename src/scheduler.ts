@@ -98,8 +98,9 @@ export function freeNode(n: Route & { price?: number }, free: string[] = [], kno
   if (n.cli !== 'opencode') return false;
   if (free.includes(n.model) || /(-|\b)free\b|big-pickle/i.test(n.model) || n.model === 'default') return true;
   if ((n.price ?? 0) > 0) return false;
-  const info = card(n.model, known);
-  return info.free || !((info.output ?? 0) > 0);
+  // Nom complet exact seulement : un modèle gratuit ne doit pas hériter du prix d'un payant qui a le même nom court.
+  const info = known.find(m => m.id.toLowerCase() === n.model.toLowerCase());
+  return !info || info.free || !((info.output ?? 0) > 0);
 }
 
 /** Filtres : un seul refus suffit à écarter le nœud. */
