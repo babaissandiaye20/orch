@@ -27,7 +27,7 @@ import type { Choice } from './scheduler.js';
 import { nextTask, runGoal } from './follow.js';
 import { loadTeam, runTeam } from './team.js';
 import type { GoalHooks } from './follow.js';
-import { MODES, type AgentView, type Answer, type Change, type Env, type Options, type WorkMode } from './session.js';
+import { MODES, runRequest, type AgentView, type Answer, type Change, type Env, type Options, type WorkMode } from './session.js';
 import { spentText, statusText, usageText } from './status.js';
 import { ROLES, type Level, type Role } from './types.js';
 import type { Reply } from './live.js';
@@ -285,6 +285,18 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
         }
         const found = env.catalog.search(env.dirs, value);
         return say('note', `${t().found(found.length, value)}\n${found.slice(0, 15).map(s => `  ${s.name}${s.clis?.length ? ` [${t().native(s.clis.join(', '))}]` : ''} — ${s.description.slice(0, 80)}`).join('\n')}`);
+      }
+      case 'btw': {
+        // À côté du travail en cours : une IA rapide, en lecture seule, sans vérification ni partage ; rien n'est modifié.
+        if (!value.trim()) return say('error', t().btwUsage);
+        say('note', t().btwAsking);
+        const aside = new AbortController();
+        void runRequest(`${value}\n\n(Side question asked while other agents are working. Answer briefly. Change nothing.)`, journal.last(),
+          { mode: 'plan', single: true, noVerify: true, role: 'quick', level: 1 }, env, aside.signal,
+          { onAgents: () => {}, onNote: () => {}, approve: async () => 'refuse' })
+          .then(o => say('answer', o.output, `btw · ${o.by}`))
+          .catch((e: Error) => say('error', t().btwFailed(e.message)));
+        return;
       }
       case 'history': return screens.current.history();
       case 'forget': journal.clear(); forgetShadow(env.cwd); return say('note', t().forgotten);
