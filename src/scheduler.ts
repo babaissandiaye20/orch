@@ -92,9 +92,15 @@ export function nodes(config: Config, store: Record<string, RatedModel[]>, free:
   return [...found.values()];
 }
 
-/** Modèle gratuit d'OpenCode (Zen, ou provider sans prix connu) : ses fournisseurs peuvent garder les prompts pour s'entraîner. */
-export const freeNode = (n: Route & { price?: number }, free: string[] = []) =>
-  n.cli === 'opencode' && (free.includes(n.model) || /(-|\b)free\b|big-pickle/i.test(n.model) || n.price === 0 && !n.model.startsWith('opencode/') && n.model.includes('/'));
+/** Pour un projet confidentiel, un modèle d'OpenCode n'est permis que s'il a un prix connu et positif : gratuit, inconnu ou « default »
+ *  sont refusés (leurs fournisseurs peuvent garder les prompts pour s'entraîner). Refus par défaut. */
+export function freeNode(n: Route & { price?: number }, free: string[] = [], known: ModelInfo[] = cachedModels()): boolean {
+  if (n.cli !== 'opencode') return false;
+  if (free.includes(n.model) || /(-|\b)free\b|big-pickle/i.test(n.model) || n.model === 'default') return true;
+  if ((n.price ?? 0) > 0) return false;
+  const info = card(n.model, known);
+  return info.free || !((info.output ?? 0) > 0);
+}
 
 /** Filtres : un seul refus suffit à écarter le nœud. */
 const FILTERS: Record<string, (n: Node, t: Task, s: State) => boolean> = {

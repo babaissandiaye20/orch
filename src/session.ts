@@ -177,8 +177,15 @@ export async function runRequest(task: string, history: Turn[], options: Options
   const rank = (role: Role, level: Level, skills: Skill[]): Ranked[] =>
     schedule(cluster, { role, level, skills }, { available, pauses: activePauses(), running, success: env.journal?.success(role, level) ?? new Map(), skills: env.journal?.skillSuccess?.(role) ?? new Map(), used: env.journal?.used?.() ?? new Map() });
   // Un choix explicite est respecté tel quel : pas de bascule surprise vers une autre CLI.
-  const routesFor = (role: Role, level: Level, skills: Skill[] = [], choice: Choice = options): Route[] =>
-    choice.cli ? [{ cli: choice.cli, model: choice.model ?? modelFor(config, choice.cli, level) }] : rank(role, level, skills).slice(0, 8).map(r => ({ cli: r.node.cli, model: r.node.model }));
+  const routesFor = (role: Role, level: Level, skills: Skill[] = [], choice: Choice = options): Route[] => {
+    const routes = choice.cli ? [{ cli: choice.cli, model: choice.model ?? modelFor(config, choice.cli, level) }] : rank(role, level, skills).slice(0, 8).map(r => ({ cli: r.node.cli, model: r.node.model }));
+    // Dernière barrière, même pour un modèle choisi à la main : rien de gratuit d'OpenCode dans un projet confidentiel.
+    if (secret && routes.some(r => freeNode(r, free))) {
+      if (choice.cli) throw new Error(t().privateRefused(`${choice.cli} · ${routes[0]!.model}`));
+      return routes.filter(r => !freeNode(r, free));
+    }
+    return routes;
+  };
   const announce = (d: Decision, routes: Route[], title = '') => hooks.onNote(
     `${title ? `${title}: ` : ''}${d.role}, ${t().levels[d.level - 1]} → ${routes[0] ? label(routes[0]) : t().noneFree}`
     + (d.skills.length ? ` · skills: ${d.skills.map(s => s.name).join(', ')}` : ''));

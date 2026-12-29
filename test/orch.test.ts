@@ -798,6 +798,7 @@ test('projet confidentiel : aucun modèle gratuit d’OpenCode, ni pour comprend
   assert.ok(freeNode({ cli: 'opencode', model: 'opencode/iceman-free' }));
   assert.ok(freeNode({ cli: 'opencode', model: 'opencode/big-pickle' }));
   assert.ok(!freeNode({ cli: 'opencode', model: 'openrouter/anthropic/claude-sonnet', price: 15 }));
+  assert.ok(freeNode({ cli: 'opencode', model: 'zai/glm-inconnu' }, [], []), 'prix inconnu : refusé par défaut');
   assert.ok(!freeNode({ cli: 'claude', model: 'sonnet' }));
   const d = repo(), sub = join(d, 'src'); mkdirSync(sub);
   const config = structuredClone(DEFAULTS);
@@ -808,5 +809,6 @@ test('projet confidentiel : aucun modèle gratuit d’OpenCode, ni pour comprend
   s.env.config = { ...config, enabled: ['opencode', 'claude'], models: { ...config.models, opencode: ['opencode/iceman-free', 'opencode/iceman-free', 'opencode/iceman-free'] } };
   await s.run();
   assert.ok(used.length > 0 && used.every(u => !u.includes('free')), used.join(', '));
+  await assert.rejects(setup(d, async () => good('x'), { level: 1 }, ['opencode']).run({ cli: 'opencode', model: 'opencode/iceman-free' }).catch(e => { throw e; }), /confidenti/, 'choix à la main refusé aussi');
   assert.equal(togglePrivate(config, d), false);
 });
