@@ -27,8 +27,10 @@ async function main(): Promise<number> {
   // « orch help » est une commande, pas une demande à envoyer aux IA.
   if (v.help || (positionals.length === 1 && ['help', 'aide'].includes(positionals[0]!))) { console.log(t().usage); return 0; }
   // Tout premier lancement, dans un terminal : on demande la langue avant le reste (anglais si on appuie sur Entrée).
-  const { hasConfig, saveConfig } = await import('./config.js');
-  if (!hasConfig() && process.stdin.isTTY && positionals[0] !== 'connect') {
+  const { saveConfig } = await import('./config.js');
+  // Noté avant d'enregistrer la langue : la langue seule ne vaut pas configuration, la connexion des IA doit suivre.
+  const firstStart = !hasConfig();
+  if (firstStart && process.stdin.isTTY && positionals[0] !== 'connect') {
     const { createInterface } = await import('node:readline/promises');
     const { askLanguage } = await import('./language.js');
     const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -75,7 +77,7 @@ async function main(): Promise<number> {
   if (command === 'connect') return connect();
   const interactive = !positionals.length;
   if (interactive && !(process.stdin.isTTY && process.stdout.isTTY)) { console.log(t().usage); return 2; }
-  if (interactive && !hasConfig()) { console.log(t().firstRun); if (await connect()) return 1; }
+  if (interactive && firstStart) { console.log(t().firstRun); if (await connect()) return 1; }
 
   const config = loadConfig();
   // Notes des modèles refaites chaque nuit : téléchargées en arrière-plan si la copie a plus de 24 h.
