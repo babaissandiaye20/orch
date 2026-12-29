@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-28T23:03:23Z",
+ "generated": "2026-12-29T11:10:35Z",
  "sources": [
   {
    "name": "Arena",
    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
    "license": "CC BY 4.0",
-   "published": "2026-12-24"
+   "published": "2026-12-28"
   }
  ],
  "aliases": {
@@ -40,31 +40,31 @@
   "amazon-nova-2-lite": {
    "power": 1.88,
    "roles": {
-    "architecture": 0.396,
-    "logic": 0.457,
-    "quick": 0.423,
-    "review": 0.457,
-    "research": 0.359
+    "architecture": 0.395,
+    "logic": 0.456,
+    "quick": 0.424,
+    "review": 0.456,
+    "research": 0.358
    },
    "source": "arena"
   },
   "amazon-nova-experimental-chat": {
    "power": 2.44,
    "roles": {
-    "architecture": 0.632,
-    "logic": 0.749,
-    "quick": 0.694,
-    "review": 0.749,
-    "research": 0.567
+    "architecture": 0.631,
+    "logic": 0.747,
+    "quick": 0.695,
+    "review": 0.747,
+    "research": 0.566
    },
    "source": "arena"
   },
   "amazon-nova-experimental-chat-10-09": {
    "power": 1.84,
    "roles": {
-    "architecture": 0.411,
+    "architecture": 0.41,
     "logic": 0.412,
-    "quick": 0.43,
+    "quick": 0.431,
     "review": 0.412
    },
    "source": "arena"
@@ -72,32 +72,32 @@
   "amazon-nova-experimental-chat-10-20": {
    "power": 2.06,
    "roles": {
-    "architecture": 0.479,
-    "logic": 0.541,
-    "quick": 0.522,
-    "review": 0.541,
-    "research": 0.436
+    "architecture": 0.477,
+    "logic": 0.54,
+    "quick": 0.524,
+    "review": 0.54,
+    "research": 0.434
    },
    "source": "arena"
   },
   "amazon-nova-experimental-chat-11-10": {
    "power": 2.19,
    "roles": {
-    "architecture": 0.58,
-    "logic": 0.599,
-    "quick": 0.587,
-    "review": 0.599,
-    "research": 0.567
+    "architecture": 0.579,
+    "logic": 0.598,
+    "quick": 0.588,
+    "review": 0.598,
+    "research": 0.566
    },
    "source": "arena"
   },
   "amazon-nova-experimental-chat-12-10": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.608,
-    "logic": 0.598,
-    "quick": 0.602,
-    "review": 0.598
+    "architecture": 0.606,
+    "logic": 0.597,
+    "quick": 0.603,
+    "review": 0.597
    },
    "source": "arena"
   },
@@ -105,9 +105,9 @@
    "power": 2.16,
    "roles": {
     "architecture": 0.568,
-    "logic": 0.634,
-    "quick": 0.523,
-    "review": 0.634
+    "logic": 0.636,
+    "quick": 0.525,
+    "review": 0.636
    },
    "source": "arena"
   },
@@ -115,19 +115,19 @@
    "power": 2.44,
    "roles": {
     "architecture": 0.697,
-    "logic": 0.749,
-    "quick": 0.694,
-    "review": 0.749
+    "logic": 0.747,
+    "quick": 0.695,
+    "review": 0.747
    },
    "source": "arena"
   },
   "amazon-nova-lite-1-0": {
    "power": 1.03,
    "roles": {
-    "architecture": 0.018,
-    "logic": 0.026,
+    "architecture": 0.017,
+    "logic": 0.025,
     "quick": 0.008,
-    "review": 0.026,
+    "review": 0.025,
     "research": 0.0
    },
    "source": "arena"
@@ -146,10 +146,10 @@
   "amazon-nova-pro-1-0": {
    "power": 1.22,
    "roles": {
-    "architecture": 0.053,
-    "logic": 0.118,
+    "architecture": 0.052,
+    "logic": 0.117,
     "quick": 0.102,
-    "review": 0.118,
+    "review": 0.117,
     "research": 0.0
    },
    "source": "arena"
@@ -157,10 +157,10 @@
   "athene-70b": {
    "power": 1.23,
    "roles": {
-    "architecture": 0.05,
-    "logic": 0.109,
+    "architecture": 0.049,
+    "logic": 0.108,
     "quick": 0.122,
-    "review": 0.109,
+    "review": 0.108,
     "research": 0.0
    },
    "source": "arena"
@@ -168,10 +168,10 @@
   "athene-70b-0725": {
    "power": 1.23,
    "roles": {
-    "architecture": 0.05,
-    "logic": 0.109,
+    "architecture": 0.049,
+    "logic": 0.108,
     "quick": 0.122,
-    "review": 0.109,
+    "review": 0.108,
     "research": 0.0
    },
    "source": "arena"
@@ -179,11 +179,11 @@
   "athene-v2-chat": {
    "power": 1.45,
    "roles": {
-    "architecture": 0.167,
-    "logic": 0.242,
+    "architecture": 0.165,
+    "logic": 0.241,
     "quick": 0.204,
-    "review": 0.242,
-    "research": 0.098
+    "review": 0.241,
+    "research": 0.095
    },
    "source": "arena"
   },
@@ -212,12 +212,12 @@
   "beam-1-0-501b-a23b": {
    "power": 2.33,
    "roles": {
-    "architecture": 0.655,
-    "logic": 0.716,
-    "design": 0.096,
+    "architecture": 0.653,
+    "logic": 0.713,
+    "design": 0.097,
     "quick": 0.613,
-    "review": 0.716,
-    "research": 0.665
+    "review": 0.713,
+    "research": 0.664
    },
    "source": "arena"
   },
@@ -252,32 +252,32 @@
   "chatgpt-4o-latest": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.541,
-    "logic": 0.539,
-    "quick": 0.63,
-    "review": 0.539,
-    "research": 0.483
+    "architecture": 0.54,
+    "logic": 0.538,
+    "quick": 0.631,
+    "review": 0.538,
+    "research": 0.481
    },
    "source": "arena"
   },
   "chatgpt-4o-latest-20250326": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.541,
-    "logic": 0.539,
-    "quick": 0.63,
-    "review": 0.539,
-    "research": 0.483
+    "architecture": 0.54,
+    "logic": 0.538,
+    "quick": 0.631,
+    "review": 0.538,
+    "research": 0.481
    },
    "source": "arena"
   },
   "claude-3-5-haiku": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.061,
-    "logic": 0.166,
+    "architecture": 0.06,
+    "logic": 0.165,
     "quick": 0.092,
-    "review": 0.166,
+    "review": 0.165,
     "research": 0.0
    },
    "source": "arena"
@@ -285,77 +285,77 @@
   "claude-3-5-haiku-20241022": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.061,
-    "logic": 0.166,
+    "architecture": 0.06,
+    "logic": 0.165,
     "quick": 0.092,
-    "review": 0.166,
+    "review": 0.165,
     "research": 0.0
    },
    "source": "arena"
   },
   "claude-3-5-sonnet": {
-   "power": 1.56,
+   "power": 1.55,
    "roles": {
-    "architecture": 0.179,
-    "logic": 0.332,
+    "architecture": 0.177,
+    "logic": 0.331,
     "quick": 0.224,
-    "review": 0.332,
-    "research": 0.087
+    "review": 0.331,
+    "research": 0.084
    },
    "source": "arena"
   },
   "claude-3-5-sonnet-20240620": {
    "power": 1.4,
    "roles": {
-    "architecture": 0.113,
-    "logic": 0.226,
-    "quick": 0.171,
-    "review": 0.226,
-    "research": 0.036
+    "architecture": 0.11,
+    "logic": 0.225,
+    "quick": 0.172,
+    "review": 0.225,
+    "research": 0.033
    },
    "source": "arena"
   },
   "claude-3-5-sonnet-20241022": {
-   "power": 1.56,
+   "power": 1.55,
    "roles": {
-    "architecture": 0.179,
-    "logic": 0.332,
+    "architecture": 0.177,
+    "logic": 0.331,
     "quick": 0.224,
-    "review": 0.332,
-    "research": 0.087
+    "review": 0.331,
+    "research": 0.084
    },
    "source": "arena"
   },
   "claude-3-7-sonnet": {
    "power": 1.66,
    "roles": {
-    "architecture": 0.299,
-    "logic": 0.385,
-    "quick": 0.275,
-    "review": 0.385,
-    "research": 0.25
+    "architecture": 0.297,
+    "logic": 0.383,
+    "quick": 0.276,
+    "review": 0.383,
+    "research": 0.248
    },
    "source": "arena"
   },
   "claude-3-7-sonnet-20250219": {
    "power": 1.55,
    "roles": {
-    "architecture": 0.245,
-    "logic": 0.322,
+    "architecture": 0.243,
+    "logic": 0.32,
     "quick": 0.228,
-    "review": 0.322,
-    "research": 0.192
+    "review": 0.32,
+    "research": 0.189
    },
    "source": "arena"
   },
   "claude-3-7-sonnet-thinking-32k-20250219": {
    "power": 1.66,
    "roles": {
-    "architecture": 0.299,
-    "logic": 0.385,
-    "quick": 0.275,
-    "review": 0.385,
-    "research": 0.25
+    "architecture": 0.297,
+    "logic": 0.383,
+    "quick": 0.276,
+    "review": 0.383,
+    "research": 0.248
    },
    "source": "arena"
   },
@@ -384,10 +384,10 @@
   "claude-3-opus": {
    "power": 1.21,
    "roles": {
-    "architecture": 0.053,
-    "logic": 0.101,
-    "quick": 0.112,
-    "review": 0.101,
+    "architecture": 0.052,
+    "logic": 0.1,
+    "quick": 0.113,
+    "review": 0.1,
     "research": 0.0
    },
    "source": "arena"
@@ -395,10 +395,10 @@
   "claude-3-opus-20240229": {
    "power": 1.21,
    "roles": {
-    "architecture": 0.053,
-    "logic": 0.101,
-    "quick": 0.112,
-    "review": 0.101,
+    "architecture": 0.052,
+    "logic": 0.1,
+    "quick": 0.113,
+    "review": 0.1,
     "research": 0.0
    },
    "source": "arena"
@@ -428,70 +428,70 @@
   "claude-fable-5": {
    "power": 2.68,
    "roles": {
-    "architecture": 0.852,
-    "logic": 0.85,
-    "design": 0.435,
-    "quick": 0.827,
-    "review": 0.85,
+    "architecture": 0.851,
+    "logic": 0.849,
+    "design": 0.436,
+    "quick": 0.828,
+    "review": 0.849,
     "research": 0.757
    },
    "source": "arena"
   },
   "claude-fable-5-1": {
-   "power": 2.77,
+   "power": 2.76,
    "roles": {
-    "architecture": 0.894,
-    "logic": 0.879,
+    "architecture": 0.892,
+    "logic": 0.874,
     "design": 0.646,
-    "quick": 0.887,
-    "review": 0.879,
-    "research": 0.817
+    "quick": 0.886,
+    "review": 0.874,
+    "research": 0.816
    },
    "source": "arena"
   },
   "claude-fable-5-1-max": {
-   "power": 2.77,
+   "power": 2.76,
    "roles": {
-    "architecture": 0.894,
-    "logic": 0.879,
+    "architecture": 0.892,
+    "logic": 0.874,
     "design": 0.646,
-    "quick": 0.887,
-    "review": 0.879,
-    "research": 0.908
+    "quick": 0.886,
+    "review": 0.874,
+    "research": 0.907
    },
    "source": "arena"
   },
   "claude-fable-5-2": {
    "power": 2.55,
    "roles": {
-    "architecture": 0.776,
-    "logic": 0.765,
-    "design": 0.777,
-    "quick": 0.789,
-    "review": 0.765,
-    "research": 0.777
+    "architecture": 0.774,
+    "logic": 0.762,
+    "design": 0.782,
+    "quick": 0.787,
+    "review": 0.762,
+    "research": 0.779
    },
    "source": "arena"
   },
   "claude-fable-5-2-max": {
    "power": 2.55,
    "roles": {
-    "architecture": 0.776,
-    "logic": 0.765,
-    "quick": 0.789,
-    "review": 0.765,
-    "research": 0.777
+    "architecture": 0.774,
+    "logic": 0.762,
+    "quick": 0.787,
+    "review": 0.762,
+    "research": 0.779
    },
    "source": "arena"
   },
   "claude-fable-5-high": {
    "power": 2.68,
    "roles": {
-    "architecture": 0.852,
-    "logic": 0.85,
-    "design": 0.435,
-    "quick": 0.827,
-    "review": 0.85,
+    "architecture": 0.851,
+    "logic": 0.849,
+    "design": 0.436,
+    "quick": 0.828,
+    "review": 0.849,
     "research": 0.757
    },
    "source": "arena"
@@ -500,10 +500,10 @@
    "power": 2.19,
    "roles": {
     "architecture": 0.597,
-    "logic": 0.659,
+    "logic": 0.658,
     "design": 0.0,
-    "quick": 0.531,
-    "review": 0.659,
+    "quick": 0.532,
+    "review": 0.658,
     "research": 0.607
    },
    "source": "arena"
@@ -512,10 +512,10 @@
    "power": 2.19,
    "roles": {
     "architecture": 0.597,
-    "logic": 0.659,
+    "logic": 0.658,
     "design": 0.0,
-    "quick": 0.531,
-    "review": 0.659,
+    "quick": 0.532,
+    "review": 0.658,
     "research": 0.607
    },
    "source": "arena"
@@ -523,35 +523,35 @@
   "claude-haiku-5-5": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.604,
-    "logic": 0.656,
-    "design": 0.379,
+    "architecture": 0.602,
+    "logic": 0.657,
+    "design": 0.378,
     "quick": 0.542,
-    "review": 0.656,
-    "research": 0.623
+    "review": 0.657,
+    "research": 0.62
    },
    "source": "arena"
   },
   "claude-haiku-5-5-high": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.604,
-    "logic": 0.656,
-    "design": 0.379,
+    "architecture": 0.602,
+    "logic": 0.657,
+    "design": 0.378,
     "quick": 0.542,
-    "review": 0.656,
-    "research": 0.623
+    "review": 0.657,
+    "research": 0.62
    },
    "source": "arena"
   },
   "claude-opus-4": {
    "power": 2.1,
    "roles": {
-    "architecture": 0.485,
-    "logic": 0.626,
-    "quick": 0.47,
-    "review": 0.626,
-    "research": 0.22
+    "architecture": 0.484,
+    "logic": 0.625,
+    "quick": 0.471,
+    "review": 0.625,
+    "research": 0.219
    },
    "source": "arena"
   },
@@ -560,8 +560,8 @@
    "roles": {
     "architecture": 0.622,
     "logic": 0.734,
-    "design": 0.011,
-    "quick": 0.601,
+    "design": 0.012,
+    "quick": 0.603,
     "review": 0.734,
     "research": 0.297
    },
@@ -570,12 +570,12 @@
   "claude-opus-4-1-20250805": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.602,
-    "logic": 0.715,
-    "design": 0.011,
-    "quick": 0.599,
-    "review": 0.715,
-    "research": 0.556
+    "architecture": 0.601,
+    "logic": 0.714,
+    "design": 0.012,
+    "quick": 0.6,
+    "review": 0.714,
+    "research": 0.554
    },
    "source": "arena"
   },
@@ -584,7 +584,7 @@
    "roles": {
     "architecture": 0.622,
     "logic": 0.734,
-    "quick": 0.601,
+    "quick": 0.603,
     "review": 0.734,
     "research": 0.595
    },
@@ -593,22 +593,22 @@
   "claude-opus-4-20250514": {
    "power": 1.94,
    "roles": {
-    "architecture": 0.43,
+    "architecture": 0.429,
     "logic": 0.506,
-    "quick": 0.435,
+    "quick": 0.437,
     "review": 0.506,
-    "research": 0.392
+    "research": 0.391
    },
    "source": "arena"
   },
   "claude-opus-4-5": {
    "power": 2.51,
    "roles": {
-    "architecture": 0.739,
-    "logic": 0.806,
+    "architecture": 0.738,
+    "logic": 0.805,
     "design": 0.198,
-    "quick": 0.699,
-    "review": 0.806,
+    "quick": 0.701,
+    "review": 0.805,
     "research": 0.462
    },
    "source": "arena"
@@ -616,11 +616,11 @@
   "claude-opus-4-5-20251101": {
    "power": 2.49,
    "roles": {
-    "architecture": 0.739,
-    "logic": 0.791,
-    "design": 0.151,
-    "quick": 0.699,
-    "review": 0.791,
+    "architecture": 0.738,
+    "logic": 0.79,
+    "design": 0.152,
+    "quick": 0.701,
+    "review": 0.79,
     "research": 0.734
    },
    "source": "arena"
@@ -629,11 +629,11 @@
    "power": 2.5,
    "roles": {
     "architecture": 0.725,
-    "logic": 0.806,
+    "logic": 0.805,
     "design": 0.198,
-    "quick": 0.691,
-    "review": 0.806,
-    "research": 0.716
+    "quick": 0.693,
+    "review": 0.805,
+    "research": 0.715
    },
    "source": "arena"
   },
@@ -641,11 +641,11 @@
    "power": 2.75,
    "roles": {
     "architecture": 0.886,
-    "logic": 0.896,
-    "design": 0.292,
-    "quick": 0.857,
-    "review": 0.896,
-    "research": 0.88
+    "logic": 0.894,
+    "design": 0.294,
+    "quick": 0.859,
+    "review": 0.894,
+    "research": 0.881
    },
    "source": "arena"
   },
@@ -653,10 +653,10 @@
    "power": 2.74,
    "roles": {
     "architecture": 0.886,
-    "logic": 0.887,
-    "design": 0.292,
-    "quick": 0.857,
-    "review": 0.887,
+    "logic": 0.886,
+    "design": 0.294,
+    "quick": 0.859,
+    "review": 0.886,
     "research": 0.897
    },
    "source": "arena"
@@ -665,10 +665,10 @@
    "power": 2.67,
    "roles": {
     "architecture": 0.826,
-    "logic": 0.853,
-    "design": 0.312,
-    "quick": 0.821,
-    "review": 0.853,
+    "logic": 0.851,
+    "design": 0.313,
+    "quick": 0.823,
+    "review": 0.851,
     "research": 0.745
    },
    "source": "arena"
@@ -677,10 +677,10 @@
    "power": 2.67,
    "roles": {
     "architecture": 0.826,
-    "logic": 0.853,
-    "design": 0.312,
-    "quick": 0.821,
-    "review": 0.853,
+    "logic": 0.851,
+    "design": 0.313,
+    "quick": 0.823,
+    "review": 0.851,
     "research": 0.828
    },
    "source": "arena"
@@ -688,11 +688,11 @@
   "claude-opus-4-8": {
    "power": 2.5,
    "roles": {
-    "architecture": 0.77,
-    "logic": 0.771,
-    "design": 0.308,
-    "quick": 0.734,
-    "review": 0.771,
+    "architecture": 0.769,
+    "logic": 0.769,
+    "design": 0.31,
+    "quick": 0.736,
+    "review": 0.769,
     "research": 0.592
    },
    "source": "arena"
@@ -700,34 +700,34 @@
   "claude-opus-4-8-high": {
    "power": 2.5,
    "roles": {
-    "architecture": 0.77,
-    "logic": 0.771,
-    "design": 0.308,
-    "quick": 0.734,
-    "review": 0.771,
-    "research": 0.779
+    "architecture": 0.769,
+    "logic": 0.769,
+    "design": 0.31,
+    "quick": 0.736,
+    "review": 0.769,
+    "research": 0.778
    },
    "source": "arena"
   },
   "claude-opus-4-thinking-16k-20250514": {
    "power": 2.1,
    "roles": {
-    "architecture": 0.485,
-    "logic": 0.626,
-    "quick": 0.47,
-    "review": 0.626,
-    "research": 0.44
+    "architecture": 0.484,
+    "logic": 0.625,
+    "quick": 0.471,
+    "review": 0.625,
+    "research": 0.438
    },
    "source": "arena"
   },
   "claude-opus-5": {
    "power": 2.76,
    "roles": {
-    "architecture": 0.901,
-    "logic": 0.888,
-    "design": 0.555,
-    "quick": 0.871,
-    "review": 0.888,
+    "architecture": 0.9,
+    "logic": 0.887,
+    "design": 0.557,
+    "quick": 0.872,
+    "review": 0.887,
     "research": 0.832
    },
    "source": "arena"
@@ -735,11 +735,11 @@
   "claude-opus-5-5": {
    "power": 2.79,
    "roles": {
-    "architecture": 0.917,
-    "logic": 0.904,
-    "design": 0.785,
-    "quick": 0.883,
-    "review": 0.904,
+    "architecture": 0.916,
+    "logic": 0.902,
+    "design": 0.79,
+    "quick": 0.886,
+    "review": 0.902,
     "research": 0.73
    },
    "source": "arena"
@@ -747,43 +747,43 @@
   "claude-opus-5-5-high": {
    "power": 2.79,
    "roles": {
-    "architecture": 0.917,
-    "logic": 0.904,
-    "quick": 0.883,
-    "review": 0.904,
-    "research": 0.95
+    "architecture": 0.916,
+    "logic": 0.902,
+    "quick": 0.886,
+    "review": 0.902,
+    "research": 0.951
    },
    "source": "arena"
   },
   "claude-opus-5-6": {
-   "power": 2.5,
+   "power": 2.52,
    "roles": {
-    "architecture": 0.736,
-    "logic": 0.751,
-    "design": 0.846,
-    "quick": 0.752,
-    "review": 0.751
+    "architecture": 0.752,
+    "logic": 0.768,
+    "design": 0.864,
+    "quick": 0.755,
+    "review": 0.768
    },
    "source": "arena"
   },
   "claude-opus-5-6-medium": {
-   "power": 2.5,
+   "power": 2.52,
    "roles": {
-    "architecture": 0.736,
-    "logic": 0.751,
-    "quick": 0.752,
-    "review": 0.751
+    "architecture": 0.752,
+    "logic": 0.768,
+    "quick": 0.755,
+    "review": 0.768
    },
    "source": "arena"
   },
   "claude-opus-5-high": {
    "power": 2.75,
    "roles": {
-    "architecture": 0.897,
-    "logic": 0.888,
-    "design": 0.491,
-    "quick": 0.859,
-    "review": 0.888,
+    "architecture": 0.896,
+    "logic": 0.887,
+    "design": 0.493,
+    "quick": 0.861,
+    "review": 0.887,
     "research": 0.832
    },
    "source": "arena"
@@ -791,34 +791,34 @@
   "claude-opus-5-max": {
    "power": 2.76,
    "roles": {
-    "architecture": 0.899,
-    "logic": 0.888,
-    "design": 0.555,
-    "quick": 0.871,
-    "review": 0.888,
-    "research": 0.921
+    "architecture": 0.898,
+    "logic": 0.885,
+    "design": 0.557,
+    "quick": 0.872,
+    "review": 0.885,
+    "research": 0.92
    },
    "source": "arena"
   },
   "claude-sonnet-4": {
    "power": 1.93,
    "roles": {
-    "architecture": 0.428,
-    "logic": 0.544,
-    "quick": 0.389,
-    "review": 0.544,
-    "research": 0.399
+    "architecture": 0.426,
+    "logic": 0.543,
+    "quick": 0.39,
+    "review": 0.543,
+    "research": 0.397
    },
    "source": "arena"
   },
   "claude-sonnet-4-20250514": {
    "power": 1.79,
    "roles": {
-    "architecture": 0.351,
-    "logic": 0.44,
-    "quick": 0.352,
-    "review": 0.44,
-    "research": 0.293
+    "architecture": 0.349,
+    "logic": 0.439,
+    "quick": 0.353,
+    "review": 0.439,
+    "research": 0.291
    },
    "source": "arena"
   },
@@ -826,10 +826,10 @@
    "power": 2.42,
    "roles": {
     "architecture": 0.712,
-    "logic": 0.761,
+    "logic": 0.76,
     "design": 0.016,
-    "quick": 0.661,
-    "review": 0.761,
+    "quick": 0.662,
+    "review": 0.76,
     "research": 0.36
    },
    "source": "arena"
@@ -837,11 +837,11 @@
   "claude-sonnet-4-5-20250929": {
    "power": 2.41,
    "roles": {
-    "architecture": 0.697,
-    "logic": 0.751,
+    "architecture": 0.696,
+    "logic": 0.75,
     "design": 0.0,
-    "quick": 0.661,
-    "review": 0.751,
+    "quick": 0.662,
+    "review": 0.75,
     "research": 0.69
    },
    "source": "arena"
@@ -850,10 +850,10 @@
    "power": 2.41,
    "roles": {
     "architecture": 0.711,
-    "logic": 0.761,
+    "logic": 0.76,
     "design": 0.016,
-    "quick": 0.648,
-    "review": 0.761,
+    "quick": 0.649,
+    "review": 0.76,
     "research": 0.721
    },
    "source": "arena"
@@ -862,10 +862,10 @@
    "power": 2.53,
    "roles": {
     "architecture": 0.77,
-    "logic": 0.808,
-    "design": 0.248,
-    "quick": 0.722,
-    "review": 0.808,
+    "logic": 0.806,
+    "design": 0.249,
+    "quick": 0.723,
+    "review": 0.806,
     "research": 0.673
    },
    "source": "arena"
@@ -873,11 +873,11 @@
   "claude-sonnet-4-thinking-32k-20250514": {
    "power": 1.93,
    "roles": {
-    "architecture": 0.428,
-    "logic": 0.544,
-    "quick": 0.389,
-    "review": 0.544,
-    "research": 0.399
+    "architecture": 0.426,
+    "logic": 0.543,
+    "quick": 0.39,
+    "review": 0.543,
+    "research": 0.397
    },
    "source": "arena"
   },
@@ -885,55 +885,57 @@
    "power": 2.42,
    "roles": {
     "architecture": 0.719,
-    "logic": 0.746,
-    "design": 0.28,
-    "quick": 0.672,
-    "review": 0.746,
-    "research": 0.501
+    "logic": 0.745,
+    "design": 0.282,
+    "quick": 0.674,
+    "review": 0.745,
+    "research": 0.5
    },
    "source": "arena"
   },
   "claude-sonnet-5-5": {
-   "power": 2.56,
+   "power": 2.55,
    "roles": {
-    "architecture": 0.784,
-    "logic": 0.798,
-    "design": 0.697,
+    "architecture": 0.777,
+    "logic": 0.796,
+    "design": 0.698,
     "quick": 0.758,
-    "review": 0.798,
-    "research": 0.795
+    "review": 0.796,
+    "research": 0.786
    },
    "source": "arena"
   },
   "claude-sonnet-5-5-xhigh": {
-   "power": 2.56,
+   "power": 2.55,
    "roles": {
-    "architecture": 0.784,
-    "logic": 0.798,
-    "design": 0.697,
+    "architecture": 0.777,
+    "logic": 0.796,
+    "design": 0.698,
     "quick": 0.758,
-    "review": 0.798,
-    "research": 0.795
+    "review": 0.796,
+    "research": 0.786
    },
    "source": "arena"
   },
   "claude-sonnet-5-6": {
-   "power": 2.42,
+   "power": 2.45,
    "roles": {
-    "architecture": 0.698,
-    "logic": 0.695,
-    "quick": 0.723,
-    "review": 0.695
+    "architecture": 0.699,
+    "logic": 0.726,
+    "quick": 0.727,
+    "review": 0.726,
+    "research": 0.698
    },
    "source": "arena"
   },
   "claude-sonnet-5-6-medium": {
-   "power": 2.42,
+   "power": 2.45,
    "roles": {
-    "architecture": 0.698,
-    "logic": 0.695,
-    "quick": 0.723,
-    "review": 0.695
+    "architecture": 0.699,
+    "logic": 0.726,
+    "quick": 0.727,
+    "review": 0.726,
+    "research": 0.698
    },
    "source": "arena"
   },
@@ -941,11 +943,11 @@
    "power": 2.42,
    "roles": {
     "architecture": 0.719,
-    "logic": 0.746,
-    "design": 0.28,
-    "quick": 0.672,
-    "review": 0.746,
-    "research": 0.736
+    "logic": 0.745,
+    "design": 0.282,
+    "quick": 0.674,
+    "review": 0.745,
+    "research": 0.735
    },
    "source": "arena"
   },
@@ -970,22 +972,22 @@
   "command-a": {
    "power": 1.62,
    "roles": {
-    "architecture": 0.253,
-    "logic": 0.296,
-    "quick": 0.327,
-    "review": 0.296,
-    "research": 0.176
+    "architecture": 0.251,
+    "logic": 0.295,
+    "quick": 0.328,
+    "review": 0.295,
+    "research": 0.174
    },
    "source": "arena"
   },
   "command-a-03-2025": {
    "power": 1.62,
    "roles": {
-    "architecture": 0.253,
-    "logic": 0.296,
-    "quick": 0.327,
-    "review": 0.296,
-    "research": 0.176
+    "architecture": 0.251,
+    "logic": 0.295,
+    "quick": 0.328,
+    "review": 0.295,
+    "research": 0.174
    },
    "source": "arena"
   },
@@ -1026,9 +1028,9 @@
    "power": 1.06,
    "roles": {
     "architecture": 0.0,
-    "logic": 0.062,
+    "logic": 0.061,
     "quick": 0.0,
-    "review": 0.062,
+    "review": 0.061,
     "research": 0.0
    },
    "source": "arena"
@@ -1046,66 +1048,66 @@
   "deepseek-r1": {
    "power": 2.21,
    "roles": {
-    "architecture": 0.518,
-    "logic": 0.581,
-    "quick": 0.627,
-    "review": 0.581,
-    "research": 0.462
+    "architecture": 0.517,
+    "logic": 0.579,
+    "quick": 0.629,
+    "review": 0.579,
+    "research": 0.461
    },
    "source": "arena"
   },
   "deepseek-r1-0528": {
    "power": 2.21,
    "roles": {
-    "architecture": 0.518,
-    "logic": 0.581,
-    "quick": 0.627,
-    "review": 0.581,
-    "research": 0.462
+    "architecture": 0.517,
+    "logic": 0.579,
+    "quick": 0.629,
+    "review": 0.579,
+    "research": 0.461
    },
    "source": "arena"
   },
   "deepseek-v2-5": {
    "power": 1.45,
    "roles": {
-    "architecture": 0.16,
-    "logic": 0.234,
+    "architecture": 0.157,
+    "logic": 0.233,
     "quick": 0.212,
-    "review": 0.234,
-    "research": 0.092
+    "review": 0.233,
+    "research": 0.089
    },
    "source": "arena"
   },
   "deepseek-v2-5-1210": {
    "power": 1.45,
    "roles": {
-    "architecture": 0.16,
-    "logic": 0.234,
+    "architecture": 0.157,
+    "logic": 0.233,
     "quick": 0.212,
-    "review": 0.234,
-    "research": 0.092
+    "review": 0.233,
+    "research": 0.089
    },
    "source": "arena"
   },
   "deepseek-v3": {
    "power": 1.87,
    "roles": {
-    "architecture": 0.386,
-    "logic": 0.407,
-    "quick": 0.462,
-    "review": 0.407,
-    "research": 0.335
+    "architecture": 0.384,
+    "logic": 0.406,
+    "quick": 0.463,
+    "review": 0.406,
+    "research": 0.334
    },
    "source": "arena"
   },
   "deepseek-v3-0324": {
    "power": 1.87,
    "roles": {
-    "architecture": 0.386,
-    "logic": 0.407,
-    "quick": 0.462,
-    "review": 0.407,
-    "research": 0.335
+    "architecture": 0.384,
+    "logic": 0.406,
+    "quick": 0.463,
+    "review": 0.406,
+    "research": 0.334
    },
    "source": "arena"
   },
@@ -1113,64 +1115,64 @@
    "power": 2.15,
    "roles": {
     "architecture": 0.537,
-    "logic": 0.551,
-    "quick": 0.603,
-    "review": 0.551,
-    "research": 0.496
+    "logic": 0.55,
+    "quick": 0.604,
+    "review": 0.55,
+    "research": 0.497
    },
    "source": "arena"
   },
   "deepseek-v3-1-terminus": {
    "power": 2.18,
    "roles": {
-    "architecture": 0.606,
-    "logic": 0.578,
+    "architecture": 0.603,
+    "logic": 0.577,
     "quick": 0.601,
-    "review": 0.578
+    "review": 0.577
    },
    "source": "arena"
   },
   "deepseek-v3-1-terminus-thinking": {
    "power": 2.18,
    "roles": {
-    "architecture": 0.606,
-    "logic": 0.578,
+    "architecture": 0.603,
+    "logic": 0.577,
     "quick": 0.601,
-    "review": 0.578
+    "review": 0.577
    },
    "source": "arena"
   },
   "deepseek-v3-1-thinking": {
-   "power": 2.14,
+   "power": 2.15,
    "roles": {
-    "architecture": 0.536,
-    "logic": 0.551,
-    "quick": 0.594,
-    "review": 0.551,
-    "research": 0.494
+    "architecture": 0.535,
+    "logic": 0.55,
+    "quick": 0.595,
+    "review": 0.55,
+    "research": 0.493
    },
    "source": "arena"
   },
   "deepseek-v3-2": {
    "power": 2.28,
    "roles": {
-    "architecture": 0.604,
-    "logic": 0.659,
+    "architecture": 0.603,
+    "logic": 0.658,
     "design": 0.0,
-    "quick": 0.618,
-    "review": 0.659,
-    "research": 0.582
+    "quick": 0.62,
+    "review": 0.658,
+    "research": 0.581
    },
    "source": "arena"
   },
   "deepseek-v3-2-exp": {
    "power": 2.24,
    "roles": {
-    "architecture": 0.579,
-    "logic": 0.616,
+    "architecture": 0.578,
+    "logic": 0.615,
     "design": 0.0,
-    "quick": 0.619,
-    "review": 0.616,
+    "quick": 0.622,
+    "review": 0.615,
     "research": 0.544
    },
    "source": "arena"
@@ -1178,10 +1180,10 @@
   "deepseek-v3-2-exp-thinking": {
    "power": 2.24,
    "roles": {
-    "architecture": 0.576,
-    "logic": 0.616,
-    "quick": 0.619,
-    "review": 0.616,
+    "architecture": 0.575,
+    "logic": 0.615,
+    "quick": 0.622,
+    "review": 0.615,
     "research": 0.544
    },
    "source": "arena"
@@ -1190,10 +1192,10 @@
    "power": 2.26,
    "roles": {
     "architecture": 0.596,
-    "logic": 0.659,
+    "logic": 0.658,
     "design": 0.0,
-    "quick": 0.604,
-    "review": 0.659,
+    "quick": 0.605,
+    "review": 0.658,
     "research": 0.574
    },
    "source": "arena"
@@ -1201,11 +1203,11 @@
   "deepseek-v4-flash": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.626,
-    "logic": 0.668,
-    "design": 0.356,
-    "quick": 0.64,
-    "review": 0.668,
+    "architecture": 0.625,
+    "logic": 0.667,
+    "design": 0.357,
+    "quick": 0.642,
+    "review": 0.667,
     "research": 0.6
    },
    "source": "arena"
@@ -1213,24 +1215,24 @@
   "deepseek-v4-flash-preview": {
    "power": 2.24,
    "roles": {
-    "architecture": 0.604,
-    "logic": 0.621,
+    "architecture": 0.603,
+    "logic": 0.619,
     "design": 0.083,
-    "quick": 0.618,
-    "review": 0.621,
-    "research": 0.587
+    "quick": 0.62,
+    "review": 0.619,
+    "research": 0.586
    },
    "source": "arena"
   },
   "deepseek-v4-flash-preview-high": {
    "power": 2.24,
    "roles": {
-    "architecture": 0.604,
-    "logic": 0.621,
+    "architecture": 0.603,
+    "logic": 0.619,
     "design": 0.083,
-    "quick": 0.618,
-    "review": 0.621,
-    "research": 0.587
+    "quick": 0.62,
+    "review": 0.619,
+    "research": 0.586
    },
    "source": "arena"
   },
@@ -1238,34 +1240,34 @@
    "power": 2.41,
    "roles": {
     "architecture": 0.683,
-    "logic": 0.707,
-    "design": 0.356,
-    "quick": 0.702,
-    "review": 0.707,
-    "research": 0.663
+    "logic": 0.705,
+    "design": 0.357,
+    "quick": 0.704,
+    "review": 0.705,
+    "research": 0.662
    },
    "source": "arena"
   },
   "deepseek-v4-pro-high-20260813": {
    "power": 2.38,
    "roles": {
-    "architecture": 0.664,
-    "logic": 0.699,
-    "design": 0.356,
-    "quick": 0.681,
-    "review": 0.699,
-    "research": 0.639
+    "architecture": 0.663,
+    "logic": 0.698,
+    "design": 0.357,
+    "quick": 0.682,
+    "review": 0.698,
+    "research": 0.64
    },
    "source": "arena"
   },
   "deepseek-v4-pro-preview": {
    "power": 2.34,
    "roles": {
-    "architecture": 0.65,
-    "logic": 0.658,
-    "design": 0.142,
-    "quick": 0.681,
-    "review": 0.658,
+    "architecture": 0.649,
+    "logic": 0.656,
+    "design": 0.143,
+    "quick": 0.682,
+    "review": 0.656,
     "research": 0.622
    },
    "source": "arena"
@@ -1273,11 +1275,11 @@
   "deepseek-v4-pro-preview-high": {
    "power": 2.34,
    "roles": {
-    "architecture": 0.65,
-    "logic": 0.658,
-    "design": 0.142,
-    "quick": 0.681,
-    "review": 0.658,
+    "architecture": 0.649,
+    "logic": 0.656,
+    "design": 0.143,
+    "quick": 0.682,
+    "review": 0.656,
     "research": 0.622
    },
    "source": "arena"
@@ -1285,11 +1287,11 @@
   "dola-seed-2-0-pro": {
    "power": 2.41,
    "roles": {
-    "architecture": 0.639,
+    "architecture": 0.638,
     "logic": 0.713,
-    "quick": 0.693,
+    "quick": 0.695,
     "review": 0.713,
-    "research": 0.597
+    "research": 0.596
    },
    "source": "arena"
   },
@@ -1314,22 +1316,22 @@
   "ernie-5-0": {
    "power": 2.34,
    "roles": {
-    "architecture": 0.608,
-    "logic": 0.661,
-    "quick": 0.679,
-    "review": 0.661,
-    "research": 0.558
+    "architecture": 0.606,
+    "logic": 0.66,
+    "quick": 0.68,
+    "review": 0.66,
+    "research": 0.556
    },
    "source": "arena"
   },
   "ernie-5-0-0110": {
    "power": 2.34,
    "roles": {
-    "architecture": 0.608,
-    "logic": 0.661,
-    "quick": 0.679,
-    "review": 0.661,
-    "research": 0.558
+    "architecture": 0.606,
+    "logic": 0.66,
+    "quick": 0.68,
+    "review": 0.66,
+    "research": 0.556
    },
    "source": "arena"
   },
@@ -1337,9 +1339,9 @@
    "power": 2.25,
    "roles": {
     "architecture": 0.593,
-    "logic": 0.578,
-    "quick": 0.673,
-    "review": 0.578,
+    "logic": 0.577,
+    "quick": 0.675,
+    "review": 0.577,
     "research": 0.548
    },
    "source": "arena"
@@ -1347,10 +1349,10 @@
   "ernie-5-0-preview-1022": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.586,
-    "logic": 0.534,
-    "quick": 0.632,
-    "review": 0.534
+    "architecture": 0.585,
+    "logic": 0.533,
+    "quick": 0.633,
+    "review": 0.533
    },
    "source": "arena"
   },
@@ -1358,9 +1360,9 @@
    "power": 2.25,
    "roles": {
     "architecture": 0.593,
-    "logic": 0.578,
-    "quick": 0.673,
-    "review": 0.578,
+    "logic": 0.577,
+    "quick": 0.675,
+    "review": 0.577,
     "research": 0.548
    },
    "source": "arena"
@@ -1368,10 +1370,10 @@
   "ernie-5-1": {
    "power": 2.51,
    "roles": {
-    "architecture": 0.752,
-    "logic": 0.76,
-    "quick": 0.752,
-    "review": 0.76,
+    "architecture": 0.751,
+    "logic": 0.758,
+    "quick": 0.754,
+    "review": 0.758,
     "research": 0.691
    },
    "source": "arena"
@@ -1396,10 +1398,10 @@
   "gemini-1-5-flash": {
    "power": 1.28,
    "roles": {
-    "architecture": 0.07,
-    "logic": 0.093,
+    "architecture": 0.068,
+    "logic": 0.092,
     "quick": 0.189,
-    "review": 0.093,
+    "review": 0.092,
     "research": 0.0
    },
    "source": "arena"
@@ -1407,10 +1409,10 @@
   "gemini-1-5-flash-001": {
    "power": 1.06,
    "roles": {
-    "architecture": 0.018,
-    "logic": 0.017,
+    "architecture": 0.016,
+    "logic": 0.016,
     "quick": 0.042,
-    "review": 0.017,
+    "review": 0.016,
     "research": 0.0
    },
    "source": "arena"
@@ -1418,10 +1420,10 @@
   "gemini-1-5-flash-002": {
    "power": 1.28,
    "roles": {
-    "architecture": 0.07,
-    "logic": 0.093,
+    "architecture": 0.068,
+    "logic": 0.092,
     "quick": 0.189,
-    "review": 0.093,
+    "review": 0.092,
     "research": 0.0
    },
    "source": "arena"
@@ -1429,7 +1431,7 @@
   "gemini-1-5-flash-8b": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.004,
+    "architecture": 0.002,
     "logic": 0.0,
     "quick": 0.0,
     "review": 0.0,
@@ -1440,7 +1442,7 @@
   "gemini-1-5-flash-8b-001": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.004,
+    "architecture": 0.002,
     "logic": 0.0,
     "quick": 0.0,
     "review": 0.0,
@@ -1451,154 +1453,154 @@
   "gemini-1-5-pro": {
    "power": 1.48,
    "roles": {
-    "architecture": 0.187,
-    "logic": 0.19,
-    "quick": 0.29,
-    "review": 0.19,
-    "research": 0.128
+    "architecture": 0.185,
+    "logic": 0.189,
+    "quick": 0.291,
+    "review": 0.189,
+    "research": 0.125
    },
    "source": "arena"
   },
   "gemini-1-5-pro-001": {
-   "power": 1.26,
+   "power": 1.25,
    "roles": {
-    "architecture": 0.081,
-    "logic": 0.107,
+    "architecture": 0.079,
+    "logic": 0.106,
     "quick": 0.148,
-    "review": 0.107,
-    "research": 0.03
+    "review": 0.106,
+    "research": 0.027
    },
    "source": "arena"
   },
   "gemini-1-5-pro-002": {
    "power": 1.48,
    "roles": {
-    "architecture": 0.187,
-    "logic": 0.19,
-    "quick": 0.29,
-    "review": 0.19,
-    "research": 0.128
+    "architecture": 0.185,
+    "logic": 0.189,
+    "quick": 0.291,
+    "review": 0.189,
+    "research": 0.125
    },
    "source": "arena"
   },
   "gemini-2-0-flash": {
    "power": 1.75,
    "roles": {
-    "architecture": 0.345,
-    "logic": 0.355,
-    "quick": 0.399,
-    "review": 0.355,
-    "research": 0.304
+    "architecture": 0.342,
+    "logic": 0.354,
+    "quick": 0.4,
+    "review": 0.354,
+    "research": 0.302
    },
    "source": "arena"
   },
   "gemini-2-0-flash-001": {
    "power": 1.75,
    "roles": {
-    "architecture": 0.345,
-    "logic": 0.355,
-    "quick": 0.399,
-    "review": 0.355,
-    "research": 0.304
+    "architecture": 0.342,
+    "logic": 0.354,
+    "quick": 0.4,
+    "review": 0.354,
+    "research": 0.302
    },
    "source": "arena"
   },
   "gemini-2-0-flash-lite-preview": {
    "power": 1.59,
    "roles": {
-    "architecture": 0.264,
-    "logic": 0.271,
-    "quick": 0.322,
-    "review": 0.271,
-    "research": 0.204
+    "architecture": 0.262,
+    "logic": 0.27,
+    "quick": 0.323,
+    "review": 0.27,
+    "research": 0.201
    },
    "source": "arena"
   },
   "gemini-2-0-flash-lite-preview-02-05": {
    "power": 1.59,
    "roles": {
-    "architecture": 0.264,
-    "logic": 0.271,
-    "quick": 0.322,
-    "review": 0.271,
-    "research": 0.204
+    "architecture": 0.262,
+    "logic": 0.27,
+    "quick": 0.323,
+    "review": 0.27,
+    "research": 0.201
    },
    "source": "arena"
   },
   "gemini-2-5-flash": {
    "power": 2.16,
    "roles": {
-    "architecture": 0.576,
-    "logic": 0.57,
-    "quick": 0.593,
-    "review": 0.57,
-    "research": 0.558
+    "architecture": 0.573,
+    "logic": 0.569,
+    "quick": 0.595,
+    "review": 0.569,
+    "research": 0.555
    },
    "source": "arena"
   },
   "gemini-2-5-flash-lite-preview": {
    "power": 1.9,
    "roles": {
-    "architecture": 0.435,
-    "logic": 0.422,
-    "quick": 0.477,
-    "review": 0.422,
-    "research": 0.402
+    "architecture": 0.433,
+    "logic": 0.42,
+    "quick": 0.478,
+    "review": 0.42,
+    "research": 0.399
    },
    "source": "arena"
   },
   "gemini-2-5-flash-lite-preview-non-thinking-09-2025": {
    "power": 1.89,
    "roles": {
-    "architecture": 0.435,
-    "logic": 0.418,
-    "quick": 0.477,
-    "review": 0.418,
-    "research": 0.402
+    "architecture": 0.433,
+    "logic": 0.416,
+    "quick": 0.478,
+    "review": 0.416,
+    "research": 0.399
    },
    "source": "arena"
   },
   "gemini-2-5-flash-lite-preview-thinking-06-17": {
    "power": 1.87,
    "roles": {
-    "architecture": 0.421,
-    "logic": 0.422,
-    "quick": 0.446,
-    "review": 0.422,
-    "research": 0.383
+    "architecture": 0.419,
+    "logic": 0.42,
+    "quick": 0.447,
+    "review": 0.42,
+    "research": 0.38
    },
    "source": "arena"
   },
   "gemini-2-5-flash-preview": {
-   "power": 2.06,
+   "power": 2.07,
    "roles": {
-    "architecture": 0.547,
-    "logic": 0.503,
-    "quick": 0.561,
-    "review": 0.503,
-    "research": 0.535
+    "architecture": 0.545,
+    "logic": 0.502,
+    "quick": 0.563,
+    "review": 0.502,
+    "research": 0.533
    },
    "source": "arena"
   },
   "gemini-2-5-flash-preview-09-2025": {
-   "power": 2.06,
+   "power": 2.07,
    "roles": {
-    "architecture": 0.547,
-    "logic": 0.503,
-    "quick": 0.561,
-    "review": 0.503,
-    "research": 0.535
+    "architecture": 0.545,
+    "logic": 0.502,
+    "quick": 0.563,
+    "review": 0.502,
+    "research": 0.533
    },
    "source": "arena"
   },
   "gemini-2-5-pro": {
    "power": 2.38,
    "roles": {
-    "architecture": 0.658,
-    "logic": 0.654,
+    "architecture": 0.657,
+    "logic": 0.653,
     "design": 0.0,
-    "quick": 0.721,
-    "review": 0.654,
+    "quick": 0.723,
+    "review": 0.653,
     "research": 0.316
    },
    "source": "arena"
@@ -1606,71 +1608,71 @@
   "gemini-3-1-flash-lite-preview": {
    "power": 2.09,
    "roles": {
-    "architecture": 0.514,
-    "logic": 0.502,
+    "architecture": 0.513,
+    "logic": 0.5,
     "design": 0.0,
-    "quick": 0.591,
-    "review": 0.502,
-    "research": 0.475
+    "quick": 0.592,
+    "review": 0.5,
+    "research": 0.473
    },
    "source": "arena"
   },
   "gemini-3-1-pro-preview": {
    "power": 2.54,
    "roles": {
-    "architecture": 0.745,
-    "logic": 0.745,
+    "architecture": 0.744,
+    "logic": 0.743,
     "design": 0.112,
-    "quick": 0.791,
-    "review": 0.745,
-    "research": 0.724
+    "quick": 0.792,
+    "review": 0.743,
+    "research": 0.723
    },
    "source": "arena"
   },
   "gemini-3-5-flash": {
    "power": 2.58,
    "roles": {
-    "architecture": 0.768,
-    "logic": 0.777,
-    "design": 0.207,
-    "quick": 0.799,
-    "review": 0.777,
-    "research": 0.757
+    "architecture": 0.767,
+    "logic": 0.776,
+    "design": 0.208,
+    "quick": 0.8,
+    "review": 0.776,
+    "research": 0.756
    },
    "source": "arena"
   },
   "gemini-3-5-flash-high": {
    "power": 2.58,
    "roles": {
-    "architecture": 0.768,
-    "logic": 0.777,
-    "design": 0.207,
-    "quick": 0.799,
-    "review": 0.777,
-    "research": 0.757
+    "architecture": 0.767,
+    "logic": 0.776,
+    "design": 0.208,
+    "quick": 0.8,
+    "review": 0.776,
+    "research": 0.756
    },
    "source": "arena"
   },
   "gemini-3-5-flash-lite": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.612,
+    "architecture": 0.611,
     "logic": 0.659,
-    "quick": 0.651,
+    "quick": 0.652,
     "review": 0.659,
-    "research": 0.577
+    "research": 0.576
    },
    "source": "arena"
   },
   "gemini-3-5-flash-medium": {
    "power": 2.54,
    "roles": {
-    "architecture": 0.751,
-    "logic": 0.761,
-    "design": 0.191,
-    "quick": 0.783,
-    "review": 0.761,
-    "research": 0.734
+    "architecture": 0.75,
+    "logic": 0.76,
+    "design": 0.192,
+    "quick": 0.784,
+    "review": 0.76,
+    "research": 0.733
    },
    "source": "arena"
   },
@@ -1680,7 +1682,7 @@
     "architecture": 0.754,
     "logic": 0.77,
     "design": 0.277,
-    "quick": 0.788,
+    "quick": 0.791,
     "review": 0.77,
     "research": 0.739
    },
@@ -1692,7 +1694,7 @@
     "architecture": 0.754,
     "logic": 0.77,
     "design": 0.277,
-    "quick": 0.788,
+    "quick": 0.791,
     "review": 0.77,
     "research": 0.739
    },
@@ -1702,11 +1704,11 @@
    "power": 2.62,
    "roles": {
     "architecture": 0.812,
-    "logic": 0.801,
-    "design": 0.37,
-    "quick": 0.821,
-    "review": 0.801,
-    "research": 0.818
+    "logic": 0.8,
+    "design": 0.371,
+    "quick": 0.823,
+    "review": 0.8,
+    "research": 0.82
    },
    "source": "arena"
   },
@@ -1714,11 +1716,11 @@
    "power": 2.62,
    "roles": {
     "architecture": 0.812,
-    "logic": 0.801,
-    "design": 0.37,
-    "quick": 0.821,
-    "review": 0.801,
-    "research": 0.818
+    "logic": 0.8,
+    "design": 0.371,
+    "quick": 0.823,
+    "review": 0.8,
+    "research": 0.82
    },
    "source": "arena"
   },
@@ -1726,11 +1728,11 @@
    "power": 2.68,
    "roles": {
     "architecture": 0.843,
-    "logic": 0.821,
-    "design": 0.362,
-    "quick": 0.855,
-    "review": 0.821,
-    "research": 0.847
+    "logic": 0.818,
+    "design": 0.363,
+    "quick": 0.859,
+    "review": 0.818,
+    "research": 0.846
    },
    "source": "arena"
   },
@@ -1738,22 +1740,22 @@
    "power": 2.68,
    "roles": {
     "architecture": 0.843,
-    "logic": 0.821,
-    "design": 0.362,
-    "quick": 0.855,
-    "review": 0.821,
-    "research": 0.847
+    "logic": 0.818,
+    "design": 0.363,
+    "quick": 0.859,
+    "review": 0.818,
+    "research": 0.846
    },
    "source": "arena"
   },
   "gemini-3-flash": {
    "power": 2.43,
    "roles": {
-    "architecture": 0.689,
-    "logic": 0.679,
-    "design": 0.1,
-    "quick": 0.747,
-    "review": 0.679,
+    "architecture": 0.688,
+    "logic": 0.678,
+    "design": 0.101,
+    "quick": 0.749,
+    "review": 0.678,
     "research": 0.502
    },
    "source": "arena"
@@ -1761,23 +1763,23 @@
   "gemini-3-flash-minimal": {
    "power": 2.28,
    "roles": {
-    "architecture": 0.589,
+    "architecture": 0.587,
     "logic": 0.607,
     "design": 0.0,
-    "quick": 0.673,
+    "quick": 0.675,
     "review": 0.607,
-    "research": 0.54
+    "research": 0.539
    },
    "source": "arena"
   },
   "gemini-3-pro": {
    "power": 2.53,
    "roles": {
-    "architecture": 0.726,
-    "logic": 0.74,
-    "design": 0.102,
-    "quick": 0.789,
-    "review": 0.74,
+    "architecture": 0.724,
+    "logic": 0.739,
+    "design": 0.103,
+    "quick": 0.79,
+    "review": 0.739,
     "research": 0.571
    },
    "source": "arena"
@@ -1785,106 +1787,106 @@
   "gemini-4-argon": {
    "power": 2.88,
    "roles": {
-    "architecture": 0.94,
+    "architecture": 0.941,
     "logic": 0.928,
-    "design": 0.541,
-    "quick": 0.95,
+    "design": 0.543,
+    "quick": 0.953,
     "review": 0.928,
-    "research": 0.945
+    "research": 0.946
    },
    "source": "arena"
   },
   "gemini-4-argon-high": {
    "power": 2.88,
    "roles": {
-    "architecture": 0.94,
+    "architecture": 0.941,
     "logic": 0.928,
-    "design": 0.541,
-    "quick": 0.95,
+    "design": 0.543,
+    "quick": 0.953,
     "review": 0.928,
-    "research": 0.945
+    "research": 0.946
    },
    "source": "arena"
   },
   "gemini-4-carbon": {
-   "power": 2.92,
+   "power": 2.93,
    "roles": {
-    "architecture": 0.973,
-    "logic": 0.943,
-    "design": 0.675,
-    "quick": 0.974,
-    "review": 0.943,
-    "research": 0.983
+    "architecture": 0.984,
+    "logic": 0.945,
+    "design": 0.678,
+    "quick": 0.983,
+    "review": 0.945,
+    "research": 1.0
    },
    "source": "arena"
   },
   "gemini-4-carbon-high": {
-   "power": 2.92,
+   "power": 2.93,
    "roles": {
-    "architecture": 0.973,
-    "logic": 0.943,
-    "design": 0.675,
-    "quick": 0.974,
-    "review": 0.943,
-    "research": 0.983
+    "architecture": 0.984,
+    "logic": 0.945,
+    "design": 0.678,
+    "quick": 0.983,
+    "review": 0.945,
+    "research": 1.0
    },
    "source": "arena"
   },
   "gemini-4-hydrogen": {
-   "power": 2.71,
+   "power": 2.72,
    "roles": {
-    "architecture": 0.892,
-    "logic": 0.836,
-    "design": 0.563,
-    "quick": 0.872,
-    "review": 0.836,
-    "research": 0.922
+    "architecture": 0.897,
+    "logic": 0.837,
+    "design": 0.567,
+    "quick": 0.883,
+    "review": 0.837,
+    "research": 0.923
    },
    "source": "arena"
   },
   "gemini-4-hydrogen-xhigh": {
-   "power": 2.71,
+   "power": 2.72,
    "roles": {
-    "architecture": 0.892,
-    "logic": 0.836,
-    "design": 0.563,
-    "quick": 0.872,
-    "review": 0.836,
-    "research": 0.922
+    "architecture": 0.897,
+    "logic": 0.837,
+    "design": 0.567,
+    "quick": 0.883,
+    "review": 0.837,
+    "research": 0.923
    },
    "source": "arena"
   },
   "gemini-4-neon": {
    "power": 2.88,
    "roles": {
-    "architecture": 0.946,
-    "logic": 0.939,
-    "design": 0.681,
-    "quick": 0.939,
-    "review": 0.939,
-    "research": 0.951
+    "architecture": 0.949,
+    "logic": 0.937,
+    "design": 0.682,
+    "quick": 0.943,
+    "review": 0.937,
+    "research": 0.958
    },
    "source": "arena"
   },
   "gemini-4-neon-xhigh": {
    "power": 2.88,
    "roles": {
-    "architecture": 0.946,
-    "logic": 0.939,
-    "design": 0.681,
-    "quick": 0.939,
-    "review": 0.939,
-    "research": 0.951
+    "architecture": 0.949,
+    "logic": 0.937,
+    "design": 0.682,
+    "quick": 0.943,
+    "review": 0.937,
+    "research": 0.958
    },
    "source": "arena"
   },
   "gemini-advanced": {
    "power": 1.24,
    "roles": {
-    "architecture": 0.057,
-    "logic": 0.073,
+    "architecture": 0.056,
+    "logic": 0.072,
     "quick": 0.164,
-    "review": 0.073,
+    "review": 0.072,
     "research": 0.0
    },
    "source": "arena"
@@ -1892,10 +1894,10 @@
   "gemini-advanced-0514": {
    "power": 1.24,
    "roles": {
-    "architecture": 0.057,
-    "logic": 0.073,
+    "architecture": 0.056,
+    "logic": 0.072,
     "quick": 0.164,
-    "review": 0.073,
+    "review": 0.072,
     "research": 0.0
    },
    "source": "arena"
@@ -1903,24 +1905,24 @@
   "gemini-helium": {
    "power": 2.77,
    "roles": {
-    "architecture": 0.884,
-    "logic": 0.905,
-    "design": 0.67,
-    "quick": 0.864,
-    "review": 0.905,
-    "research": 0.907
+    "architecture": 0.878,
+    "logic": 0.906,
+    "design": 0.671,
+    "quick": 0.865,
+    "review": 0.906,
+    "research": 0.898
    },
    "source": "arena"
   },
   "gemini-helium-xhigh": {
    "power": 2.77,
    "roles": {
-    "architecture": 0.884,
-    "logic": 0.905,
-    "design": 0.67,
-    "quick": 0.864,
-    "review": 0.905,
-    "research": 0.907
+    "architecture": 0.878,
+    "logic": 0.906,
+    "design": 0.671,
+    "quick": 0.865,
+    "review": 0.906,
+    "research": 0.898
    },
    "source": "arena"
   },
@@ -2025,66 +2027,66 @@
   "gemma-3-12b-it": {
    "power": 1.49,
    "roles": {
-    "architecture": 0.283,
-    "logic": 0.151,
-    "quick": 0.337,
-    "review": 0.151
+    "architecture": 0.281,
+    "logic": 0.15,
+    "quick": 0.338,
+    "review": 0.15
    },
    "source": "arena"
   },
   "gemma-3-27b-it": {
    "power": 1.68,
    "roles": {
-    "architecture": 0.285,
-    "logic": 0.272,
-    "quick": 0.41,
-    "review": 0.272,
-    "research": 0.2
+    "architecture": 0.283,
+    "logic": 0.271,
+    "quick": 0.411,
+    "review": 0.271,
+    "research": 0.198
    },
    "source": "arena"
   },
   "gemma-3-4b-it": {
    "power": 1.2,
    "roles": {
-    "architecture": 0.126,
-    "logic": 0.001,
+    "architecture": 0.124,
+    "logic": 0.0,
     "quick": 0.202,
-    "review": 0.001
+    "review": 0.0
    },
    "source": "arena"
   },
   "gemma-3n-e4b-it": {
    "power": 1.36,
    "roles": {
-    "architecture": 0.123,
+    "architecture": 0.12,
     "logic": 0.113,
-    "quick": 0.248,
+    "quick": 0.249,
     "review": 0.113,
-    "research": 0.033
+    "research": 0.03
    },
    "source": "arena"
   },
   "gemma-4-26b-a4b": {
    "power": 2.29,
    "roles": {
-    "architecture": 0.632,
-    "logic": 0.642,
+    "architecture": 0.63,
+    "logic": 0.64,
     "design": 0.0,
-    "quick": 0.649,
-    "review": 0.642,
-    "research": 0.621
+    "quick": 0.65,
+    "review": 0.64,
+    "research": 0.62
    },
    "source": "arena"
   },
   "gemma-4-31b": {
    "power": 2.35,
    "roles": {
-    "architecture": 0.668,
-    "logic": 0.675,
+    "architecture": 0.664,
+    "logic": 0.672,
     "design": 0.0,
-    "quick": 0.675,
-    "review": 0.675,
-    "research": 0.671
+    "quick": 0.676,
+    "review": 0.672,
+    "research": 0.666
    },
    "source": "arena"
   },
@@ -2102,7 +2104,7 @@
   "glm-4": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.007,
+    "architecture": 0.006,
     "logic": 0.0,
     "quick": 0.0,
     "review": 0.0,
@@ -2113,7 +2115,7 @@
   "glm-4-0520": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.007,
+    "architecture": 0.006,
     "logic": 0.0,
     "quick": 0.0,
     "review": 0.0,
@@ -2124,31 +2126,31 @@
   "glm-4-5": {
    "power": 2.24,
    "roles": {
-    "architecture": 0.596,
+    "architecture": 0.595,
     "logic": 0.601,
-    "quick": 0.635,
+    "quick": 0.637,
     "review": 0.601,
-    "research": 0.578
+    "research": 0.577
    },
    "source": "arena"
   },
   "glm-4-5-air": {
    "power": 1.99,
    "roles": {
-    "architecture": 0.434,
-    "logic": 0.495,
-    "quick": 0.491,
-    "review": 0.495,
-    "research": 0.393
+    "architecture": 0.433,
+    "logic": 0.493,
+    "quick": 0.492,
+    "review": 0.493,
+    "research": 0.392
    },
    "source": "arena"
   },
   "glm-4-5v": {
    "power": 1.68,
    "roles": {
-    "architecture": 0.351,
+    "architecture": 0.348,
     "logic": 0.346,
-    "quick": 0.332,
+    "quick": 0.331,
     "review": 0.346
    },
    "source": "arena"
@@ -2156,102 +2158,102 @@
   "glm-4-6": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.609,
-    "logic": 0.645,
+    "architecture": 0.608,
+    "logic": 0.644,
     "design": 0.0,
-    "quick": 0.666,
-    "review": 0.645,
-    "research": 0.575
+    "quick": 0.668,
+    "review": 0.644,
+    "research": 0.574
    },
    "source": "arena"
   },
   "glm-4-6v": {
    "power": 1.94,
    "roles": {
-    "architecture": 0.443,
-    "logic": 0.472,
+    "architecture": 0.441,
+    "logic": 0.471,
     "quick": 0.468,
-    "review": 0.472
+    "review": 0.471
    },
    "source": "arena"
   },
   "glm-4-7": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.601,
-    "logic": 0.661,
-    "design": 0.092,
-    "quick": 0.652,
-    "review": 0.661,
-    "research": 0.55
+    "architecture": 0.6,
+    "logic": 0.66,
+    "design": 0.093,
+    "quick": 0.653,
+    "review": 0.66,
+    "research": 0.549
    },
    "source": "arena"
   },
   "glm-4-7-flash": {
    "power": 1.84,
    "roles": {
-    "architecture": 0.385,
-    "logic": 0.448,
-    "quick": 0.388,
-    "review": 0.448,
-    "research": 0.358
+    "architecture": 0.383,
+    "logic": 0.447,
+    "quick": 0.389,
+    "review": 0.447,
+    "research": 0.357
    },
    "source": "arena"
   },
   "glm-4-plus": {
    "power": 1.5,
    "roles": {
-    "architecture": 0.185,
-    "logic": 0.178,
-    "quick": 0.326,
-    "review": 0.178,
-    "research": 0.13
+    "architecture": 0.182,
+    "logic": 0.177,
+    "quick": 0.327,
+    "review": 0.177,
+    "research": 0.127
    },
    "source": "arena"
   },
   "glm-4-plus-0111": {
    "power": 1.49,
    "roles": {
-    "architecture": 0.185,
-    "logic": 0.167,
-    "quick": 0.326,
-    "review": 0.167,
-    "research": 0.13
+    "architecture": 0.182,
+    "logic": 0.166,
+    "quick": 0.327,
+    "review": 0.166,
+    "research": 0.127
    },
    "source": "arena"
   },
   "glm-5": {
    "power": 2.37,
    "roles": {
-    "architecture": 0.656,
-    "logic": 0.683,
+    "architecture": 0.655,
+    "logic": 0.681,
     "design": 0.091,
-    "quick": 0.684,
-    "review": 0.683,
-    "research": 0.637
+    "quick": 0.685,
+    "review": 0.681,
+    "research": 0.636
    },
    "source": "arena"
   },
   "glm-5-1": {
    "power": 2.49,
    "roles": {
-    "architecture": 0.721,
-    "logic": 0.754,
-    "design": 0.224,
-    "quick": 0.736,
-    "review": 0.754,
-    "research": 0.709
+    "architecture": 0.72,
+    "logic": 0.753,
+    "design": 0.225,
+    "quick": 0.738,
+    "review": 0.753,
+    "research": 0.707
    },
    "source": "arena"
   },
   "glm-5-2": {
    "power": 2.52,
    "roles": {
-    "architecture": 0.747,
-    "logic": 0.761,
-    "design": 0.403,
-    "quick": 0.758,
-    "review": 0.761,
+    "architecture": 0.746,
+    "logic": 0.758,
+    "design": 0.405,
+    "quick": 0.76,
+    "review": 0.758,
     "research": 0.737
    },
    "source": "arena"
@@ -2259,23 +2261,23 @@
   "glm-5-2-max": {
    "power": 2.52,
    "roles": {
-    "architecture": 0.747,
-    "logic": 0.761,
-    "design": 0.403,
-    "quick": 0.758,
-    "review": 0.761,
+    "architecture": 0.746,
+    "logic": 0.758,
+    "design": 0.405,
+    "quick": 0.76,
+    "review": 0.758,
     "research": 0.737
    },
    "source": "arena"
   },
   "glm-5-3": {
-   "power": 2.58,
+   "power": 2.57,
    "roles": {
-    "architecture": 0.815,
-    "logic": 0.796,
-    "design": 0.425,
+    "architecture": 0.814,
+    "logic": 0.794,
+    "design": 0.427,
     "quick": 0.779,
-    "review": 0.796,
+    "review": 0.794,
     "research": 0.84
    },
    "source": "arena"
@@ -2283,23 +2285,23 @@
   "glm-5-3-flash": {
    "power": 2.59,
    "roles": {
-    "architecture": 0.795,
-    "logic": 0.826,
-    "design": 0.411,
-    "quick": 0.76,
-    "review": 0.826,
-    "research": 0.811
+    "architecture": 0.794,
+    "logic": 0.824,
+    "design": 0.412,
+    "quick": 0.761,
+    "review": 0.824,
+    "research": 0.808
    },
    "source": "arena"
   },
   "glm-5-3-max": {
-   "power": 2.58,
+   "power": 2.57,
    "roles": {
-    "architecture": 0.815,
-    "logic": 0.796,
-    "design": 0.425,
+    "architecture": 0.814,
+    "logic": 0.794,
+    "design": 0.427,
     "quick": 0.779,
-    "review": 0.796,
+    "review": 0.794,
     "research": 0.84
    },
    "source": "arena"
@@ -2373,98 +2375,98 @@
   "gpt-4-1": {
    "power": 1.96,
    "roles": {
-    "architecture": 0.433,
-    "logic": 0.475,
-    "quick": 0.488,
-    "review": 0.475,
-    "research": 0.377
+    "architecture": 0.432,
+    "logic": 0.474,
+    "quick": 0.489,
+    "review": 0.474,
+    "research": 0.376
    },
    "source": "arena"
   },
   "gpt-4-1-2025-04-14": {
    "power": 1.96,
    "roles": {
-    "architecture": 0.433,
-    "logic": 0.475,
-    "quick": 0.488,
-    "review": 0.475,
-    "research": 0.377
+    "architecture": 0.432,
+    "logic": 0.474,
+    "quick": 0.489,
+    "review": 0.474,
+    "research": 0.376
    },
    "source": "arena"
   },
   "gpt-4-1-mini": {
    "power": 1.76,
    "roles": {
-    "architecture": 0.346,
-    "logic": 0.405,
-    "quick": 0.356,
-    "review": 0.405,
-    "research": 0.301
+    "architecture": 0.345,
+    "logic": 0.404,
+    "quick": 0.357,
+    "review": 0.404,
+    "research": 0.299
    },
    "source": "arena"
   },
   "gpt-4-1-mini-2025-04-14": {
    "power": 1.76,
    "roles": {
-    "architecture": 0.346,
-    "logic": 0.405,
-    "quick": 0.356,
-    "review": 0.405,
-    "research": 0.301
+    "architecture": 0.345,
+    "logic": 0.404,
+    "quick": 0.357,
+    "review": 0.404,
+    "research": 0.299
    },
    "source": "arena"
   },
   "gpt-4-1-nano": {
    "power": 1.41,
    "roles": {
-    "architecture": 0.162,
-    "logic": 0.223,
-    "quick": 0.183,
-    "review": 0.223,
-    "research": 0.107
+    "architecture": 0.16,
+    "logic": 0.222,
+    "quick": 0.184,
+    "review": 0.222,
+    "research": 0.104
    },
    "source": "arena"
   },
   "gpt-4-1-nano-2025-04-14": {
    "power": 1.41,
    "roles": {
-    "architecture": 0.162,
-    "logic": 0.223,
-    "quick": 0.183,
-    "review": 0.223,
-    "research": 0.107
+    "architecture": 0.16,
+    "logic": 0.222,
+    "quick": 0.184,
+    "review": 0.222,
+    "research": 0.104
    },
    "source": "arena"
   },
   "gpt-4-5-preview": {
    "power": 2.09,
    "roles": {
-    "architecture": 0.503,
-    "logic": 0.491,
-    "quick": 0.595,
-    "review": 0.491,
-    "research": 0.464
+    "architecture": 0.502,
+    "logic": 0.49,
+    "quick": 0.597,
+    "review": 0.49,
+    "research": 0.462
    },
    "source": "arena"
   },
   "gpt-4-5-preview-2025-02-27": {
    "power": 2.09,
    "roles": {
-    "architecture": 0.503,
-    "logic": 0.491,
-    "quick": 0.595,
-    "review": 0.491,
-    "research": 0.464
+    "architecture": 0.502,
+    "logic": 0.49,
+    "quick": 0.597,
+    "review": 0.49,
+    "research": 0.462
    },
    "source": "arena"
   },
   "gpt-4-turbo": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.061,
-    "logic": 0.113,
+    "architecture": 0.06,
+    "logic": 0.112,
     "quick": 0.143,
-    "review": 0.113,
+    "review": 0.112,
     "research": 0.0
    },
    "source": "arena"
@@ -2472,10 +2474,10 @@
   "gpt-4-turbo-2024-04-09": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.061,
-    "logic": 0.113,
+    "architecture": 0.06,
+    "logic": 0.112,
     "quick": 0.143,
-    "review": 0.113,
+    "review": 0.112,
     "research": 0.0
    },
    "source": "arena"
@@ -2483,10 +2485,10 @@
   "gpt-4-turbo-preview": {
    "power": 1.19,
    "roles": {
-    "architecture": 0.047,
-    "logic": 0.071,
+    "architecture": 0.046,
+    "logic": 0.07,
     "quick": 0.117,
-    "review": 0.071,
+    "review": 0.07,
     "research": 0.0
    },
    "source": "arena"
@@ -2494,7 +2496,7 @@
   "gpt-4-turbo-preview-0125": {
    "power": 1.17,
    "roles": {
-    "architecture": 0.044,
+    "architecture": 0.043,
     "logic": 0.056,
     "quick": 0.113,
     "review": 0.056,
@@ -2505,10 +2507,10 @@
   "gpt-4-turbo-preview-1106": {
    "power": 1.19,
    "roles": {
-    "architecture": 0.047,
-    "logic": 0.071,
+    "architecture": 0.046,
+    "logic": 0.07,
     "quick": 0.117,
-    "review": 0.071,
+    "review": 0.07,
     "research": 0.0
    },
    "source": "arena"
@@ -2516,43 +2518,43 @@
   "gpt-4o": {
    "power": 1.43,
    "roles": {
-    "architecture": 0.124,
-    "logic": 0.198,
+    "architecture": 0.122,
+    "logic": 0.197,
     "quick": 0.232,
-    "review": 0.198,
-    "research": 0.022
+    "review": 0.197,
+    "research": 0.021
    },
    "source": "arena"
   },
   "gpt-4o-2024-05-13": {
    "power": 1.43,
    "roles": {
-    "architecture": 0.124,
-    "logic": 0.198,
+    "architecture": 0.122,
+    "logic": 0.197,
     "quick": 0.232,
-    "review": 0.198,
-    "research": 0.045
+    "review": 0.197,
+    "research": 0.042
    },
    "source": "arena"
   },
   "gpt-4o-2024-08-06": {
    "power": 1.33,
    "roles": {
-    "architecture": 0.088,
-    "logic": 0.158,
-    "quick": 0.176,
-    "review": 0.158,
-    "research": 0.018
+    "architecture": 0.085,
+    "logic": 0.157,
+    "quick": 0.177,
+    "review": 0.157,
+    "research": 0.015
    },
    "source": "arena"
   },
   "gpt-4o-mini": {
    "power": 1.36,
    "roles": {
-    "architecture": 0.083,
-    "logic": 0.176,
-    "quick": 0.188,
-    "review": 0.176,
+    "architecture": 0.082,
+    "logic": 0.175,
+    "quick": 0.189,
+    "review": 0.175,
     "research": 0.0
    },
    "source": "arena"
@@ -2560,10 +2562,10 @@
   "gpt-4o-mini-2024-07-18": {
    "power": 1.36,
    "roles": {
-    "architecture": 0.083,
-    "logic": 0.176,
-    "quick": 0.188,
-    "review": 0.176,
+    "architecture": 0.082,
+    "logic": 0.175,
+    "quick": 0.189,
+    "review": 0.175,
     "research": 0.0
    },
    "source": "arena"
@@ -2571,12 +2573,12 @@
   "gpt-5": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.557,
-    "logic": 0.608,
+    "architecture": 0.555,
+    "logic": 0.607,
     "design": 0.059,
-    "quick": 0.562,
-    "review": 0.608,
-    "research": 0.269
+    "quick": 0.563,
+    "review": 0.607,
+    "research": 0.268
    },
    "source": "arena"
   },
@@ -2584,10 +2586,10 @@
    "power": 2.33,
    "roles": {
     "architecture": 0.686,
-    "logic": 0.659,
+    "logic": 0.658,
     "design": 0.023,
-    "quick": 0.673,
-    "review": 0.659,
+    "quick": 0.675,
+    "review": 0.658,
     "research": 0.53
    },
    "source": "arena"
@@ -2596,21 +2598,21 @@
    "power": 2.33,
    "roles": {
     "architecture": 0.686,
-    "logic": 0.659,
-    "quick": 0.673,
-    "review": 0.659,
-    "research": 0.682
+    "logic": 0.658,
+    "quick": 0.675,
+    "review": 0.658,
+    "research": 0.683
    },
    "source": "arena"
   },
   "gpt-5-2": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.608,
-    "logic": 0.624,
+    "architecture": 0.607,
+    "logic": 0.623,
     "design": 0.062,
-    "quick": 0.592,
-    "review": 0.624,
+    "quick": 0.593,
+    "review": 0.623,
     "research": 0.525
    },
    "source": "arena"
@@ -2618,32 +2620,32 @@
   "gpt-5-2-chat": {
    "power": 2.3,
    "roles": {
-    "architecture": 0.624,
-    "logic": 0.639,
-    "quick": 0.66,
-    "review": 0.639,
-    "research": 0.59
+    "architecture": 0.622,
+    "logic": 0.638,
+    "quick": 0.662,
+    "review": 0.638,
+    "research": 0.589
    },
    "source": "arena"
   },
   "gpt-5-2-chat-20260210": {
    "power": 2.3,
    "roles": {
-    "architecture": 0.624,
-    "logic": 0.639,
-    "quick": 0.66,
-    "review": 0.639,
-    "research": 0.59
+    "architecture": 0.622,
+    "logic": 0.638,
+    "quick": 0.662,
+    "review": 0.638,
+    "research": 0.589
    },
    "source": "arena"
   },
   "gpt-5-2-high": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.608,
-    "logic": 0.624,
-    "quick": 0.592,
-    "review": 0.624,
+    "architecture": 0.607,
+    "logic": 0.623,
+    "quick": 0.593,
+    "review": 0.623,
     "research": 0.605
    },
    "source": "arena"
@@ -2651,22 +2653,22 @@
   "gpt-5-3-chat": {
    "power": 2.03,
    "roles": {
-    "architecture": 0.499,
-    "logic": 0.522,
+    "architecture": 0.497,
+    "logic": 0.52,
     "quick": 0.508,
-    "review": 0.522,
-    "research": 0.468
+    "review": 0.52,
+    "research": 0.467
    },
    "source": "arena"
   },
   "gpt-5-4": {
    "power": 2.54,
    "roles": {
-    "architecture": 0.779,
-    "logic": 0.787,
-    "design": 0.139,
-    "quick": 0.756,
-    "review": 0.787,
+    "architecture": 0.778,
+    "logic": 0.786,
+    "design": 0.14,
+    "quick": 0.757,
+    "review": 0.786,
     "research": 0.578
    },
    "source": "arena"
@@ -2674,10 +2676,10 @@
   "gpt-5-4-high": {
    "power": 2.54,
    "roles": {
-    "architecture": 0.779,
-    "logic": 0.787,
-    "quick": 0.756,
-    "review": 0.787,
+    "architecture": 0.778,
+    "logic": 0.786,
+    "quick": 0.757,
+    "review": 0.786,
     "research": 0.791
    },
    "source": "arena"
@@ -2685,11 +2687,11 @@
   "gpt-5-4-mini": {
    "power": 2.19,
    "roles": {
-    "architecture": 0.593,
-    "logic": 0.615,
+    "architecture": 0.592,
+    "logic": 0.614,
     "design": 0.024,
-    "quick": 0.578,
-    "review": 0.615,
+    "quick": 0.579,
+    "review": 0.614,
     "research": 0.585
    },
    "source": "arena"
@@ -2697,11 +2699,11 @@
   "gpt-5-4-mini-high": {
    "power": 2.19,
    "roles": {
-    "architecture": 0.593,
-    "logic": 0.615,
+    "architecture": 0.592,
+    "logic": 0.614,
     "design": 0.024,
-    "quick": 0.578,
-    "review": 0.615,
+    "quick": 0.579,
+    "review": 0.614,
     "research": 0.585
    },
    "source": "arena"
@@ -2709,22 +2711,22 @@
   "gpt-5-4-nano": {
    "power": 1.97,
    "roles": {
-    "architecture": 0.473,
-    "logic": 0.514,
-    "quick": 0.454,
-    "review": 0.514,
-    "research": 0.467
+    "architecture": 0.472,
+    "logic": 0.512,
+    "quick": 0.455,
+    "review": 0.512,
+    "research": 0.466
    },
    "source": "arena"
   },
   "gpt-5-4-nano-high": {
    "power": 1.97,
    "roles": {
-    "architecture": 0.473,
-    "logic": 0.514,
-    "quick": 0.454,
-    "review": 0.514,
-    "research": 0.467
+    "architecture": 0.472,
+    "logic": 0.512,
+    "quick": 0.455,
+    "review": 0.512,
+    "research": 0.466
    },
    "source": "arena"
   },
@@ -2732,10 +2734,10 @@
    "power": 2.54,
    "roles": {
     "architecture": 0.784,
-    "logic": 0.778,
-    "design": 0.23,
-    "quick": 0.763,
-    "review": 0.778,
+    "logic": 0.777,
+    "design": 0.232,
+    "quick": 0.764,
+    "review": 0.777,
     "research": 0.803
    },
    "source": "arena"
@@ -2744,20 +2746,20 @@
    "power": 2.54,
    "roles": {
     "architecture": 0.784,
-    "logic": 0.778,
-    "quick": 0.763,
-    "review": 0.778,
-    "research": 0.79
+    "logic": 0.777,
+    "quick": 0.764,
+    "review": 0.777,
+    "research": 0.791
    },
    "source": "arena"
   },
   "gpt-5-5-instant": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.555,
-    "logic": 0.599,
-    "quick": 0.602,
-    "review": 0.599,
+    "architecture": 0.554,
+    "logic": 0.598,
+    "quick": 0.603,
+    "review": 0.598,
     "research": 0.504
    },
    "source": "arena"
@@ -2765,34 +2767,34 @@
   "gpt-5-6-luna": {
    "power": 2.34,
    "roles": {
-    "architecture": 0.69,
-    "logic": 0.701,
-    "design": 0.244,
-    "quick": 0.639,
-    "review": 0.701,
-    "research": 0.705
+    "architecture": 0.691,
+    "logic": 0.699,
+    "design": 0.245,
+    "quick": 0.64,
+    "review": 0.699,
+    "research": 0.706
    },
    "source": "arena"
   },
   "gpt-5-6-luna-xhigh": {
    "power": 2.34,
    "roles": {
-    "architecture": 0.69,
-    "logic": 0.701,
-    "quick": 0.639,
-    "review": 0.701,
-    "research": 0.705
+    "architecture": 0.691,
+    "logic": 0.699,
+    "quick": 0.64,
+    "review": 0.699,
+    "research": 0.706
    },
    "source": "arena"
   },
   "gpt-5-6-sol": {
    "power": 2.5,
    "roles": {
-    "architecture": 0.789,
-    "logic": 0.782,
-    "design": 0.417,
-    "quick": 0.72,
-    "review": 0.782,
+    "architecture": 0.788,
+    "logic": 0.78,
+    "design": 0.419,
+    "quick": 0.721,
+    "review": 0.78,
     "research": 0.861
    },
    "source": "arena"
@@ -2800,10 +2802,10 @@
   "gpt-5-6-sol-xhigh": {
    "power": 2.5,
    "roles": {
-    "architecture": 0.789,
-    "logic": 0.782,
-    "quick": 0.72,
-    "review": 0.782,
+    "architecture": 0.788,
+    "logic": 0.78,
+    "quick": 0.721,
+    "review": 0.78,
     "research": 0.861
    },
    "source": "arena"
@@ -2812,10 +2814,10 @@
    "power": 2.45,
    "roles": {
     "architecture": 0.74,
-    "logic": 0.752,
-    "design": 0.246,
-    "quick": 0.694,
-    "review": 0.752,
+    "logic": 0.751,
+    "design": 0.247,
+    "quick": 0.695,
+    "review": 0.751,
     "research": 0.755
    },
    "source": "arena"
@@ -2824,9 +2826,9 @@
    "power": 2.45,
    "roles": {
     "architecture": 0.74,
-    "logic": 0.752,
-    "quick": 0.694,
-    "review": 0.752,
+    "logic": 0.751,
+    "quick": 0.695,
+    "review": 0.751,
     "research": 0.755
    },
    "source": "arena"
@@ -2834,66 +2836,66 @@
   "gpt-5-chat": {
    "power": 2.05,
    "roles": {
-    "architecture": 0.519,
-    "logic": 0.496,
-    "quick": 0.552,
-    "review": 0.496,
-    "research": 0.493
+    "architecture": 0.518,
+    "logic": 0.495,
+    "quick": 0.553,
+    "review": 0.495,
+    "research": 0.492
    },
    "source": "arena"
   },
   "gpt-5-high": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.557,
-    "logic": 0.608,
-    "quick": 0.562,
-    "review": 0.608,
-    "research": 0.537
+    "architecture": 0.555,
+    "logic": 0.607,
+    "quick": 0.563,
+    "review": 0.607,
+    "research": 0.536
    },
    "source": "arena"
   },
   "gpt-5-mini": {
    "power": 1.98,
    "roles": {
-    "architecture": 0.45,
-    "logic": 0.519,
-    "quick": 0.459,
-    "review": 0.519,
-    "research": 0.422
+    "architecture": 0.449,
+    "logic": 0.518,
+    "quick": 0.46,
+    "review": 0.518,
+    "research": 0.421
    },
    "source": "arena"
   },
   "gpt-5-mini-high": {
    "power": 1.98,
    "roles": {
-    "architecture": 0.45,
-    "logic": 0.519,
-    "quick": 0.459,
-    "review": 0.519,
-    "research": 0.422
+    "architecture": 0.449,
+    "logic": 0.518,
+    "quick": 0.46,
+    "review": 0.518,
+    "research": 0.421
    },
    "source": "arena"
   },
   "gpt-5-nano": {
    "power": 1.65,
    "roles": {
-    "architecture": 0.293,
-    "logic": 0.358,
-    "quick": 0.293,
-    "review": 0.358,
-    "research": 0.251
+    "architecture": 0.292,
+    "logic": 0.357,
+    "quick": 0.294,
+    "review": 0.357,
+    "research": 0.249
    },
    "source": "arena"
   },
   "gpt-5-nano-high": {
    "power": 1.65,
    "roles": {
-    "architecture": 0.293,
-    "logic": 0.358,
-    "quick": 0.293,
-    "review": 0.358,
-    "research": 0.251
+    "architecture": 0.292,
+    "logic": 0.357,
+    "quick": 0.294,
+    "review": 0.357,
+    "research": 0.249
    },
    "source": "arena"
   },
@@ -2901,10 +2903,10 @@
    "power": 2.46,
    "roles": {
     "architecture": 0.742,
-    "logic": 0.774,
-    "design": 0.66,
+    "logic": 0.772,
+    "design": 0.662,
     "quick": 0.685,
-    "review": 0.774,
+    "review": 0.772,
     "research": 0.714
    },
    "source": "arena"
@@ -2913,10 +2915,10 @@
    "power": 2.46,
    "roles": {
     "architecture": 0.742,
-    "logic": 0.774,
-    "design": 0.66,
+    "logic": 0.772,
+    "design": 0.662,
     "quick": 0.685,
-    "review": 0.774,
+    "review": 0.772,
     "research": 0.714
    },
    "source": "arena"
@@ -2925,10 +2927,10 @@
    "power": 2.34,
    "roles": {
     "architecture": 0.668,
-    "logic": 0.726,
-    "design": 0.558,
+    "logic": 0.724,
+    "design": 0.561,
     "quick": 0.618,
-    "review": 0.726,
+    "review": 0.724,
     "research": 0.679
    },
    "source": "arena"
@@ -2937,10 +2939,10 @@
    "power": 2.34,
    "roles": {
     "architecture": 0.668,
-    "logic": 0.726,
-    "design": 0.558,
+    "logic": 0.724,
+    "design": 0.561,
     "quick": 0.618,
-    "review": 0.726,
+    "review": 0.724,
     "research": 0.679
    },
    "source": "arena"
@@ -2948,48 +2950,48 @@
   "gpt-6-2-astra": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.614,
-    "logic": 0.646,
-    "design": 0.713,
-    "quick": 0.553,
-    "review": 0.646,
-    "research": 0.472
+    "architecture": 0.611,
+    "logic": 0.644,
+    "design": 0.714,
+    "quick": 0.551,
+    "review": 0.644,
+    "research": 0.471
    },
    "source": "arena"
   },
   "gpt-6-2-astra-max": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.614,
-    "logic": 0.646,
-    "design": 0.713,
-    "quick": 0.553,
-    "review": 0.646,
-    "research": 0.472
+    "architecture": 0.611,
+    "logic": 0.644,
+    "design": 0.714,
+    "quick": 0.551,
+    "review": 0.644,
+    "research": 0.471
    },
    "source": "arena"
   },
   "gpt-6-2-sol": {
    "power": 2.23,
    "roles": {
-    "architecture": 0.641,
-    "logic": 0.649,
-    "design": 0.67,
-    "quick": 0.582,
-    "review": 0.649,
-    "research": 0.429
+    "architecture": 0.64,
+    "logic": 0.647,
+    "design": 0.674,
+    "quick": 0.583,
+    "review": 0.647,
+    "research": 0.428
    },
    "source": "arena"
   },
   "gpt-6-2-sol-max": {
    "power": 2.23,
    "roles": {
-    "architecture": 0.641,
-    "logic": 0.649,
-    "design": 0.67,
-    "quick": 0.582,
-    "review": 0.649,
-    "research": 0.429
+    "architecture": 0.64,
+    "logic": 0.647,
+    "design": 0.674,
+    "quick": 0.583,
+    "review": 0.647,
+    "research": 0.428
    },
    "source": "arena"
   },
@@ -3001,7 +3003,7 @@
     "design": 1.0,
     "quick": 1.0,
     "review": 1.0,
-    "research": 1.0
+    "research": 0.999
    },
    "source": "arena"
   },
@@ -3013,18 +3015,18 @@
     "design": 1.0,
     "quick": 1.0,
     "review": 1.0,
-    "research": 1.0
+    "research": 0.999
    },
    "source": "arena"
   },
   "gpt-6-astra": {
    "power": 2.46,
    "roles": {
-    "architecture": 0.735,
-    "logic": 0.785,
-    "design": 0.688,
-    "quick": 0.676,
-    "review": 0.785,
+    "architecture": 0.734,
+    "logic": 0.784,
+    "design": 0.691,
+    "quick": 0.677,
+    "review": 0.784,
     "research": 0.71
    },
    "source": "arena"
@@ -3032,59 +3034,59 @@
   "gpt-6-astra-max": {
    "power": 2.46,
    "roles": {
-    "architecture": 0.735,
-    "logic": 0.785,
-    "design": 0.688,
-    "quick": 0.676,
-    "review": 0.785,
+    "architecture": 0.734,
+    "logic": 0.784,
+    "design": 0.691,
+    "quick": 0.677,
+    "review": 0.784,
     "research": 0.71
    },
    "source": "arena"
   },
   "gpt-6-luna": {
-   "power": 2.1,
+   "power": 2.09,
    "roles": {
-    "architecture": 0.569,
-    "logic": 0.591,
-    "design": 0.354,
-    "quick": 0.505,
-    "review": 0.591,
+    "architecture": 0.567,
+    "logic": 0.589,
+    "design": 0.356,
+    "quick": 0.506,
+    "review": 0.589,
     "research": 0.294
    },
    "source": "arena"
   },
   "gpt-6-luna-max": {
-   "power": 2.1,
+   "power": 2.09,
    "roles": {
-    "architecture": 0.569,
-    "logic": 0.591,
-    "design": 0.354,
-    "quick": 0.505,
-    "review": 0.591,
+    "architecture": 0.567,
+    "logic": 0.589,
+    "design": 0.356,
+    "quick": 0.506,
+    "review": 0.589,
     "research": 0.294
    },
    "source": "arena"
   },
   "gpt-6-sol": {
-   "power": 2.2,
+   "power": 2.19,
    "roles": {
-    "architecture": 0.596,
-    "logic": 0.655,
-    "design": 0.522,
-    "quick": 0.54,
-    "review": 0.655,
+    "architecture": 0.595,
+    "logic": 0.653,
+    "design": 0.524,
+    "quick": 0.541,
+    "review": 0.653,
     "research": 0.371
    },
    "source": "arena"
   },
   "gpt-6-sol-max": {
-   "power": 2.2,
+   "power": 2.19,
    "roles": {
-    "architecture": 0.596,
-    "logic": 0.655,
-    "design": 0.522,
-    "quick": 0.54,
-    "review": 0.655,
+    "architecture": 0.595,
+    "logic": 0.653,
+    "design": 0.524,
+    "quick": 0.541,
+    "review": 0.653,
     "research": 0.371
    },
    "source": "arena"
@@ -3092,22 +3094,22 @@
   "gpt-oss-120b": {
    "power": 1.88,
    "roles": {
-    "architecture": 0.392,
-    "logic": 0.441,
-    "quick": 0.435,
-    "review": 0.441,
-    "research": 0.351
+    "architecture": 0.39,
+    "logic": 0.44,
+    "quick": 0.436,
+    "review": 0.44,
+    "research": 0.349
    },
    "source": "arena"
   },
   "gpt-oss-20b": {
    "power": 1.42,
    "roles": {
-    "architecture": 0.129,
-    "logic": 0.226,
-    "quick": 0.192,
-    "review": 0.226,
-    "research": 0.073
+    "architecture": 0.127,
+    "logic": 0.225,
+    "quick": 0.193,
+    "review": 0.225,
+    "research": 0.07
    },
    "source": "arena"
   },
@@ -3164,131 +3166,131 @@
   "granite-4-0-h-small": {
    "power": 1.11,
    "roles": {
-    "architecture": 0.073,
+    "architecture": 0.071,
     "logic": 0.058,
     "quick": 0.048,
     "review": 0.058,
-    "research": 0.052
+    "research": 0.049
    },
    "source": "arena"
   },
   "granite-4-1-8b": {
    "power": 1.45,
    "roles": {
-    "architecture": 0.233,
-    "logic": 0.246,
+    "architecture": 0.231,
+    "logic": 0.245,
     "design": 0.0,
-    "quick": 0.201,
-    "review": 0.246,
-    "research": 0.226
+    "quick": 0.202,
+    "review": 0.245,
+    "research": 0.224
    },
    "source": "arena"
   },
   "granite-4-2-30b": {
-   "power": 1.9,
+   "power": 1.89,
    "roles": {
-    "architecture": 0.476,
-    "logic": 0.482,
-    "quick": 0.42,
-    "review": 0.482,
-    "research": 0.485
+    "architecture": 0.473,
+    "logic": 0.476,
+    "quick": 0.419,
+    "review": 0.476,
+    "research": 0.484
    },
    "source": "arena"
   },
   "granite-4-2-3b": {
-   "power": 1.6,
+   "power": 1.59,
    "roles": {
-    "architecture": 0.246,
-    "logic": 0.384,
-    "quick": 0.211,
-    "review": 0.384,
-    "research": 0.218
+    "architecture": 0.244,
+    "logic": 0.382,
+    "quick": 0.209,
+    "review": 0.382,
+    "research": 0.219
    },
    "source": "arena"
   },
   "granite-4-2-8b": {
    "power": 1.73,
    "roles": {
-    "architecture": 0.334,
-    "logic": 0.436,
+    "architecture": 0.332,
+    "logic": 0.435,
     "quick": 0.292,
-    "review": 0.436
+    "review": 0.435
    },
    "source": "arena"
   },
   "grok-2": {
    "power": 1.41,
    "roles": {
-    "architecture": 0.118,
+    "architecture": 0.115,
     "logic": 0.169,
     "quick": 0.245,
     "review": 0.169,
-    "research": 0.056
+    "research": 0.053
    },
    "source": "arena"
   },
   "grok-2-2024-08-13": {
    "power": 1.41,
    "roles": {
-    "architecture": 0.118,
+    "architecture": 0.115,
     "logic": 0.169,
     "quick": 0.245,
     "review": 0.169,
-    "research": 0.056
+    "research": 0.053
    },
    "source": "arena"
   },
   "grok-2-mini": {
    "power": 1.28,
    "roles": {
-    "architecture": 0.071,
-    "logic": 0.114,
-    "quick": 0.17,
-    "review": 0.114,
-    "research": 0.01
+    "architecture": 0.068,
+    "logic": 0.113,
+    "quick": 0.171,
+    "review": 0.113,
+    "research": 0.006
    },
    "source": "arena"
   },
   "grok-2-mini-2024-08-13": {
    "power": 1.28,
    "roles": {
-    "architecture": 0.071,
-    "logic": 0.114,
-    "quick": 0.17,
-    "review": 0.114,
-    "research": 0.01
+    "architecture": 0.068,
+    "logic": 0.113,
+    "quick": 0.171,
+    "review": 0.113,
+    "research": 0.006
    },
    "source": "arena"
   },
   "grok-3-mini": {
    "power": 1.89,
    "roles": {
-    "architecture": 0.464,
-    "logic": 0.44,
-    "quick": 0.446,
-    "review": 0.44,
+    "architecture": 0.463,
+    "logic": 0.439,
+    "quick": 0.447,
+    "review": 0.439,
     "research": 0.466
    },
    "source": "arena"
   },
   "grok-3-mini-beta": {
-   "power": 1.83,
+   "power": 1.84,
    "roles": {
-    "architecture": 0.409,
+    "architecture": 0.407,
     "logic": 0.403,
-    "quick": 0.431,
+    "quick": 0.432,
     "review": 0.403,
-    "research": 0.384
+    "research": 0.382
    },
    "source": "arena"
   },
   "grok-3-mini-high": {
    "power": 1.89,
    "roles": {
-    "architecture": 0.464,
-    "logic": 0.44,
-    "quick": 0.446,
-    "review": 0.44,
+    "architecture": 0.463,
+    "logic": 0.439,
+    "quick": 0.447,
+    "review": 0.439,
     "research": 0.466
    },
    "source": "arena"
@@ -3296,32 +3298,32 @@
   "grok-3-preview": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.584,
-    "logic": 0.596,
-    "quick": 0.621,
-    "review": 0.596,
-    "research": 0.542
+    "architecture": 0.583,
+    "logic": 0.595,
+    "quick": 0.622,
+    "review": 0.595,
+    "research": 0.541
    },
    "source": "arena"
   },
   "grok-3-preview-02-24": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.584,
-    "logic": 0.596,
-    "quick": 0.621,
-    "review": 0.596,
-    "research": 0.542
+    "architecture": 0.583,
+    "logic": 0.595,
+    "quick": 0.622,
+    "review": 0.595,
+    "research": 0.541
    },
    "source": "arena"
   },
   "grok-4": {
    "power": 2.1,
    "roles": {
-    "architecture": 0.541,
-    "logic": 0.528,
-    "quick": 0.577,
-    "review": 0.528,
+    "architecture": 0.54,
+    "logic": 0.526,
+    "quick": 0.578,
+    "review": 0.526,
     "research": 0.262
    },
    "source": "arena"
@@ -3329,33 +3331,33 @@
   "grok-4-0709": {
    "power": 2.1,
    "roles": {
-    "architecture": 0.541,
-    "logic": 0.528,
-    "quick": 0.577,
-    "review": 0.528,
-    "research": 0.524
+    "architecture": 0.54,
+    "logic": 0.526,
+    "quick": 0.578,
+    "review": 0.526,
+    "research": 0.525
    },
    "source": "arena"
   },
   "grok-4-1": {
    "power": 2.29,
    "roles": {
-    "architecture": 0.581,
-    "logic": 0.635,
+    "architecture": 0.58,
+    "logic": 0.633,
     "design": 0.0,
-    "quick": 0.655,
-    "review": 0.635,
-    "research": 0.531
+    "quick": 0.657,
+    "review": 0.633,
+    "research": 0.53
    },
    "source": "arena"
   },
   "grok-4-1-fast": {
    "power": 2.1,
    "roles": {
-    "architecture": 0.517,
+    "architecture": 0.516,
     "logic": 0.535,
     "design": 0.0,
-    "quick": 0.567,
+    "quick": 0.569,
     "review": 0.535,
     "research": 0.3
    },
@@ -3364,36 +3366,36 @@
   "grok-4-1-fast-reasoning": {
    "power": 2.1,
    "roles": {
-    "architecture": 0.517,
+    "architecture": 0.516,
     "logic": 0.535,
     "design": 0.0,
-    "quick": 0.567,
+    "quick": 0.569,
     "review": 0.535,
-    "research": 0.48
+    "research": 0.479
    },
    "source": "arena"
   },
   "grok-4-1-thinking": {
    "power": 2.29,
    "roles": {
-    "architecture": 0.578,
-    "logic": 0.635,
+    "architecture": 0.577,
+    "logic": 0.633,
     "design": 0.0,
-    "quick": 0.655,
-    "review": 0.635,
-    "research": 0.531
+    "quick": 0.657,
+    "review": 0.633,
+    "research": 0.53
    },
    "source": "arena"
   },
   "grok-4-20-beta": {
    "power": 2.38,
    "roles": {
-    "architecture": 0.634,
-    "logic": 0.676,
+    "architecture": 0.633,
+    "logic": 0.675,
     "design": 0.0,
-    "quick": 0.702,
-    "review": 0.676,
-    "research": 0.593
+    "quick": 0.703,
+    "review": 0.675,
+    "research": 0.592
    },
    "source": "arena"
   },
@@ -3401,9 +3403,9 @@
    "power": 2.32,
    "roles": {
     "architecture": 0.606,
-    "logic": 0.641,
-    "quick": 0.681,
-    "review": 0.641,
+    "logic": 0.64,
+    "quick": 0.683,
+    "review": 0.64,
     "research": 0.431
    },
    "source": "arena"
@@ -3411,45 +3413,45 @@
   "grok-4-20-beta-reasoning-0309": {
    "power": 2.38,
    "roles": {
-    "architecture": 0.634,
-    "logic": 0.676,
+    "architecture": 0.633,
+    "logic": 0.675,
     "design": 0.0,
-    "quick": 0.702,
-    "review": 0.676,
-    "research": 0.593
+    "quick": 0.703,
+    "review": 0.675,
+    "research": 0.592
    },
    "source": "arena"
   },
   "grok-4-20-multi-agent-beta": {
    "power": 2.37,
    "roles": {
-    "architecture": 0.643,
-    "logic": 0.673,
-    "quick": 0.701,
-    "review": 0.673,
-    "research": 0.525
+    "architecture": 0.641,
+    "logic": 0.672,
+    "quick": 0.702,
+    "review": 0.672,
+    "research": 0.524
    },
    "source": "arena"
   },
   "grok-4-20-multi-agent-beta-0309": {
    "power": 2.37,
    "roles": {
-    "architecture": 0.643,
-    "logic": 0.673,
-    "quick": 0.701,
-    "review": 0.673,
-    "research": 0.525
+    "architecture": 0.641,
+    "logic": 0.672,
+    "quick": 0.702,
+    "review": 0.672,
+    "research": 0.524
    },
    "source": "arena"
   },
   "grok-4-3": {
    "power": 2.07,
    "roles": {
-    "architecture": 0.481,
-    "logic": 0.543,
+    "architecture": 0.479,
+    "logic": 0.541,
     "design": 0.0,
-    "quick": 0.532,
-    "review": 0.543,
+    "quick": 0.533,
+    "review": 0.541,
     "research": 0.253
    },
    "source": "arena"
@@ -3457,23 +3459,23 @@
   "grok-4-5": {
    "power": 2.41,
    "roles": {
-    "architecture": 0.688,
-    "logic": 0.722,
-    "design": 0.303,
-    "quick": 0.69,
-    "review": 0.722,
-    "research": 0.601
+    "architecture": 0.687,
+    "logic": 0.72,
+    "design": 0.305,
+    "quick": 0.692,
+    "review": 0.72,
+    "research": 0.6
    },
    "source": "arena"
   },
   "grok-4-6": {
    "power": 2.32,
    "roles": {
-    "architecture": 0.671,
-    "logic": 0.688,
-    "design": 0.423,
-    "quick": 0.634,
-    "review": 0.688,
+    "architecture": 0.67,
+    "logic": 0.687,
+    "design": 0.424,
+    "quick": 0.635,
+    "review": 0.687,
     "research": 0.677
    },
    "source": "arena"
@@ -3481,11 +3483,11 @@
   "grok-4-6-high": {
    "power": 2.32,
    "roles": {
-    "architecture": 0.671,
-    "logic": 0.688,
-    "design": 0.423,
-    "quick": 0.634,
-    "review": 0.688,
+    "architecture": 0.67,
+    "logic": 0.687,
+    "design": 0.424,
+    "quick": 0.635,
+    "review": 0.687,
     "research": 0.677
    },
    "source": "arena"
@@ -3493,11 +3495,11 @@
   "grok-4-7": {
    "power": 2.12,
    "roles": {
-    "architecture": 0.566,
-    "logic": 0.575,
-    "design": 0.462,
-    "quick": 0.54,
-    "review": 0.575,
+    "architecture": 0.568,
+    "logic": 0.58,
+    "design": 0.465,
+    "quick": 0.545,
+    "review": 0.58,
     "research": 0.558
    },
    "source": "arena"
@@ -3505,11 +3507,11 @@
   "grok-4-7-xhigh": {
    "power": 2.12,
    "roles": {
-    "architecture": 0.566,
-    "logic": 0.575,
-    "design": 0.462,
-    "quick": 0.54,
-    "review": 0.575,
+    "architecture": 0.568,
+    "logic": 0.58,
+    "design": 0.465,
+    "quick": 0.545,
+    "review": 0.58,
     "research": 0.558
    },
    "source": "arena"
@@ -3517,34 +3519,34 @@
   "grok-4-fast": {
    "power": 2.15,
    "roles": {
-    "architecture": 0.542,
-    "logic": 0.586,
+    "architecture": 0.54,
+    "logic": 0.584,
     "design": 0.0,
-    "quick": 0.562,
-    "review": 0.586,
-    "research": 0.315
+    "quick": 0.563,
+    "review": 0.584,
+    "research": 0.314
    },
    "source": "arena"
   },
   "grok-4-fast-non-reasoning": {
    "power": 2.15,
    "roles": {
-    "architecture": 0.566,
-    "logic": 0.586,
-    "quick": 0.562,
-    "review": 0.586
+    "architecture": 0.564,
+    "logic": 0.584,
+    "quick": 0.563,
+    "review": 0.584
    },
    "source": "arena"
   },
   "grok-4-fast-reasoning": {
    "power": 2.1,
    "roles": {
-    "architecture": 0.532,
-    "logic": 0.561,
+    "architecture": 0.53,
+    "logic": 0.56,
     "design": 0.0,
-    "quick": 0.54,
-    "review": 0.561,
-    "research": 0.519
+    "quick": 0.541,
+    "review": 0.56,
+    "research": 0.516
    },
    "source": "arena"
   },
@@ -3559,27 +3561,27 @@
   "hunyuan-large": {
    "power": 1.42,
    "roles": {
-    "architecture": 0.219,
-    "logic": 0.226,
-    "quick": 0.193,
-    "review": 0.226
+    "architecture": 0.217,
+    "logic": 0.225,
+    "quick": 0.194,
+    "review": 0.225
    },
    "source": "arena"
   },
   "hunyuan-large-2025-02-10": {
    "power": 1.42,
    "roles": {
-    "architecture": 0.219,
-    "logic": 0.226,
-    "quick": 0.193,
-    "review": 0.226
+    "architecture": 0.217,
+    "logic": 0.225,
+    "quick": 0.194,
+    "review": 0.225
    },
    "source": "arena"
   },
   "hunyuan-large-vision": {
    "power": 1.35,
    "roles": {
-    "architecture": 0.138,
+    "architecture": 0.136,
     "logic": 0.232,
     "quick": 0.116,
     "review": 0.232
@@ -3589,27 +3591,27 @@
   "hunyuan-standard": {
    "power": 1.27,
    "roles": {
-    "architecture": 0.159,
-    "logic": 0.117,
+    "architecture": 0.157,
+    "logic": 0.116,
     "quick": 0.15,
-    "review": 0.117
+    "review": 0.116
    },
    "source": "arena"
   },
   "hunyuan-standard-2025-02-10": {
    "power": 1.27,
    "roles": {
-    "architecture": 0.159,
-    "logic": 0.117,
+    "architecture": 0.157,
+    "logic": 0.116,
     "quick": 0.15,
-    "review": 0.117
+    "review": 0.116
    },
    "source": "arena"
   },
   "hunyuan-standard-256k": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.031,
+    "architecture": 0.029,
     "logic": 0.002,
     "quick": 0.0,
     "review": 0.002
@@ -3619,9 +3621,9 @@
   "hunyuan-t1": {
    "power": 2.02,
    "roles": {
-    "architecture": 0.531,
+    "architecture": 0.53,
     "logic": 0.471,
-    "quick": 0.544,
+    "quick": 0.545,
     "review": 0.471
    },
    "source": "arena"
@@ -3629,9 +3631,9 @@
   "hunyuan-t1-20250711": {
    "power": 2.02,
    "roles": {
-    "architecture": 0.531,
+    "architecture": 0.53,
     "logic": 0.471,
-    "quick": 0.544,
+    "quick": 0.545,
     "review": 0.471
    },
    "source": "arena"
@@ -3639,138 +3641,138 @@
   "hunyuan-turbo": {
    "power": 1.53,
    "roles": {
-    "architecture": 0.279,
-    "quick": 0.266
+    "architecture": 0.278,
+    "quick": 0.267
    },
    "source": "arena"
   },
   "hunyuan-turbo-0110": {
    "power": 1.53,
    "roles": {
-    "architecture": 0.279,
-    "quick": 0.266
+    "architecture": 0.278,
+    "quick": 0.267
    },
    "source": "arena"
   },
   "hunyuan-turbos": {
    "power": 1.86,
    "roles": {
-    "architecture": 0.382,
-    "logic": 0.388,
-    "quick": 0.471,
-    "review": 0.388,
-    "research": 0.302
+    "architecture": 0.38,
+    "logic": 0.387,
+    "quick": 0.472,
+    "review": 0.387,
+    "research": 0.3
    },
    "source": "arena"
   },
   "hunyuan-turbos-20250226": {
-   "power": 1.58,
+   "power": 1.59,
    "roles": {
-    "architecture": 0.326,
-    "quick": 0.292
+    "architecture": 0.324,
+    "quick": 0.293
    },
    "source": "arena"
   },
   "hunyuan-turbos-20250416": {
    "power": 1.86,
    "roles": {
-    "architecture": 0.382,
-    "logic": 0.388,
-    "quick": 0.471,
-    "review": 0.388,
-    "research": 0.302
+    "architecture": 0.38,
+    "logic": 0.387,
+    "quick": 0.472,
+    "review": 0.387,
+    "research": 0.3
    },
    "source": "arena"
   },
   "hunyuan-vision-1-5-thinking": {
-   "power": 2.12,
+   "power": 2.13,
    "roles": {
-    "architecture": 0.582,
-    "logic": 0.563,
-    "quick": 0.561,
-    "review": 0.563
+    "architecture": 0.579,
+    "logic": 0.562,
+    "quick": 0.564,
+    "review": 0.562
    },
    "source": "arena"
   },
   "hy3": {
    "power": 2.37,
    "roles": {
-    "architecture": 0.661,
-    "logic": 0.698,
-    "design": 0.222,
-    "quick": 0.67,
-    "review": 0.698,
-    "research": 0.651
+    "architecture": 0.659,
+    "logic": 0.699,
+    "design": 0.224,
+    "quick": 0.672,
+    "review": 0.699,
+    "research": 0.647
    },
    "source": "arena"
   },
   "hy3-preview": {
    "power": 2.11,
    "roles": {
-    "architecture": 0.56,
-    "logic": 0.569,
+    "architecture": 0.558,
+    "logic": 0.567,
     "design": 0.0,
-    "quick": 0.545,
-    "review": 0.569,
-    "research": 0.551
+    "quick": 0.546,
+    "review": 0.567,
+    "research": 0.55
    },
    "source": "arena"
   },
   "inkling": {
    "power": 2.37,
    "roles": {
-    "architecture": 0.677,
-    "logic": 0.7,
+    "architecture": 0.676,
+    "logic": 0.698,
     "design": 0.054,
-    "quick": 0.675,
-    "review": 0.7,
+    "quick": 0.676,
+    "review": 0.698,
     "research": 0.678
    },
    "source": "arena"
   },
   "inkling-2-mini": {
-   "power": 1.92,
+   "power": 1.89,
    "roles": {
-    "architecture": 0.48,
-    "logic": 0.544,
-    "design": 0.315,
-    "quick": 0.374,
-    "review": 0.544,
-    "research": 0.515
+    "architecture": 0.478,
+    "logic": 0.528,
+    "design": 0.319,
+    "quick": 0.362,
+    "review": 0.528,
+    "research": 0.517
    },
    "source": "arena"
   },
   "inkling-2-small": {
    "power": 2.21,
    "roles": {
-    "architecture": 0.585,
-    "logic": 0.662,
-    "design": 0.458,
-    "quick": 0.543,
-    "review": 0.662
+    "architecture": 0.584,
+    "logic": 0.665,
+    "design": 0.462,
+    "quick": 0.544,
+    "review": 0.665
    },
    "source": "arena"
   },
   "inkling-small": {
    "power": 2.24,
    "roles": {
-    "architecture": 0.599,
-    "logic": 0.653,
+    "architecture": 0.598,
+    "logic": 0.652,
     "design": 0.041,
-    "quick": 0.586,
-    "review": 0.653,
-    "research": 0.597
+    "quick": 0.587,
+    "review": 0.652,
+    "research": 0.596
    },
    "source": "arena"
   },
   "intellect-3": {
    "power": 1.83,
    "roles": {
-    "architecture": 0.329,
-    "logic": 0.429,
-    "quick": 0.405,
-    "review": 0.429,
-    "research": 0.256
+    "architecture": 0.325,
+    "logic": 0.428,
+    "quick": 0.406,
+    "review": 0.428,
+    "research": 0.251
    },
    "source": "arena"
   },
@@ -3788,7 +3790,7 @@
   "jamba-1-5-large": {
    "power": 1.03,
    "roles": {
-    "architecture": 0.015,
+    "architecture": 0.014,
     "logic": 0.0,
     "quick": 0.035,
     "review": 0.0,
@@ -3812,8 +3814,8 @@
    "roles": {
     "architecture": 0.674,
     "logic": 0.748,
-    "design": 0.093,
-    "quick": 0.679,
+    "design": 0.094,
+    "quick": 0.681,
     "review": 0.748,
     "research": 0.67
    },
@@ -3822,12 +3824,12 @@
   "kimi-k2-5-instant": {
    "power": 2.35,
    "roles": {
-    "architecture": 0.624,
+    "architecture": 0.623,
     "logic": 0.748,
-    "design": 0.037,
-    "quick": 0.604,
+    "design": 0.038,
+    "quick": 0.606,
     "review": 0.748,
-    "research": 0.596
+    "research": 0.595
    },
    "source": "arena"
   },
@@ -3835,10 +3837,10 @@
    "power": 2.4,
    "roles": {
     "architecture": 0.674,
-    "logic": 0.717,
-    "design": 0.093,
-    "quick": 0.679,
-    "review": 0.717,
+    "logic": 0.716,
+    "design": 0.094,
+    "quick": 0.681,
+    "review": 0.716,
     "research": 0.67
    },
    "source": "arena"
@@ -3847,124 +3849,124 @@
    "power": 2.48,
    "roles": {
     "architecture": 0.738,
-    "logic": 0.764,
-    "design": 0.224,
-    "quick": 0.715,
-    "review": 0.764,
-    "research": 0.748
+    "logic": 0.763,
+    "design": 0.225,
+    "quick": 0.717,
+    "review": 0.763,
+    "research": 0.747
    },
    "source": "arena"
   },
   "kimi-k2-preview": {
    "power": 1.98,
    "roles": {
-    "architecture": 0.434,
-    "logic": 0.499,
+    "architecture": 0.43,
+    "logic": 0.498,
     "quick": 0.479,
-    "review": 0.499,
-    "research": 0.381
+    "review": 0.498,
+    "research": 0.375
    },
    "source": "arena"
   },
   "kimi-k2-preview-0711": {
    "power": 1.89,
    "roles": {
-    "architecture": 0.382,
-    "logic": 0.434,
-    "quick": 0.452,
-    "review": 0.434,
-    "research": 0.324
+    "architecture": 0.381,
+    "logic": 0.433,
+    "quick": 0.453,
+    "review": 0.433,
+    "research": 0.323
    },
    "source": "arena"
   },
   "kimi-k2-preview-0905": {
    "power": 1.98,
    "roles": {
-    "architecture": 0.434,
-    "logic": 0.499,
+    "architecture": 0.43,
+    "logic": 0.498,
     "quick": 0.479,
-    "review": 0.499,
-    "research": 0.381
+    "review": 0.498,
+    "research": 0.375
    },
    "source": "arena"
   },
   "kimi-k2-thinking-turbo": {
    "power": 2.24,
    "roles": {
-    "architecture": 0.602,
-    "logic": 0.658,
+    "architecture": 0.601,
+    "logic": 0.657,
     "design": 0.0,
-    "quick": 0.586,
-    "review": 0.658,
-    "research": 0.594
+    "quick": 0.587,
+    "review": 0.657,
+    "research": 0.593
    },
    "source": "arena"
   },
   "kimi-k3": {
    "power": 2.59,
    "roles": {
-    "architecture": 0.808,
+    "architecture": 0.807,
     "logic": 0.811,
     "design": 0.496,
-    "quick": 0.775,
+    "quick": 0.776,
     "review": 0.811,
     "research": 0.821
    },
    "source": "arena"
   },
   "kimi-k3-1-pro": {
-   "power": 2.49,
+   "power": 2.5,
    "roles": {
-    "architecture": 0.751,
-    "logic": 0.77,
-    "design": 0.536,
-    "quick": 0.718,
-    "review": 0.77,
-    "research": 0.769
+    "architecture": 0.748,
+    "logic": 0.78,
+    "design": 0.54,
+    "quick": 0.72,
+    "review": 0.78,
+    "research": 0.764
    },
    "source": "arena"
   },
   "kimi-k3-1-pro-max": {
-   "power": 2.49,
+   "power": 2.5,
    "roles": {
-    "architecture": 0.751,
-    "logic": 0.77,
-    "design": 0.536,
-    "quick": 0.718,
-    "review": 0.77,
-    "research": 0.769
+    "architecture": 0.748,
+    "logic": 0.78,
+    "design": 0.54,
+    "quick": 0.72,
+    "review": 0.78,
+    "research": 0.764
    },
    "source": "arena"
   },
   "kimi-k3-2-flash": {
    "power": 2.5,
    "roles": {
-    "architecture": 0.741,
-    "logic": 0.769,
-    "design": 0.713,
-    "quick": 0.729,
-    "review": 0.769
+    "architecture": 0.738,
+    "logic": 0.774,
+    "design": 0.705,
+    "quick": 0.725,
+    "review": 0.774
    },
    "source": "arena"
   },
   "kimi-k3-2-flash-max": {
    "power": 2.5,
    "roles": {
-    "architecture": 0.741,
-    "logic": 0.769,
-    "design": 0.713,
-    "quick": 0.729,
-    "review": 0.769
+    "architecture": 0.738,
+    "logic": 0.774,
+    "design": 0.705,
+    "quick": 0.725,
+    "review": 0.774
    },
    "source": "arena"
   },
   "kimi-k3-max": {
    "power": 2.59,
    "roles": {
-    "architecture": 0.808,
+    "architecture": 0.807,
     "logic": 0.811,
     "design": 0.496,
-    "quick": 0.775,
+    "quick": 0.776,
     "review": 0.811,
     "research": 0.821
    },
@@ -3984,10 +3986,10 @@
    "power": 1.89,
    "roles": {
     "architecture": 0.39,
-    "logic": 0.467,
+    "logic": 0.465,
     "quick": 0.421,
-    "review": 0.467,
-    "research": 0.35
+    "review": 0.465,
+    "research": 0.351
    },
    "source": "arena"
   },
@@ -4047,21 +4049,21 @@
   "llama-3-1-405b-instruct": {
    "power": 1.36,
    "roles": {
-    "architecture": 0.099,
-    "logic": 0.181,
+    "architecture": 0.096,
+    "logic": 0.18,
     "quick": 0.18,
-    "review": 0.181,
-    "research": 0.025
+    "review": 0.18,
+    "research": 0.021
    },
    "source": "arena"
   },
   "llama-3-1-405b-instruct-bf16": {
    "power": 1.36,
    "roles": {
-    "architecture": 0.086,
-    "logic": 0.181,
+    "architecture": 0.085,
+    "logic": 0.18,
     "quick": 0.18,
-    "review": 0.181,
+    "review": 0.18,
     "research": 0.0
    },
    "source": "arena"
@@ -4069,18 +4071,18 @@
   "llama-3-1-405b-instruct-fp8": {
    "power": 1.33,
    "roles": {
-    "architecture": 0.09,
-    "logic": 0.158,
+    "architecture": 0.088,
+    "logic": 0.157,
     "quick": 0.174,
-    "review": 0.158,
-    "research": 0.025
+    "review": 0.157,
+    "research": 0.021
    },
    "source": "arena"
   },
   "llama-3-1-70b-instruct": {
    "power": 1.2,
    "roles": {
-    "architecture": 0.047,
+    "architecture": 0.046,
     "logic": 0.087,
     "quick": 0.109,
     "review": 0.087,
@@ -4112,31 +4114,31 @@
   "llama-3-1-nemotron-70b-instruct": {
    "power": 1.3,
    "roles": {
-    "architecture": 0.093,
-    "logic": 0.123,
+    "architecture": 0.091,
+    "logic": 0.122,
     "quick": 0.177,
-    "review": 0.123,
-    "research": 0.023
+    "review": 0.122,
+    "research": 0.019
    },
    "source": "arena"
   },
   "llama-3-1-nemotron-ultra-253b-v1": {
    "power": 1.53,
    "roles": {
-    "architecture": 0.301,
-    "logic": 0.241,
-    "quick": 0.291,
-    "review": 0.241
+    "architecture": 0.299,
+    "logic": 0.24,
+    "quick": 0.292,
+    "review": 0.24
    },
    "source": "arena"
   },
   "llama-3-1-tulu-3-70b": {
    "power": 1.11,
    "roles": {
-    "architecture": 0.036,
-    "logic": 0.016,
+    "architecture": 0.034,
+    "logic": 0.015,
     "quick": 0.093,
-    "review": 0.016
+    "review": 0.015
    },
    "source": "arena"
   },
@@ -4175,9 +4177,9 @@
   "llama-3-3-70b-instruct": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.069,
+    "architecture": 0.068,
     "logic": 0.112,
-    "quick": 0.15,
+    "quick": 0.151,
     "review": 0.112,
     "research": 0.0
    },
@@ -4186,7 +4188,7 @@
   "llama-3-3-nemotron-super-49b-v1": {
    "power": 1.51,
    "roles": {
-    "architecture": 0.288,
+    "architecture": 0.286,
     "quick": 0.257
    },
    "source": "arena"
@@ -4194,10 +4196,10 @@
   "llama-3-3-nemotron-super-49b-v1-5": {
    "power": 1.72,
    "roles": {
-    "architecture": 0.356,
-    "logic": 0.373,
-    "quick": 0.35,
-    "review": 0.373
+    "architecture": 0.355,
+    "logic": 0.372,
+    "quick": 0.351,
+    "review": 0.372
    },
    "source": "arena"
   },
@@ -4226,32 +4228,32 @@
   "llama-4-maverick-17b-128e-instruct": {
    "power": 1.4,
    "roles": {
-    "architecture": 0.137,
-    "logic": 0.21,
-    "quick": 0.191,
-    "review": 0.21,
-    "research": 0.071
+    "architecture": 0.135,
+    "logic": 0.211,
+    "quick": 0.192,
+    "review": 0.211,
+    "research": 0.068
    },
    "source": "arena"
   },
   "llama-4-scout-17b-16e-instruct": {
    "power": 1.33,
    "roles": {
-    "architecture": 0.083,
-    "logic": 0.164,
-    "quick": 0.165,
-    "review": 0.164,
-    "research": 0.003
+    "architecture": 0.081,
+    "logic": 0.163,
+    "quick": 0.166,
+    "review": 0.163,
+    "research": 0.0
    },
    "source": "arena"
   },
   "longcat-flash-chat": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.613,
-    "logic": 0.698,
-    "quick": 0.611,
-    "review": 0.698,
+    "architecture": 0.612,
+    "logic": 0.696,
+    "quick": 0.612,
+    "review": 0.696,
     "research": 0.602
    },
    "source": "arena"
@@ -4260,9 +4262,9 @@
    "power": 2.33,
    "roles": {
     "architecture": 0.639,
-    "logic": 0.711,
-    "quick": 0.623,
-    "review": 0.711,
+    "logic": 0.709,
+    "quick": 0.624,
+    "review": 0.709,
     "research": 0.637
    },
    "source": "arena"
@@ -4271,9 +4273,9 @@
    "power": 2.33,
    "roles": {
     "architecture": 0.639,
-    "logic": 0.711,
-    "quick": 0.623,
-    "review": 0.711,
+    "logic": 0.709,
+    "quick": 0.624,
+    "review": 0.709,
     "research": 0.637
    },
    "source": "arena"
@@ -4281,7 +4283,7 @@
   "magistral-medium": {
    "power": 1.35,
    "roles": {
-    "architecture": 0.083,
+    "architecture": 0.082,
     "logic": 0.263,
     "quick": 0.091,
     "review": 0.263,
@@ -4292,7 +4294,7 @@
   "magistral-medium-2506": {
    "power": 1.35,
    "roles": {
-    "architecture": 0.083,
+    "architecture": 0.082,
     "logic": 0.263,
     "quick": 0.091,
     "review": 0.263,
@@ -4303,32 +4305,32 @@
   "mercury": {
    "power": 1.45,
    "roles": {
-    "architecture": 0.214,
-    "logic": 0.276,
-    "quick": 0.173,
-    "review": 0.276
+    "architecture": 0.212,
+    "logic": 0.275,
+    "quick": 0.174,
+    "review": 0.275
    },
    "source": "arena"
   },
   "mercury-2": {
-   "power": 1.88,
+   "power": 1.87,
    "roles": {
-    "architecture": 0.429,
-    "logic": 0.475,
+    "architecture": 0.427,
+    "logic": 0.472,
     "design": 0.0,
-    "quick": 0.401,
-    "review": 0.475
+    "quick": 0.4,
+    "review": 0.472
    },
    "source": "arena"
   },
   "mimo-v2-5": {
    "power": 2.33,
    "roles": {
-    "architecture": 0.664,
-    "logic": 0.706,
-    "design": 0.096,
+    "architecture": 0.663,
+    "logic": 0.705,
+    "design": 0.097,
     "quick": 0.629,
-    "review": 0.706,
+    "review": 0.705,
     "research": 0.654
    },
    "source": "arena"
@@ -4336,12 +4338,12 @@
   "mimo-v2-5-pro": {
    "power": 2.54,
    "roles": {
-    "architecture": 0.772,
-    "logic": 0.796,
+    "architecture": 0.771,
+    "logic": 0.795,
     "design": 0.171,
-    "quick": 0.739,
-    "review": 0.796,
-    "research": 0.776
+    "quick": 0.742,
+    "review": 0.795,
+    "research": 0.775
    },
    "source": "arena"
   },
@@ -4349,23 +4351,23 @@
    "power": 2.49,
    "roles": {
     "architecture": 0.739,
-    "logic": 0.793,
-    "design": 0.453,
-    "quick": 0.701,
-    "review": 0.793,
-    "research": 0.751
+    "logic": 0.791,
+    "design": 0.455,
+    "quick": 0.703,
+    "review": 0.791,
+    "research": 0.75
    },
    "source": "arena"
   },
   "mimo-v2-6-pro": {
    "power": 2.73,
    "roles": {
-    "architecture": 0.862,
-    "logic": 0.897,
-    "design": 0.433,
-    "quick": 0.829,
-    "review": 0.897,
-    "research": 0.884
+    "architecture": 0.864,
+    "logic": 0.896,
+    "design": 0.439,
+    "quick": 0.83,
+    "review": 0.896,
+    "research": 0.888
    },
    "source": "arena"
   },
@@ -4373,10 +4375,10 @@
    "power": 2.2,
    "roles": {
     "architecture": 0.57,
-    "logic": 0.627,
+    "logic": 0.626,
     "design": 0.0,
-    "quick": 0.576,
-    "review": 0.627,
+    "quick": 0.577,
+    "review": 0.626,
     "research": 0.552
    },
    "source": "arena"
@@ -4385,10 +4387,10 @@
    "power": 2.2,
    "roles": {
     "architecture": 0.57,
-    "logic": 0.627,
+    "logic": 0.626,
     "design": 0.0,
-    "quick": 0.576,
-    "review": 0.627,
+    "quick": 0.577,
+    "review": 0.626,
     "research": 0.552
    },
    "source": "arena"
@@ -4396,53 +4398,53 @@
   "mimo-v2-flash-thinking": {
    "power": 2.08,
    "roles": {
-    "architecture": 0.511,
-    "logic": 0.553,
+    "architecture": 0.509,
+    "logic": 0.552,
     "design": 0.0,
-    "quick": 0.525,
-    "review": 0.553,
-    "research": 0.478
+    "quick": 0.526,
+    "review": 0.552,
+    "research": 0.475
    },
    "source": "arena"
   },
   "mimo-v2-omni": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.636,
-    "logic": 0.695,
-    "quick": 0.611,
-    "review": 0.695,
-    "research": 0.618
+    "architecture": 0.635,
+    "logic": 0.694,
+    "quick": 0.613,
+    "review": 0.694,
+    "research": 0.617
    },
    "source": "arena"
   },
   "mimo-v2-pro": {
    "power": 2.38,
    "roles": {
-    "architecture": 0.699,
-    "logic": 0.726,
+    "architecture": 0.698,
+    "logic": 0.724,
     "design": 0.09,
-    "quick": 0.654,
-    "review": 0.726,
-    "research": 0.707
+    "quick": 0.655,
+    "review": 0.724,
+    "research": 0.706
    },
    "source": "arena"
   },
   "minimax-m1": {
    "power": 1.74,
    "roles": {
-    "architecture": 0.304,
-    "logic": 0.38,
-    "quick": 0.363,
-    "review": 0.38,
-    "research": 0.241
+    "architecture": 0.302,
+    "logic": 0.379,
+    "quick": 0.364,
+    "review": 0.379,
+    "research": 0.239
    },
    "source": "arena"
   },
   "minimax-m2": {
    "power": 1.77,
    "roles": {
-    "architecture": 0.414,
+    "architecture": 0.412,
     "logic": 0.415,
     "design": 0.0,
     "quick": 0.355,
@@ -4453,59 +4455,60 @@
   "minimax-m2-1-preview": {
    "power": 2.08,
    "roles": {
-    "architecture": 0.568,
-    "logic": 0.563,
+    "architecture": 0.566,
+    "logic": 0.562,
     "design": 0.0,
-    "quick": 0.517,
-    "review": 0.563,
-    "research": 0.573
+    "quick": 0.518,
+    "review": 0.562,
+    "research": 0.571
    },
    "source": "arena"
   },
   "minimax-m2-5": {
    "power": 1.86,
    "roles": {
-    "architecture": 0.438,
-    "logic": 0.445,
+    "architecture": 0.436,
+    "logic": 0.444,
     "design": 0.002,
-    "quick": 0.414,
-    "review": 0.445,
-    "research": 0.42
+    "quick": 0.415,
+    "review": 0.444,
+    "research": 0.418
    },
    "source": "arena"
   },
   "minimax-m2-7": {
-   "power": 2.21,
+   "power": 2.22,
    "roles": {
-    "architecture": 0.601,
+    "architecture": 0.6,
     "logic": 0.659,
-    "design": 0.024,
-    "quick": 0.555,
+    "design": 0.025,
+    "quick": 0.557,
     "review": 0.659,
-    "research": 0.608
+    "research": 0.607
    },
    "source": "arena"
   },
   "minimax-m3": {
    "power": 2.31,
    "roles": {
-    "architecture": 0.646,
-    "logic": 0.694,
-    "design": 0.179,
-    "quick": 0.615,
-    "review": 0.694,
-    "research": 0.651
+    "architecture": 0.644,
+    "logic": 0.692,
+    "design": 0.181,
+    "quick": 0.616,
+    "review": 0.692,
+    "research": 0.648
    },
    "source": "arena"
   },
   "minimax-m4": {
    "power": 2.39,
    "roles": {
-    "architecture": 0.686,
-    "logic": 0.722,
-    "design": 0.627,
-    "quick": 0.667,
-    "review": 0.722
+    "architecture": 0.727,
+    "logic": 0.721,
+    "design": 0.635,
+    "quick": 0.668,
+    "review": 0.721,
+    "research": 0.769
    },
    "source": "arena"
   },
@@ -4532,50 +4535,50 @@
    "source": "arena"
   },
   "mistral-5-flash": {
-   "power": 2.17,
+   "power": 2.19,
    "roles": {
-    "architecture": 0.576,
-    "logic": 0.616,
-    "design": 0.491,
-    "quick": 0.552,
-    "review": 0.616,
-    "research": 0.568
+    "architecture": 0.583,
+    "logic": 0.637,
+    "design": 0.495,
+    "quick": 0.549,
+    "review": 0.637,
+    "research": 0.574
    },
    "source": "arena"
   },
   "mistral-5-flash-max": {
-   "power": 2.17,
+   "power": 2.19,
    "roles": {
-    "architecture": 0.576,
-    "logic": 0.616,
-    "design": 0.491,
-    "quick": 0.552,
-    "review": 0.616,
-    "research": 0.568
+    "architecture": 0.583,
+    "logic": 0.637,
+    "design": 0.495,
+    "quick": 0.549,
+    "review": 0.637,
+    "research": 0.574
    },
    "source": "arena"
   },
   "mistral-5-nano": {
-   "power": 2.0,
+   "power": 1.98,
    "roles": {
-    "architecture": 0.527,
-    "logic": 0.585,
-    "design": 0.401,
-    "quick": 0.412,
-    "review": 0.585,
-    "research": 0.587
+    "architecture": 0.525,
+    "logic": 0.569,
+    "design": 0.399,
+    "quick": 0.411,
+    "review": 0.569,
+    "research": 0.578
    },
    "source": "arena"
   },
   "mistral-5-nano-max": {
-   "power": 2.0,
+   "power": 1.98,
    "roles": {
-    "architecture": 0.527,
-    "logic": 0.585,
-    "design": 0.401,
-    "quick": 0.412,
-    "review": 0.585,
-    "research": 0.587
+    "architecture": 0.525,
+    "logic": 0.569,
+    "design": 0.399,
+    "quick": 0.411,
+    "review": 0.569,
+    "research": 0.578
    },
    "source": "arena"
   },
@@ -4603,10 +4606,10 @@
   "mistral-large": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.069,
-    "logic": 0.134,
+    "architecture": 0.068,
+    "logic": 0.133,
     "quick": 0.123,
-    "review": 0.134,
+    "review": 0.133,
     "research": 0.0
    },
    "source": "arena"
@@ -4614,9 +4617,9 @@
   "mistral-large-2": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.069,
+    "architecture": 0.067,
     "logic": 0.137,
-    "quick": 0.125,
+    "quick": 0.126,
     "review": 0.137,
     "research": 0.0
    },
@@ -4625,9 +4628,9 @@
   "mistral-large-2-2407": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.069,
+    "architecture": 0.067,
     "logic": 0.137,
-    "quick": 0.125,
+    "quick": 0.126,
     "review": 0.137,
     "research": 0.0
    },
@@ -4647,10 +4650,10 @@
   "mistral-large-2411": {
    "power": 1.26,
    "roles": {
-    "architecture": 0.069,
-    "logic": 0.134,
+    "architecture": 0.068,
+    "logic": 0.133,
     "quick": 0.123,
-    "review": 0.134,
+    "review": 0.133,
     "research": 0.0
    },
    "source": "arena"
@@ -4658,24 +4661,24 @@
   "mistral-large-3": {
    "power": 2.28,
    "roles": {
-    "architecture": 0.582,
-    "logic": 0.645,
+    "architecture": 0.58,
+    "logic": 0.644,
     "design": 0.0,
-    "quick": 0.63,
-    "review": 0.645,
-    "research": 0.545
+    "quick": 0.632,
+    "review": 0.644,
+    "research": 0.544
    },
    "source": "arena"
   },
   "mistral-large-4": {
-   "power": 2.28,
+   "power": 2.27,
    "roles": {
     "architecture": 0.64,
-    "logic": 0.689,
-    "design": 0.337,
-    "quick": 0.587,
-    "review": 0.689,
-    "research": 0.649
+    "logic": 0.683,
+    "design": 0.344,
+    "quick": 0.591,
+    "review": 0.683,
+    "research": 0.651
    },
    "source": "arena"
   },
@@ -4693,55 +4696,55 @@
   "mistral-medium-3": {
    "power": 1.91,
    "roles": {
-    "architecture": 0.373,
-    "logic": 0.459,
-    "quick": 0.449,
-    "review": 0.459,
-    "research": 0.311
+    "architecture": 0.371,
+    "logic": 0.458,
+    "quick": 0.45,
+    "review": 0.458,
+    "research": 0.309
    },
    "source": "arena"
   },
   "mistral-medium-3-1": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.554,
-    "logic": 0.6,
-    "quick": 0.618,
-    "review": 0.6,
-    "research": 0.504
+    "architecture": 0.553,
+    "logic": 0.599,
+    "quick": 0.619,
+    "review": 0.599,
+    "research": 0.503
    },
    "source": "arena"
   },
   "mistral-medium-3-1-2508": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.554,
-    "logic": 0.6,
-    "quick": 0.618,
-    "review": 0.6,
-    "research": 0.504
+    "architecture": 0.553,
+    "logic": 0.599,
+    "quick": 0.619,
+    "review": 0.599,
+    "research": 0.503
    },
    "source": "arena"
   },
   "mistral-medium-3-2505": {
    "power": 1.91,
    "roles": {
-    "architecture": 0.373,
-    "logic": 0.459,
-    "quick": 0.449,
-    "review": 0.459,
-    "research": 0.311
+    "architecture": 0.371,
+    "logic": 0.458,
+    "quick": 0.45,
+    "review": 0.458,
+    "research": 0.309
    },
    "source": "arena"
   },
   "mistral-medium-3-5": {
    "power": 2.29,
    "roles": {
-    "architecture": 0.602,
-    "logic": 0.682,
+    "architecture": 0.601,
+    "logic": 0.68,
     "design": 0.0,
-    "quick": 0.605,
-    "review": 0.682,
+    "quick": 0.606,
+    "review": 0.68,
     "research": 0.571
    },
    "source": "arena"
@@ -4749,7 +4752,7 @@
   "mistral-small-24b-instruct": {
    "power": 1.07,
    "roles": {
-    "architecture": 0.036,
+    "architecture": 0.035,
     "logic": 0.046,
     "quick": 0.024,
     "review": 0.046,
@@ -4760,7 +4763,7 @@
   "mistral-small-24b-instruct-2501": {
    "power": 1.07,
    "roles": {
-    "architecture": 0.036,
+    "architecture": 0.035,
     "logic": 0.046,
     "quick": 0.024,
     "review": 0.046,
@@ -4771,44 +4774,44 @@
   "mistral-small-3-1-24b-instruct": {
    "power": 1.39,
    "roles": {
-    "architecture": 0.13,
-    "logic": 0.233,
-    "quick": 0.159,
-    "review": 0.233,
-    "research": 0.066
+    "architecture": 0.128,
+    "logic": 0.232,
+    "quick": 0.16,
+    "review": 0.232,
+    "research": 0.062
    },
    "source": "arena"
   },
   "mistral-small-3-1-24b-instruct-2503": {
    "power": 1.39,
    "roles": {
-    "architecture": 0.13,
-    "logic": 0.233,
-    "quick": 0.159,
-    "review": 0.233,
-    "research": 0.066
+    "architecture": 0.128,
+    "logic": 0.232,
+    "quick": 0.16,
+    "review": 0.232,
+    "research": 0.062
    },
    "source": "arena"
   },
   "mistral-small-3-2": {
    "power": 1.74,
    "roles": {
-    "architecture": 0.26,
-    "logic": 0.391,
-    "quick": 0.35,
-    "review": 0.391,
-    "research": 0.165
+    "architecture": 0.258,
+    "logic": 0.39,
+    "quick": 0.351,
+    "review": 0.39,
+    "research": 0.163
    },
    "source": "arena"
   },
   "mistral-small-3-2-2506": {
    "power": 1.74,
    "roles": {
-    "architecture": 0.26,
-    "logic": 0.391,
-    "quick": 0.35,
-    "review": 0.391,
-    "research": 0.165
+    "architecture": 0.258,
+    "logic": 0.39,
+    "quick": 0.351,
+    "review": 0.39,
+    "research": 0.163
    },
    "source": "arena"
   },
@@ -4838,7 +4841,7 @@
    "power": 1.38,
    "roles": {
     "architecture": 0.221,
-    "quick": 0.189
+    "quick": 0.191
    },
    "source": "arena"
   },
@@ -4861,38 +4864,60 @@
    "source": "arena"
   },
   "muse-ember-1-0": {
-   "power": 2.57,
+   "power": 2.56,
    "roles": {
-    "architecture": 0.715,
-    "logic": 0.82,
-    "design": 0.36,
-    "quick": 0.747,
-    "review": 0.82,
-    "research": 0.689
+    "architecture": 0.711,
+    "logic": 0.819,
+    "design": 0.356,
+    "quick": 0.743,
+    "review": 0.819,
+    "research": 0.685
    },
    "source": "arena"
   },
   "muse-ember-1-0-max": {
-   "power": 2.57,
+   "power": 2.56,
    "roles": {
-    "architecture": 0.715,
-    "logic": 0.82,
-    "design": 0.36,
-    "quick": 0.747,
-    "review": 0.82,
-    "research": 0.689
+    "architecture": 0.711,
+    "logic": 0.819,
+    "design": 0.356,
+    "quick": 0.743,
+    "review": 0.819,
+    "research": 0.685
    },
    "source": "arena"
   },
   "muse-glimmer": {
-   "power": 2.06,
+   "power": 2.07,
    "roles": {
-    "architecture": 0.483,
-    "logic": 0.555,
+    "architecture": 0.482,
+    "logic": 0.554,
     "design": 0.0,
-    "quick": 0.509,
-    "review": 0.555,
-    "research": 0.442
+    "quick": 0.512,
+    "review": 0.554,
+    "research": 0.44
+   },
+   "source": "arena"
+  },
+  "muse-glimmer-1-5": {
+   "power": 2.38,
+   "roles": {
+    "architecture": 0.679,
+    "logic": 0.74,
+    "design": 0.371,
+    "quick": 0.639,
+    "review": 0.74
+   },
+   "source": "arena"
+  },
+  "muse-glimmer-1-5-xhigh": {
+   "power": 2.38,
+   "roles": {
+    "architecture": 0.679,
+    "logic": 0.74,
+    "design": 0.371,
+    "quick": 0.639,
+    "review": 0.74
    },
    "source": "arena"
   },
@@ -4900,9 +4925,9 @@
    "power": 2.52,
    "roles": {
     "architecture": 0.691,
-    "logic": 0.742,
-    "quick": 0.773,
-    "review": 0.742,
+    "logic": 0.74,
+    "quick": 0.775,
+    "review": 0.74,
     "research": 0.644
    },
    "source": "arena"
@@ -4911,11 +4936,11 @@
    "power": 2.58,
    "roles": {
     "architecture": 0.739,
-    "logic": 0.793,
-    "design": 0.282,
-    "quick": 0.788,
-    "review": 0.793,
-    "research": 0.707
+    "logic": 0.792,
+    "design": 0.284,
+    "quick": 0.79,
+    "review": 0.792,
+    "research": 0.708
    },
    "source": "arena"
   },
@@ -4923,11 +4948,11 @@
    "power": 2.62,
    "roles": {
     "architecture": 0.758,
-    "logic": 0.813,
-    "design": 0.268,
-    "quick": 0.804,
-    "review": 0.813,
-    "research": 0.725
+    "logic": 0.81,
+    "design": 0.27,
+    "quick": 0.808,
+    "review": 0.81,
+    "research": 0.722
    },
    "source": "arena"
   },
@@ -4935,59 +4960,59 @@
    "power": 2.62,
    "roles": {
     "architecture": 0.758,
-    "logic": 0.813,
-    "design": 0.268,
-    "quick": 0.804,
-    "review": 0.813,
-    "research": 0.725
+    "logic": 0.81,
+    "design": 0.27,
+    "quick": 0.808,
+    "review": 0.81,
+    "research": 0.722
    },
    "source": "arena"
   },
   "muse-spark-1-3": {
    "power": 2.66,
    "roles": {
-    "architecture": 0.803,
-    "logic": 0.829,
-    "design": 0.481,
-    "quick": 0.828,
-    "review": 0.829,
-    "research": 0.794
+    "architecture": 0.806,
+    "logic": 0.828,
+    "design": 0.485,
+    "quick": 0.832,
+    "review": 0.828,
+    "research": 0.798
    },
    "source": "arena"
   },
   "muse-spark-1-3-max": {
    "power": 2.66,
    "roles": {
-    "architecture": 0.803,
-    "logic": 0.829,
-    "design": 0.481,
-    "quick": 0.828,
-    "review": 0.829,
-    "research": 0.794
+    "architecture": 0.806,
+    "logic": 0.828,
+    "design": 0.485,
+    "quick": 0.832,
+    "review": 0.828,
+    "research": 0.798
    },
    "source": "arena"
   },
   "muse-wonder": {
    "power": 2.74,
    "roles": {
-    "architecture": 0.843,
-    "logic": 0.87,
-    "design": 0.468,
-    "quick": 0.873,
-    "review": 0.87,
-    "research": 0.829
+    "architecture": 0.84,
+    "logic": 0.869,
+    "design": 0.467,
+    "quick": 0.871,
+    "review": 0.869,
+    "research": 0.825
    },
    "source": "arena"
   },
   "muse-wonder-max": {
    "power": 2.74,
    "roles": {
-    "architecture": 0.843,
-    "logic": 0.87,
-    "design": 0.468,
-    "quick": 0.873,
-    "review": 0.87,
-    "research": 0.829
+    "architecture": 0.84,
+    "logic": 0.869,
+    "design": 0.467,
+    "quick": 0.871,
+    "review": 0.869,
+    "research": 0.825
    },
    "source": "arena"
   },
@@ -5015,218 +5040,218 @@
   "nvidia-nemotron-3-5-lightning-30b-a3b": {
    "power": 1.77,
    "roles": {
-    "architecture": 0.365,
-    "logic": 0.447,
+    "architecture": 0.363,
+    "logic": 0.445,
     "quick": 0.322,
-    "review": 0.447,
-    "research": 0.362
+    "review": 0.445,
+    "research": 0.361
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4": {
    "power": 1.77,
    "roles": {
-    "architecture": 0.365,
-    "logic": 0.447,
+    "architecture": 0.363,
+    "logic": 0.445,
     "quick": 0.322,
-    "review": 0.447,
-    "research": 0.362
+    "review": 0.445,
+    "research": 0.361
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-5-super-vl-120b-a12b": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.559,
-    "logic": 0.602,
-    "design": 0.04,
-    "quick": 0.566,
-    "review": 0.602,
-    "research": 0.543
+    "architecture": 0.558,
+    "logic": 0.603,
+    "design": 0.044,
+    "quick": 0.567,
+    "review": 0.603,
+    "research": 0.542
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-5-super-vl-120b-a12b-nvfp4": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.559,
-    "logic": 0.602,
-    "design": 0.04,
-    "quick": 0.566,
-    "review": 0.602,
-    "research": 0.543
+    "architecture": 0.558,
+    "logic": 0.603,
+    "design": 0.044,
+    "quick": 0.567,
+    "review": 0.603,
+    "research": 0.542
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-nano-30b-a3b": {
    "power": 1.82,
    "roles": {
-    "architecture": 0.373,
+    "architecture": 0.371,
     "logic": 0.438,
-    "quick": 0.38,
+    "quick": 0.381,
     "review": 0.438,
-    "research": 0.356
+    "research": 0.354
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-nano-30b-a3b-bf16": {
    "power": 1.82,
    "roles": {
-    "architecture": 0.373,
+    "architecture": 0.371,
     "logic": 0.438,
-    "quick": 0.38,
+    "quick": 0.381,
     "review": 0.438,
-    "research": 0.356
+    "research": 0.354
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-super-120b-a12b": {
    "power": 1.98,
    "roles": {
-    "architecture": 0.486,
-    "logic": 0.511,
-    "quick": 0.471,
-    "review": 0.511,
-    "research": 0.478
+    "architecture": 0.485,
+    "logic": 0.51,
+    "quick": 0.472,
+    "review": 0.51,
+    "research": 0.477
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-ultra-550b-a55b": {
    "power": 2.38,
    "roles": {
-    "architecture": 0.685,
-    "logic": 0.702,
-    "quick": 0.682,
-    "review": 0.702,
-    "research": 0.693
+    "architecture": 0.684,
+    "logic": 0.7,
+    "quick": 0.684,
+    "review": 0.7,
+    "research": 0.692
    },
    "source": "arena"
   },
   "nvidia-nemotron-3-ultra-550b-a55b-nvfp4": {
    "power": 2.38,
    "roles": {
-    "architecture": 0.685,
-    "logic": 0.702,
-    "quick": 0.682,
-    "review": 0.702,
-    "research": 0.693
+    "architecture": 0.684,
+    "logic": 0.7,
+    "quick": 0.684,
+    "review": 0.7,
+    "research": 0.692
    },
    "source": "arena"
   },
   "o1": {
    "power": 1.84,
    "roles": {
-    "architecture": 0.411,
-    "logic": 0.404,
-    "quick": 0.435,
-    "review": 0.404,
-    "research": 0.368
+    "architecture": 0.41,
+    "logic": 0.403,
+    "quick": 0.436,
+    "review": 0.403,
+    "research": 0.367
    },
    "source": "arena"
   },
   "o1-2024-12-17": {
    "power": 1.84,
    "roles": {
-    "architecture": 0.411,
-    "logic": 0.404,
-    "quick": 0.435,
-    "review": 0.404,
-    "research": 0.368
+    "architecture": 0.41,
+    "logic": 0.403,
+    "quick": 0.436,
+    "review": 0.403,
+    "research": 0.367
    },
    "source": "arena"
   },
   "o1-mini": {
    "power": 1.67,
    "roles": {
-    "architecture": 0.292,
-    "logic": 0.39,
+    "architecture": 0.29,
+    "logic": 0.389,
     "quick": 0.284,
-    "review": 0.39,
-    "research": 0.236
+    "review": 0.389,
+    "research": 0.234
    },
    "source": "arena"
   },
   "o1-preview": {
    "power": 1.8,
    "roles": {
-    "architecture": 0.353,
-    "logic": 0.403,
+    "architecture": 0.351,
+    "logic": 0.402,
     "quick": 0.395,
-    "review": 0.403,
-    "research": 0.299
+    "review": 0.402,
+    "research": 0.297
    },
    "source": "arena"
   },
   "o3": {
    "power": 2.09,
    "roles": {
-    "architecture": 0.512,
+    "architecture": 0.51,
     "logic": 0.522,
-    "quick": 0.572,
+    "quick": 0.573,
     "review": 0.522,
-    "research": 0.243
+    "research": 0.242
    },
    "source": "arena"
   },
   "o3-2025-04-16": {
    "power": 2.09,
    "roles": {
-    "architecture": 0.512,
+    "architecture": 0.51,
     "logic": 0.522,
-    "quick": 0.572,
+    "quick": 0.573,
     "review": 0.522,
-    "research": 0.485
+    "research": 0.484
    },
    "source": "arena"
   },
   "o3-mini": {
    "power": 1.78,
    "roles": {
-    "architecture": 0.407,
-    "logic": 0.437,
-    "quick": 0.344,
-    "review": 0.437,
-    "research": 0.377
+    "architecture": 0.405,
+    "logic": 0.436,
+    "quick": 0.345,
+    "review": 0.436,
+    "research": 0.375
    },
    "source": "arena"
   },
   "o3-mini-high": {
    "power": 1.78,
    "roles": {
-    "architecture": 0.407,
-    "logic": 0.437,
-    "quick": 0.344,
-    "review": 0.437,
-    "research": 0.377
+    "architecture": 0.405,
+    "logic": 0.436,
+    "quick": 0.345,
+    "review": 0.436,
+    "research": 0.375
    },
    "source": "arena"
   },
   "o4-mini": {
    "power": 1.8,
    "roles": {
-    "architecture": 0.355,
-    "logic": 0.407,
-    "quick": 0.396,
-    "review": 0.407,
-    "research": 0.314
+    "architecture": 0.353,
+    "logic": 0.406,
+    "quick": 0.397,
+    "review": 0.406,
+    "research": 0.312
    },
    "source": "arena"
   },
   "o4-mini-2025-04-16": {
    "power": 1.8,
    "roles": {
-    "architecture": 0.355,
-    "logic": 0.407,
-    "quick": 0.396,
-    "review": 0.407,
-    "research": 0.314
+    "architecture": 0.353,
+    "logic": 0.406,
+    "quick": 0.397,
+    "review": 0.406,
+    "research": 0.312
    },
    "source": "arena"
   },
   "olmo-2-32b-instruct": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.002,
+    "architecture": 0.0,
     "logic": 0.0,
     "quick": 0.0,
     "review": 0.0
@@ -5236,7 +5261,7 @@
   "olmo-2-32b-instruct-0325": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.002,
+    "architecture": 0.0,
     "logic": 0.0,
     "quick": 0.0,
     "review": 0.0
@@ -5246,9 +5271,9 @@
   "olmo-3-1-32b-instruct": {
    "power": 1.61,
    "roles": {
-    "architecture": 0.264,
+    "architecture": 0.263,
     "logic": 0.344,
-    "quick": 0.266,
+    "quick": 0.267,
     "review": 0.344,
     "research": 0.209
    },
@@ -5257,22 +5282,22 @@
   "olmo-3-1-32b-think": {
    "power": 1.32,
    "roles": {
-    "architecture": 0.177,
-    "logic": 0.179,
+    "architecture": 0.174,
+    "logic": 0.178,
     "quick": 0.141,
-    "review": 0.179,
-    "research": 0.174
+    "review": 0.178,
+    "research": 0.172
    },
    "source": "arena"
   },
   "olmo-3-32b-think": {
    "power": 1.49,
    "roles": {
-    "architecture": 0.187,
+    "architecture": 0.185,
     "logic": 0.26,
-    "quick": 0.228,
+    "quick": 0.229,
     "review": 0.26,
-    "research": 0.112
+    "research": 0.109
    },
    "source": "arena"
   },
@@ -5396,10 +5421,10 @@
   "phi-4": {
    "power": 1.0,
    "roles": {
-    "architecture": 0.018,
-    "logic": 0.004,
+    "architecture": 0.016,
+    "logic": 0.003,
     "quick": 0.0,
-    "review": 0.004,
+    "review": 0.003,
     "research": 0.0
    },
    "source": "arena"
@@ -5415,46 +5440,46 @@
    "source": "arena"
   },
   "qwen-max": {
-   "power": 1.35,
+   "power": 1.34,
    "roles": {
-    "architecture": 0.106,
-    "logic": 0.171,
-    "quick": 0.174,
-    "review": 0.171,
-    "research": 0.039
+    "architecture": 0.103,
+    "logic": 0.17,
+    "quick": 0.175,
+    "review": 0.17,
+    "research": 0.036
    },
    "source": "arena"
   },
   "qwen-max-0919": {
-   "power": 1.35,
+   "power": 1.34,
    "roles": {
-    "architecture": 0.106,
-    "logic": 0.171,
-    "quick": 0.174,
-    "review": 0.171,
-    "research": 0.039
+    "architecture": 0.103,
+    "logic": 0.17,
+    "quick": 0.175,
+    "review": 0.17,
+    "research": 0.036
    },
    "source": "arena"
   },
   "qwen-plus": {
    "power": 1.6,
    "roles": {
-    "architecture": 0.287,
-    "logic": 0.289,
+    "architecture": 0.285,
+    "logic": 0.288,
     "quick": 0.313,
-    "review": 0.289,
-    "research": 0.271
+    "review": 0.288,
+    "research": 0.268
    },
    "source": "arena"
   },
   "qwen-plus-0125": {
    "power": 1.6,
    "roles": {
-    "architecture": 0.287,
-    "logic": 0.289,
+    "architecture": 0.285,
+    "logic": 0.288,
     "quick": 0.313,
-    "review": 0.289,
-    "research": 0.271
+    "review": 0.288,
+    "research": 0.268
    },
    "source": "arena"
   },
@@ -5526,18 +5551,18 @@
   "qwen2-5-72b-instruct": {
    "power": 1.32,
    "roles": {
-    "architecture": 0.104,
-    "logic": 0.184,
+    "architecture": 0.101,
+    "logic": 0.183,
     "quick": 0.134,
-    "review": 0.184,
-    "research": 0.031
+    "review": 0.183,
+    "research": 0.028
    },
    "source": "arena"
   },
   "qwen2-5-coder-32b-instruct": {
    "power": 1.15,
    "roles": {
-    "architecture": 0.123,
+    "architecture": 0.12,
     "logic": 0.134,
     "quick": 0.013,
     "review": 0.134
@@ -5547,33 +5572,33 @@
   "qwen2-5-max": {
    "power": 1.82,
    "roles": {
-    "architecture": 0.359,
-    "logic": 0.381,
-    "quick": 0.438,
-    "review": 0.381,
-    "research": 0.297
+    "architecture": 0.357,
+    "logic": 0.38,
+    "quick": 0.439,
+    "review": 0.38,
+    "research": 0.294
    },
    "source": "arena"
   },
   "qwen2-5-plus": {
    "power": 1.48,
    "roles": {
-    "architecture": 0.207,
-    "logic": 0.248,
+    "architecture": 0.205,
+    "logic": 0.247,
     "quick": 0.228,
-    "review": 0.248,
-    "research": 0.159
+    "review": 0.247,
+    "research": 0.156
    },
    "source": "arena"
   },
   "qwen2-5-plus-1127": {
    "power": 1.48,
    "roles": {
-    "architecture": 0.207,
-    "logic": 0.248,
+    "architecture": 0.205,
+    "logic": 0.247,
     "quick": 0.228,
-    "review": 0.248,
-    "research": 0.159
+    "review": 0.247,
+    "research": 0.156
    },
    "source": "arena"
   },
@@ -5591,54 +5616,54 @@
   "qwen3-235b-a22b": {
    "power": 2.02,
    "roles": {
-    "architecture": 0.452,
-    "logic": 0.495,
-    "quick": 0.521,
-    "review": 0.495,
-    "research": 0.391
+    "architecture": 0.451,
+    "logic": 0.494,
+    "quick": 0.522,
+    "review": 0.494,
+    "research": 0.389
    },
    "source": "arena"
   },
   "qwen3-235b-a22b-instruct": {
    "power": 2.23,
    "roles": {
-    "architecture": 0.613,
-    "logic": 0.633,
-    "quick": 0.6,
-    "review": 0.633,
-    "research": 0.602
+    "architecture": 0.612,
+    "logic": 0.632,
+    "quick": 0.602,
+    "review": 0.632,
+    "research": 0.601
    },
    "source": "arena"
   },
   "qwen3-235b-a22b-instruct-2507": {
    "power": 2.23,
    "roles": {
-    "architecture": 0.613,
-    "logic": 0.633,
-    "quick": 0.6,
-    "review": 0.633,
-    "research": 0.602
+    "architecture": 0.612,
+    "logic": 0.632,
+    "quick": 0.602,
+    "review": 0.632,
+    "research": 0.601
    },
    "source": "arena"
   },
   "qwen3-235b-a22b-non-thinking": {
    "power": 2.02,
    "roles": {
-    "architecture": 0.452,
-    "logic": 0.495,
-    "quick": 0.521,
-    "review": 0.495,
-    "research": 0.391
+    "architecture": 0.451,
+    "logic": 0.494,
+    "quick": 0.522,
+    "review": 0.494,
+    "research": 0.389
    },
    "source": "arena"
   },
   "qwen3-235b-a22b-thinking": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.62,
-    "logic": 0.576,
-    "quick": 0.589,
-    "review": 0.576,
+    "architecture": 0.619,
+    "logic": 0.575,
+    "quick": 0.591,
+    "review": 0.575,
     "research": 0.663
    },
    "source": "arena"
@@ -5646,10 +5671,10 @@
   "qwen3-235b-a22b-thinking-2507": {
    "power": 2.17,
    "roles": {
-    "architecture": 0.62,
-    "logic": 0.576,
-    "quick": 0.589,
-    "review": 0.576,
+    "architecture": 0.619,
+    "logic": 0.575,
+    "quick": 0.591,
+    "review": 0.575,
     "research": 0.663
    },
    "source": "arena"
@@ -5657,77 +5682,77 @@
   "qwen3-30b-a3b": {
    "power": 1.6,
    "roles": {
-    "architecture": 0.263,
-    "logic": 0.316,
-    "quick": 0.283,
-    "review": 0.316,
-    "research": 0.231
+    "architecture": 0.261,
+    "logic": 0.315,
+    "quick": 0.284,
+    "review": 0.315,
+    "research": 0.229
    },
    "source": "arena"
   },
   "qwen3-30b-a3b-instruct": {
    "power": 2.04,
    "roles": {
-    "architecture": 0.498,
-    "logic": 0.55,
-    "quick": 0.491,
-    "review": 0.55,
-    "research": 0.469
+    "architecture": 0.497,
+    "logic": 0.549,
+    "quick": 0.492,
+    "review": 0.549,
+    "research": 0.468
    },
    "source": "arena"
   },
   "qwen3-30b-a3b-instruct-2507": {
    "power": 2.04,
    "roles": {
-    "architecture": 0.498,
-    "logic": 0.55,
-    "quick": 0.491,
-    "review": 0.55,
-    "research": 0.469
+    "architecture": 0.497,
+    "logic": 0.549,
+    "quick": 0.492,
+    "review": 0.549,
+    "research": 0.468
    },
    "source": "arena"
   },
   "qwen3-32b": {
    "power": 1.73,
    "roles": {
-    "architecture": 0.352,
-    "logic": 0.376,
-    "quick": 0.355,
-    "review": 0.376
+    "architecture": 0.35,
+    "logic": 0.375,
+    "quick": 0.356,
+    "review": 0.375
    },
    "source": "arena"
   },
   "qwen3-5-122b-a10b": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.582,
-    "logic": 0.605,
+    "architecture": 0.58,
+    "logic": 0.604,
     "design": 0.0,
-    "quick": 0.596,
-    "review": 0.605,
-    "research": 0.57
+    "quick": 0.597,
+    "review": 0.604,
+    "research": 0.569
    },
    "source": "arena"
   },
   "qwen3-5-27b": {
    "power": 2.15,
    "roles": {
-    "architecture": 0.568,
-    "logic": 0.581,
+    "architecture": 0.567,
+    "logic": 0.58,
     "design": 0.0,
-    "quick": 0.569,
-    "review": 0.581,
-    "research": 0.563
+    "quick": 0.571,
+    "review": 0.58,
+    "research": 0.562
    },
    "source": "arena"
   },
   "qwen3-5-35b-a3b": {
    "power": 2.05,
    "roles": {
-    "architecture": 0.516,
+    "architecture": 0.515,
     "logic": 0.528,
     "design": 0.0,
-    "quick": 0.525,
+    "quick": 0.526,
     "review": 0.528,
     "research": 0.5
    },
@@ -5736,24 +5761,24 @@
   "qwen3-5-397b-a17b": {
    "power": 2.35,
    "roles": {
-    "architecture": 0.663,
-    "logic": 0.688,
+    "architecture": 0.661,
+    "logic": 0.686,
     "design": 0.028,
-    "quick": 0.658,
-    "review": 0.688,
-    "research": 0.662
+    "quick": 0.659,
+    "review": 0.686,
+    "research": 0.66
    },
    "source": "arena"
   },
   "qwen3-5-flash": {
    "power": 2.07,
    "roles": {
-    "architecture": 0.524,
-    "logic": 0.538,
+    "architecture": 0.522,
+    "logic": 0.536,
     "design": 0.0,
-    "quick": 0.534,
-    "review": 0.538,
-    "research": 0.504
+    "quick": 0.535,
+    "review": 0.536,
+    "research": 0.502
    },
    "source": "arena"
   },
@@ -5761,33 +5786,33 @@
    "power": 2.52,
    "roles": {
     "architecture": 0.751,
-    "logic": 0.757,
-    "quick": 0.762,
-    "review": 0.757,
-    "research": 0.738
+    "logic": 0.756,
+    "quick": 0.765,
+    "review": 0.756,
+    "research": 0.74
    },
    "source": "arena"
   },
   "qwen3-6-max-preview": {
-   "power": 2.39,
+   "power": 2.4,
    "roles": {
-    "architecture": 0.692,
-    "logic": 0.71,
+    "architecture": 0.693,
+    "logic": 0.709,
     "design": 0.175,
-    "quick": 0.684,
-    "review": 0.71,
-    "research": 0.696
+    "quick": 0.686,
+    "review": 0.709,
+    "research": 0.699
    },
    "source": "arena"
   },
   "qwen3-6-plus": {
    "power": 2.35,
    "roles": {
-    "architecture": 0.652,
-    "logic": 0.7,
-    "design": 0.14,
-    "quick": 0.654,
-    "review": 0.7,
+    "architecture": 0.651,
+    "logic": 0.699,
+    "design": 0.141,
+    "quick": 0.655,
+    "review": 0.699,
     "research": 0.637
    },
    "source": "arena"
@@ -5795,21 +5820,21 @@
   "qwen3-7-max-preview": {
    "power": 2.56,
    "roles": {
-    "architecture": 0.746,
-    "logic": 0.788,
-    "quick": 0.772,
-    "review": 0.788,
-    "research": 0.736
+    "architecture": 0.749,
+    "logic": 0.785,
+    "quick": 0.774,
+    "review": 0.785,
+    "research": 0.742
    },
    "source": "arena"
   },
   "qwen3-7-plus": {
    "power": 2.42,
    "roles": {
-    "architecture": 0.684,
-    "logic": 0.714,
-    "quick": 0.709,
-    "review": 0.714,
+    "architecture": 0.683,
+    "logic": 0.712,
+    "quick": 0.711,
+    "review": 0.712,
     "research": 0.672
    },
    "source": "arena"
@@ -5818,11 +5843,11 @@
    "power": 2.42,
    "roles": {
     "architecture": 0.705,
-    "logic": 0.742,
-    "design": 0.372,
-    "quick": 0.674,
-    "review": 0.742,
-    "research": 0.715
+    "logic": 0.741,
+    "design": 0.374,
+    "quick": 0.68,
+    "review": 0.741,
+    "research": 0.714
    },
    "source": "arena"
   },
@@ -5831,66 +5856,66 @@
    "roles": {
     "architecture": 0.807,
     "logic": 0.805,
-    "design": 0.516,
-    "quick": 0.812,
+    "design": 0.519,
+    "quick": 0.813,
     "review": 0.805,
-    "research": 0.876
+    "research": 0.877
    },
    "source": "arena"
   },
   "qwen3-coder-480b-a35b-instruct": {
    "power": 1.94,
    "roles": {
-    "architecture": 0.378,
-    "logic": 0.538,
+    "architecture": 0.376,
+    "logic": 0.537,
     "design": 0.0,
-    "quick": 0.406,
-    "review": 0.538,
-    "research": 0.301
+    "quick": 0.407,
+    "review": 0.537,
+    "research": 0.298
    },
    "source": "arena"
   },
   "qwen3-max": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.537,
-    "logic": 0.616,
-    "quick": 0.582,
-    "review": 0.616,
-    "research": 0.475
+    "architecture": 0.535,
+    "logic": 0.615,
+    "quick": 0.583,
+    "review": 0.615,
+    "research": 0.474
    },
    "source": "arena"
   },
   "qwen3-max-2025-09-23": {
    "power": 2.2,
    "roles": {
-    "architecture": 0.537,
-    "logic": 0.616,
-    "quick": 0.582,
-    "review": 0.616,
-    "research": 0.475
+    "architecture": 0.535,
+    "logic": 0.615,
+    "quick": 0.583,
+    "review": 0.615,
+    "research": 0.474
    },
    "source": "arena"
   },
   "qwen3-max-preview": {
    "power": 2.33,
    "roles": {
-    "architecture": 0.652,
-    "logic": 0.666,
-    "quick": 0.663,
-    "review": 0.666,
-    "research": 0.638
+    "architecture": 0.651,
+    "logic": 0.665,
+    "quick": 0.665,
+    "review": 0.665,
+    "research": 0.637
    },
    "source": "arena"
   },
   "qwen3-next-80b-a3b-instruct": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.571,
-    "logic": 0.62,
-    "quick": 0.595,
-    "review": 0.62,
-    "research": 0.532
+    "architecture": 0.57,
+    "logic": 0.619,
+    "quick": 0.597,
+    "review": 0.619,
+    "research": 0.531
    },
    "source": "arena"
   },
@@ -5898,43 +5923,43 @@
    "power": 1.92,
    "roles": {
     "architecture": 0.431,
-    "logic": 0.477,
-    "quick": 0.443,
-    "review": 0.477,
-    "research": 0.407
+    "logic": 0.476,
+    "quick": 0.444,
+    "review": 0.476,
+    "research": 0.408
    },
    "source": "arena"
   },
   "qwen3-vl-235b-a22b-instruct": {
    "power": 2.22,
    "roles": {
-    "architecture": 0.607,
-    "logic": 0.616,
-    "quick": 0.604,
-    "review": 0.616,
-    "research": 0.602
+    "architecture": 0.606,
+    "logic": 0.615,
+    "quick": 0.605,
+    "review": 0.615,
+    "research": 0.6
    },
    "source": "arena"
   },
   "qwen3-vl-235b-a22b-thinking": {
    "power": 2.12,
    "roles": {
-    "architecture": 0.558,
-    "logic": 0.577,
-    "quick": 0.542,
-    "review": 0.577,
-    "research": 0.565
+    "architecture": 0.557,
+    "logic": 0.576,
+    "quick": 0.543,
+    "review": 0.576,
+    "research": 0.564
    },
    "source": "arena"
   },
   "qwq-32b": {
    "power": 1.62,
    "roles": {
-    "architecture": 0.293,
-    "logic": 0.303,
+    "architecture": 0.291,
+    "logic": 0.302,
     "quick": 0.321,
-    "review": 0.303,
-    "research": 0.258
+    "review": 0.302,
+    "research": 0.256
    },
    "source": "arena"
   },
@@ -5951,7 +5976,7 @@
   "reka-core": {
    "power": 1.07,
    "roles": {
-    "architecture": 0.006,
+    "architecture": 0.005,
     "logic": 0.0,
     "quick": 0.07,
     "review": 0.0,
@@ -5962,7 +5987,7 @@
   "reka-core-20240904": {
    "power": 1.07,
    "roles": {
-    "architecture": 0.006,
+    "architecture": 0.005,
     "logic": 0.0,
     "quick": 0.07,
     "review": 0.0,
@@ -6028,11 +6053,11 @@
   "ring-flash-2-0": {
    "power": 1.74,
    "roles": {
-    "architecture": 0.347,
+    "architecture": 0.345,
     "logic": 0.401,
     "quick": 0.335,
     "review": 0.401,
-    "research": 0.314
+    "research": 0.313
    },
    "source": "arena"
   },
@@ -6080,12 +6105,12 @@
   "solar-pro-4": {
    "power": 2.11,
    "roles": {
-    "architecture": 0.539,
-    "logic": 0.606,
+    "architecture": 0.537,
+    "logic": 0.604,
     "design": 0.0,
-    "quick": 0.503,
-    "review": 0.606,
-    "research": 0.547
+    "quick": 0.504,
+    "review": 0.604,
+    "research": 0.546
    },
    "source": "arena"
   },
@@ -6124,65 +6149,65 @@
   "step-1o-turbo": {
    "power": 1.66,
    "roles": {
-    "architecture": 0.283,
-    "logic": 0.323,
-    "quick": 0.341,
-    "review": 0.323,
-    "research": 0.212
+    "architecture": 0.281,
+    "logic": 0.322,
+    "quick": 0.342,
+    "review": 0.322,
+    "research": 0.21
    },
    "source": "arena"
   },
   "step-1o-turbo-202506": {
    "power": 1.66,
    "roles": {
-    "architecture": 0.283,
-    "logic": 0.323,
-    "quick": 0.341,
-    "review": 0.323,
-    "research": 0.212
+    "architecture": 0.281,
+    "logic": 0.322,
+    "quick": 0.342,
+    "review": 0.322,
+    "research": 0.21
    },
    "source": "arena"
   },
   "step-2-16k-exp": {
    "power": 1.55,
    "roles": {
-    "architecture": 0.191,
-    "logic": 0.254,
+    "architecture": 0.189,
+    "logic": 0.253,
     "quick": 0.296,
-    "review": 0.254,
-    "research": 0.128
+    "review": 0.253,
+    "research": 0.125
    },
    "source": "arena"
   },
   "step-2-16k-exp-202412": {
    "power": 1.55,
    "roles": {
-    "architecture": 0.191,
-    "logic": 0.254,
+    "architecture": 0.189,
+    "logic": 0.253,
     "quick": 0.296,
-    "review": 0.254,
-    "research": 0.128
+    "review": 0.253,
+    "research": 0.125
    },
    "source": "arena"
   },
   "step-3": {
    "power": 1.79,
    "roles": {
-    "architecture": 0.407,
-    "logic": 0.403,
-    "quick": 0.386,
-    "review": 0.403
+    "architecture": 0.406,
+    "logic": 0.402,
+    "quick": 0.388,
+    "review": 0.402
    },
    "source": "arena"
   },
   "step-3-5-flash": {
    "power": 2.15,
    "roles": {
-    "architecture": 0.551,
-    "logic": 0.604,
-    "quick": 0.549,
-    "review": 0.604,
-    "research": 0.54
+    "architecture": 0.549,
+    "logic": 0.603,
+    "quick": 0.55,
+    "review": 0.603,
+    "research": 0.539
    },
    "source": "arena"
   },
@@ -6190,10 +6215,10 @@
    "power": 2.41,
    "roles": {
     "architecture": 0.707,
-    "logic": 0.738,
-    "design": 0.355,
-    "quick": 0.674,
-    "review": 0.738,
+    "logic": 0.736,
+    "design": 0.358,
+    "quick": 0.677,
+    "review": 0.736,
     "research": 0.708
    },
    "source": "arena"
@@ -6211,23 +6236,23 @@
   "trinity-large-preview": {
    "power": 1.8,
    "roles": {
-    "architecture": 0.368,
-    "logic": 0.446,
-    "quick": 0.352,
-    "review": 0.446,
-    "research": 0.342
+    "architecture": 0.367,
+    "logic": 0.445,
+    "quick": 0.353,
+    "review": 0.445,
+    "research": 0.341
    },
    "source": "arena"
   },
   "trinity-large-thinking": {
    "power": 1.73,
    "roles": {
-    "architecture": 0.367,
-    "logic": 0.374,
+    "architecture": 0.365,
+    "logic": 0.373,
     "design": 0.0,
-    "quick": 0.354,
-    "review": 0.374,
-    "research": 0.361
+    "quick": 0.355,
+    "review": 0.373,
+    "research": 0.359
    },
    "source": "arena"
   },
@@ -6318,11 +6343,11 @@
   "yi-lightning": {
    "power": 1.48,
    "roles": {
-    "architecture": 0.205,
-    "logic": 0.243,
-    "quick": 0.235,
-    "review": 0.243,
-    "research": 0.148
+    "architecture": 0.203,
+    "logic": 0.242,
+    "quick": 0.236,
+    "review": 0.242,
+    "research": 0.145
    },
    "source": "arena"
   },
