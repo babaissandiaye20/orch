@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import type { Language } from './i18n.js';
 import type { Cli, Level, Role, Route } from './types.js';
 
@@ -34,6 +34,8 @@ export interface Config {
   mcp: string[];
   /** Fichier audio joué quand un agent attend ta réponse (sinon le bip du terminal). */
   sound?: string;
+  /** Projets confidentiels : aucun modèle gratuit d'OpenCode n'y travaille (leurs fournisseurs peuvent garder les prompts). */
+  private?: string[];
 }
 
 export const DEFAULTS: Config = {
@@ -94,6 +96,20 @@ export function loadConfig(): Config {
   };
 }
 export const saveConfig = (config: Config) => writeJson(configPath(), config);
+
+/** Un projet confidentiel l'est aussi pour ses sous-dossiers. */
+const realOrSame = (dir: string) => { try { return realpathSync(dir); } catch { return dir; } };
+export function isPrivate(config: Config, dir: string): boolean {
+  const here = realOrSame(dir);
+  return (config.private ?? []).some(p => here === p || here.startsWith(p.endsWith(sep) ? p : p + sep));
+}
+/** Bascule le projet confidentiel ; renvoie le nouvel état. */
+export function togglePrivate(config: Config, dir: string): boolean {
+  const here = realOrSame(dir), on = !(config.private ?? []).includes(here);
+  config.private = on ? [...new Set([...(config.private ?? []), here])] : (config.private ?? []).filter(p => p !== here);
+  saveConfig(config);
+  return on;
+}
 
 /** Nœuds en pause (quota, clé refusée…). Clé : "cli", "cli:modèle" ou "opencode:provider/*". */
 const pausesPath = () => join(HOME, 'pauses.json');

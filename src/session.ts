@@ -6,7 +6,7 @@ import { look as openPage, PHOTOS } from './browser.js';
 import type { Catalog } from './catalog.js';
 import { runHooks } from './hooks.js';
 import { buildCommand, check, testCommand, type Check } from './checks.js';
-import { activePauses, modelFor, pause, type Config } from './config.js';
+import { activePauses, isPrivate, modelFor, pause, type Config } from './config.js';
 import { heartbeat, lastBeat } from './heartbeat.js';
 import { t } from './i18n.js';
 import { isFollowUp } from './local.js';
@@ -15,7 +15,7 @@ import { contextFrom, type Journal, type Turn, type Verdict } from './journal.js
 import { freeModels } from './models.js';
 import { changesBetween, isolate, parsePlan, parseRemaining, projectMap, REMAINING, snapshot, splitPrompt, touched, type Workspace } from './parallel.js';
 import { providerModels } from './providers.js';
-import { key, nodes, schedule, type Choice, type Ranked } from './scheduler.js';
+import { freeNode, key, nodes, schedule, type Choice, type Ranked } from './scheduler.js';
 import type { Permission, Reply } from './live.js';
 import type { Network } from './resilience.js';
 import { launch, runWithFallback, type Launch } from './runner.js';
@@ -171,7 +171,9 @@ export async function runRequest(task: string, history: Turn[], options: Options
     if (found?.back.length) hooks.onNote(t().cameBack(found.back.join(', ')));
   }
   let before: string | null = null, cwd = env.cwd; // cwd devient la copie protégée quand il y en a une
-  const cluster = nodes(config, providerModels(), freeModels());
+  // Projet confidentiel : les modèles gratuits d'OpenCode n'y travaillent pas, ni pour comprendre la demande ni pour la faire.
+  const secret = isPrivate(config, env.cwd), free = freeModels();
+  const cluster = nodes(config, providerModels(), free).filter(n => !(secret && freeNode(n, free)));
   const rank = (role: Role, level: Level, skills: Skill[]): Ranked[] =>
     schedule(cluster, { role, level, skills }, { available, pauses: activePauses(), running, success: env.journal?.success(role, level) ?? new Map(), skills: env.journal?.skillSuccess?.(role) ?? new Map(), used: env.journal?.used?.() ?? new Map() });
   // Un choix explicite est respecté tel quel : pas de bascule surprise vers une autre CLI.

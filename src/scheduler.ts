@@ -92,6 +92,10 @@ export function nodes(config: Config, store: Record<string, RatedModel[]>, free:
   return [...found.values()];
 }
 
+/** Modèle gratuit d'OpenCode (Zen, ou provider sans prix connu) : ses fournisseurs peuvent garder les prompts pour s'entraîner. */
+export const freeNode = (n: Route & { price?: number }, free: string[] = []) =>
+  n.cli === 'opencode' && (free.includes(n.model) || /(-|\b)free\b|big-pickle/i.test(n.model) || n.price === 0 && !n.model.startsWith('opencode/') && n.model.includes('/'));
+
 /** Filtres : un seul refus suffit à écarter le nœud. */
 const FILTERS: Record<string, (n: Node, t: Task, s: State) => boolean> = {
   installed: (n, _t, s) => s.available.includes(n.cli),

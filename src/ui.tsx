@@ -11,7 +11,7 @@ import { registerClis } from './clis.js';
 import { doctor, doctorText } from './doctor.js';
 import { installed } from './runner.js';
 import { findUpdates } from './updates.js';
-import { activePauses, modelFor } from './config.js';
+import { activePauses, modelFor, togglePrivate } from './config.js';
 import { checkAll, EVERY, heartbeat } from './heartbeat.js';
 import { t } from './i18n.js';
 import { isFollowUp } from './local.js';
@@ -286,6 +286,7 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
         const found = env.catalog.search(env.dirs, value);
         return say('note', `${t().found(found.length, value)}\n${found.slice(0, 15).map(s => `  ${s.name}${s.clis?.length ? ` [${t().native(s.clis.join(', '))}]` : ''} — ${s.description.slice(0, 80)}`).join('\n')}`);
       }
+      case 'private': return say('note', togglePrivate(env.config, env.cwd) ? t().privateOn : t().privateOff);
       case 'btw': {
         // À côté du travail en cours : une IA rapide, en lecture seule, sans vérification ni partage ; rien n'est modifié.
         if (!value.trim()) return say('error', t().btwUsage);

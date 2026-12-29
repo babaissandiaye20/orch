@@ -791,3 +791,22 @@ test('dossier impossible à copier (comme le dossier personnel) : les agents tra
   assert.ok(existsSync(join(d, 'un.txt')) && existsSync(join(d, 'deux.txt')));
   assert.ok(s.notes.some(n => /directement|directly/.test(n)));
 });
+
+test('projet confidentiel : aucun modèle gratuit d’OpenCode, ni pour comprendre ni pour travailler', async () => {
+  const { freeNode } = await import('../src/scheduler.js');
+  const { isPrivate, togglePrivate } = await import('../src/config.js');
+  assert.ok(freeNode({ cli: 'opencode', model: 'opencode/iceman-free' }));
+  assert.ok(freeNode({ cli: 'opencode', model: 'opencode/big-pickle' }));
+  assert.ok(!freeNode({ cli: 'opencode', model: 'openrouter/anthropic/claude-sonnet', price: 15 }));
+  assert.ok(!freeNode({ cli: 'claude', model: 'sonnet' }));
+  const d = repo(), sub = join(d, 'src'); mkdirSync(sub);
+  const config = structuredClone(DEFAULTS);
+  assert.equal(togglePrivate(config, d), true);
+  assert.ok(isPrivate(config, sub), 'sous-dossier aussi');
+  const used: string[] = [];
+  const s = setup(d, async (r, p, o) => { used.push(`${r.cli}:${r.model}`); if (p.startsWith('You are the planner')) return good('[]'); writeFileSync(join(o.cwd, 'x.md'), 'x'); return good('ok'); }, { level: 1 }, ['opencode', 'claude']);
+  s.env.config = { ...config, enabled: ['opencode', 'claude'], models: { ...config.models, opencode: ['opencode/iceman-free', 'opencode/iceman-free', 'opencode/iceman-free'] } };
+  await s.run();
+  assert.ok(used.length > 0 && used.every(u => !u.includes('free')), used.join(', '));
+  assert.equal(togglePrivate(config, d), false);
+});
