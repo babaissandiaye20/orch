@@ -1,14 +1,14 @@
 # orch
 
-**One terminal for all your coding AIs.** You describe a task; orch picks the right AI and model, runs one or several agents, has another AI check the work, and shows you the changes before your project is touched.
+orch runs your coding AIs from one terminal. You describe a task, orch picks an AI and a model for it, runs one or more agents, gets a second AI to check the result, and shows you the changes before they reach your project.
 
-Works with **Claude Code, OpenCode, Kiro, Antigravity and Codex**, plus any provider you add through OpenCode (OpenRouter, Groq, Mistral…). You keep your own accounts: orch only drives the official CLIs.
+It works with Claude Code, OpenCode, Kiro, Antigravity and Codex, and with any provider you add to OpenCode (OpenRouter, Groq, Mistral…). orch drives the official CLIs, so you keep your own accounts.
 
-> Status: early version, tested on **Linux**. macOS and Windows are not supported yet ([#6](https://github.com/babaissandiaye20/orch/issues/6)).
+> Early version, tested on Linux only. macOS and Windows don't work yet ([#6](https://github.com/babaissandiaye20/orch/issues/6)).
 
 ## Quick start
 
-You need **Node.js 22.13+** (`node -v`), **git**, and **at least one AI CLI signed in** (see below).
+You need Node.js 22.13 or later (`node -v`), git, and at least one AI CLI you're signed in to (see below).
 
 ```sh
 npm install -g github:babaissandiaye20/orch
@@ -16,53 +16,53 @@ cd my-project
 orch
 ```
 
-At the first start, orch lists the AI CLIs **installed on your computer** and lets you tick the ones to use (Space to tick, Enter to confirm). Then type what you want, for example:
+The first time, orch lists the AI CLIs installed on your computer. Tick the ones you want with Space and confirm with Enter. Then type what you want, for example:
 
 ```
 add a contact form with validation and its tests
 ```
 
-From the sources: `git clone https://github.com/babaissandiaye20/orch && cd orch && npm install && npm run build && npm install -g .`
+To build from source: `git clone https://github.com/babaissandiaye20/orch && cd orch && npm install && npm run build && npm install -g .`
 
 ## Install an AI CLI
 
-Install one or more, sign in once, then run `orch` (or `/clis` inside orch to add one later).
+Install at least one and sign in to it once. You can add more later with `/clis` inside orch.
 
 | AI | Install (Linux / macOS) | Sign in | Note |
 |---|---|---|---|
-| **OpenCode** | `curl -fsSL https://opencode.ai/v2/install \| bash` | `opencode auth login` | free models included, good to start |
-| **Kiro CLI** | `curl -fsSL https://cli.kiro.dev/install \| bash` | `kiro-cli login` | free tier with a Kiro account |
-| **Claude Code** | `curl -fsSL https://claude.ai/install.sh \| bash` | `claude auth login` | Claude subscription or API key |
-| **Antigravity** | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | `agy` | Google account |
-| **Codex** | `npm install -g @openai/codex` | `codex login` | ChatGPT plan or OpenAI credit |
+| OpenCode | `curl -fsSL https://opencode.ai/v2/install \| bash` | `opencode auth login` | has free models, easiest to start with |
+| Kiro CLI | `curl -fsSL https://cli.kiro.dev/install \| bash` | `kiro-cli login` | free tier with a Kiro account |
+| Claude Code | `curl -fsSL https://claude.ai/install.sh \| bash` | `claude auth login` | Claude subscription or API key |
+| Antigravity | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | `agy` | Google account |
+| Codex | `npm install -g @openai/codex` | `codex login` | ChatGPT plan or OpenAI credit |
 
-Check that it works on its own first, for example `opencode run "say OK"`. orch only drives these official CLIs: your accounts and keys stay with them.
+Make sure the CLI works on its own before starting orch, for example with `opencode run "say OK"`. Your accounts and keys stay in each CLI; orch never sees them.
 
-> Free models (OpenCode `*-free`) may keep what you send them. For confidential code, type `/private` in orch: it then refuses free models for that project.
+> Free models (OpenCode's `*-free` ones) may keep what you send them. For confidential code, type `/private` in orch and it won't use free models in that project.
 
 ## What happens when you ask something
 
-1. **orch understands the task**: its type (code, design, review, research…), its difficulty (1 to 3) and the skills that help.
-2. **It picks the AI and the model**: a strong model for hard work, a small fast one for easy work, and it shares the load so that all your AIs are used. Ratings come from public benchmarks, updated every night, then from your own results.
-3. **It splits the work when it can**: independent parts run at the same time, one agent each.
-4. **Another AI checks the result**, builds and tests it, and sends it back for a fix if needed.
-5. **You see the changes file by file** and accept, refuse, or ask for a correction.
+1. orch works out the kind of task (code, design, review, research…), how hard it is on a scale of 1 to 3, and which skills apply.
+2. It picks an AI and a model: a strong one for hard work, a small fast one for easy work. It also spreads tasks across your AIs so no single quota runs out first. The ratings come from public benchmarks refreshed every night, adjusted by how each model does on your own tasks, including how many tokens it spends.
+3. When parts of the task don't depend on each other, it gives each one to a separate agent and runs them at the same time.
+4. A second AI builds and tests the result, and sends it back for a fix if something breaks.
+5. You review the changes file by file, then accept them, refuse them, or ask for a correction.
 
-If an AI is out of quota or fails, orch switches to the next one by itself.
+If an AI runs out of quota or fails, orch moves on to the next one.
 
 ## Everyday commands
 
 | Command | What it does |
 |---|---|
-| `/btw <question>` | quick side question while agents work, without stopping them |
+| `/btw <question>` | ask a side question while agents work, without stopping them |
 | `/model` | choose an AI and model yourself, or go back to automatic |
-| `/mode` (Shift+Tab) | how much orch asks you before changing things (see below) |
-| `/private` | confidential project: free models are never used here |
+| `/mode` (Shift+Tab) | set how often orch asks before changing things (see below) |
+| `/private` | mark the project confidential so free models aren't used |
 | `/agents` (Tab) | see what each agent is doing and has changed |
 | `/status` | which AIs are ready or paused, and how fresh the ratings are |
 | `/clis` | add or remove an AI |
 | `/skills` | search skills; `/skills add owner/repo` installs one |
-| `/team <idea>` | write the needs, data and screens with you before coding |
+| `/team <idea>` | write the requirements, data and screens with you before coding |
 | `/history` | past sessions of every CLI for this folder |
 | `/doctor` | check that everything works, with what to fix |
 | `/help` | all commands |
@@ -71,27 +71,27 @@ If an AI is out of quota or fails, orch switches to the next one by itself.
 
 | Mode | orch asks you… |
 |---|---|
-| **ask** (default) | to approve every change before it reaches your project |
-| **accept** | nothing for file changes; still asks before running commands |
-| **plan** | nothing: agents only propose a plan and change no file |
-| **auto** (`/mode` only) | nothing at all: any command is allowed |
+| ask (default) | to approve every change before it reaches your project |
+| accept | nothing for file changes; still asks before running commands |
+| plan | nothing, because agents only propose a plan and change no files |
+| auto (`/mode` only) | nothing at all, and any command is allowed |
 
-When an agent wants to run a command, orch shows the exact command and you answer yes, always (for this session), or no.
+Before an agent runs a command, orch shows you the exact command. You can answer yes, always (for this session only), or no.
 
 ## Privacy
 
-- Your code is sent to the AI providers you use, as with each CLI on its own.
-- **Free models** (for example OpenCode's free ones) may keep your prompts to train their models. Use `/private` in client or confidential projects: orch then only uses models with a known price, and refuses a free one even if you pick it.
-- orch keeps its history and settings in `~/.config/orch`, in plain text. `/forget` deletes the history of the current project.
-- `orch export` writes your anonymous statistics (task types, model names, results, no text, no paths) if you want to share them to improve the ratings.
+- Your code goes to the AI providers you use, just as it would if you ran each CLI yourself.
+- Free models, such as OpenCode's, may keep your prompts to train on. In client or confidential projects, type `/private`. orch will then use only models with a known price and refuse a free one even if you pick it yourself.
+- orch stores its history and settings as plain text in `~/.config/orch`. `/forget` deletes the current project's history.
+- `orch export` writes out anonymous statistics (task types, model names, results, token counts) that you can share to improve the ratings. It leaves out your prompts, files and paths.
 
 ## Safety
 
-Agents work in a **copy** of your project, so nothing changes until you accept. This copy is not a sandbox: a command an agent runs can still reach your computer, so read commands before allowing them. In your home folder or a folder too big to copy, agents work directly in the folder: work inside a project instead.
+Agents work in a copy of your project, so nothing changes until you accept. The copy doesn't isolate commands, though. A command an agent runs can still reach the rest of your computer, so read each one before you allow it. In your home folder, or a folder too big to copy, agents edit the files directly, so start orch from inside a project.
 
 ## Learn more
 
-- [How orch works](docs/how-it-works.md): scheduling, ratings, the protected copy, teams, MCP servers, hooks.
-- [Contributing](CONTRIBUTING.md): setup, tests, where help is welcome.
+- [How orch works](docs/how-it-works.md) covers scheduling, ratings, the protected copy, teams, MCP servers and hooks.
+- [Contributing](CONTRIBUTING.md) explains setup and tests, and where help is welcome.
 
 Independent project, not affiliated with Anthropic, OpenAI, AWS, Google or OpenCode.
