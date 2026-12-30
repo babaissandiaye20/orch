@@ -17,4 +17,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci
+      # Bac à sable des épreuves d'orch bench : Ubuntu bloque par défaut les espaces de noms des utilisateurs ordinaires.
+      - name: Sandbox for orch bench
+        run: sudo apt-get install -y -q bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm test
+        env:
+          ORCH_EXPECT_SANDBOX: '1'

@@ -119,6 +119,7 @@ export const de: Texts = {
   why: 'Beste Kandidaten (Punkte von 140)', native: (s: string) => `gesehen von ${s}`,
   free: 'KOSTENLOS', perMillion: (i: number, o: number) => `$${i} ein / $${o} aus pro M`, unknownPrice: 'Preis unbekannt', rating: 'suche die beste Rolle für jedes Modell…',
   // settings
+  benchNone: 'Alle deine Modelle haben schon eine öffentliche Bewertung. Um trotzdem welche zu testen: orch bench cli:modell …', benchStart: (n: number, k: number) => `Teste ${n} Modell(e) mit ${k} kleinen, per Programm geprüften Aufgaben (keine deiner Anfragen wird gesendet)…`, benchNoBox: 'Keine Sandbox (bubblewrap oder docker mit node:22-alpine): die 2 Aufgaben, die Code des Modells ausführen, werden übersprungen. Zum Aktivieren: docker pull node:22-alpine', benchLine: (who: string, task: string, ok: boolean, tokens: string, s: number) => `  ${ok ? '✓' : '✗'} ${who.padEnd(34)} ${task.padEnd(15)} ${tokens.padStart(8)}  ${s} s`, benchSkip: (who: string, task: string, why: string) => `  – ${who.padEnd(34)} ${task.padEnd(15)} ${why}`, benchDone: 'In deinem Journal gespeichert: orch nutzt diese Ergebnisse ab jetzt zur Wahl deiner Modelle. Teilen mit orch export.', benchBad: (s: string) => `unbekanntes Modell: ${s} (Form cli:modell, CLI aktiviert)`,
   settings: 'Einstellungen', language: 'Sprache', maxAgents: 'Agenten gleichzeitig', maxPrice: 'Höchstpreis eines bezahlten Modells', jevKey: 'TypeSafe-Schlüssel (Jev)', jevHint: 'optional: schneller und genauer',
   set: 'gesetzt', notSet: 'nicht gesetzt', saved: 'Gespeichert.',
   // connect
@@ -139,6 +140,7 @@ export const de: Texts = {
   orch status             Zustand der CLIs
   orch team "deine Idee"  Anforderungen, Daten und Bildschirme schreiben und genehmigen, dann bauen
   orch doctor             prüfen, ob alles funktioniert
+  orch bench [cli:modell] Modelle ohne Bewertung mit kleinen geprüften Aufgaben testen
   orch export > runs.json anonyme Laufstatistiken zum Teilen (kein Aufgabentext, keine Dateien oder Pfade)
   orch share <url>        sie an einen Statistik-Server senden (POST /v1/runs)
   orch stats-server [port] sammeln (POST /v1/runs) und auswerten (GET /v1/report), Standard 7878

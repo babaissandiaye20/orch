@@ -108,6 +108,30 @@ async function main(): Promise<number> {
     console.log(doctorText(sections));
     return sections.some(s => s.lines.some(l => l.ok === false)) ? 1 : 0;
   }
+  if (positionals[0] === 'bench') {
+    const { TRIALS, runTrial, sandbox, unrated } = await import('./bench.js');
+    const asked = positionals.slice(1);
+    const routes = asked.length ? asked.map(a => {
+      const [cliName, ...rest] = a.split(':'), model = rest.join(':');
+      if (!available.includes(cliName as never) || !model) throw new Error(t().benchBad(a));
+      return { cli: cliName as (typeof available)[number], model };
+    }) : unrated(config, available);
+    if (!routes.length) { console.log(t().benchNone); journal.close(); return 0; }
+    const box = sandbox();
+    console.log(t().benchStart(routes.length, TRIALS.length));
+    if (!box) console.log(t().benchNoBox);
+    // Un modèle à la fois, une tâche après l'autre : peu de mémoire, et pas de quota vidé d'un coup.
+    for (const route of routes) for (const trial of TRIALS) {
+      const r = await runTrial(route, trial, journal, undefined, undefined, box);
+      const who = `${route.cli}:${route.model}`;
+      if (r.error === 'skipped') console.log(t().benchSkip(who, trial.name, '—'));
+      else if (r.error && !r.ok) console.log(t().benchSkip(who, trial.name, r.error.replace(/\s+/g, ' ').slice(0, 60)));
+      else console.log(t().benchLine(who, trial.name, r.ok, r.tokens ? `${Math.round(r.tokens / 100) / 10}k tok` : '', Math.round(r.ms / 1000)));
+    }
+    console.log(t().benchDone);
+    journal.close();
+    return 0;
+  }
   if (interactive) {
     catalog.sync(dirs);
     const [{ render }, { App }] = await Promise.all([import('ink'), import('./ui.js')]);

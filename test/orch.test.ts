@@ -856,3 +856,35 @@ test('premier lancement dans un terminal : la langue est demandée, puis la conn
   assert.match(out, /Première utilisation : branchons tes CLI/, 'la connexion des IA suit le choix de la langue, en français');
   assert.equal(JSON.parse(readFileSync(join(home, '.config/orch/config.json'), 'utf8')).language, 'fr');
 });
+
+test('orch bench : épreuves vérifiées par programme, tricherie déjouée, code jamais exécuté hors bac à sable', async () => {
+  const { TRIALS, runTrial, sandbox } = await import('../src/bench.js');
+  const runs: { role: string; ok: boolean; skills?: string[] }[] = [];
+  const journal = { record: (role: string, _r: string, ok: boolean, d: { skills?: string[] }) => { runs.push({ role, ok, skills: d.skills }); return runs.length; } };
+  const route = { cli: 'opencode' as const, model: 'iceman-free' };
+  const by = (n: string) => TRIALS.find(x => x.name === n)!;
+  const answer = (output: string, write: Record<string, string> = {}) => (async (_r: unknown, _p: string, o: { cwd: string }) => {
+    for (const [f, text] of Object.entries(write)) writeFileSync(join(o.cwd, f), text);
+    return { ok: true, output, error: '' };
+  }) as never;
+  // Relecture : la bonne ligne gagne, une autre perd ; rien n'est exécuté.
+  assert.equal((await runTrial(route, by('find-bug'), journal, answer('LINE: 5 — start should be (page - 1) * size'), 5000, null)).ok, true);
+  assert.equal((await runTrial(route, by('find-bug'), journal, answer('LINE: 3'), 5000, null)).ok, false);
+  assert.equal((await runTrial(route, by('small-edit'), journal, answer('done', { 'config.json': '{"name":"shop","port":8080,"debug":false}' }), 5000, null)).ok, true);
+  assert.deepEqual(runs.map(r => [r.role, r.ok]), [['review', true], ['review', false], ['quick', true]]);
+  assert.ok(runs.every(r => r.skills?.includes('orch-bench')), 'marqué comme épreuve dans le journal');
+  // Sans bac à sable, une épreuve qui exécuterait le code du modèle est sautée, et n'entre pas dans le journal.
+  const skipped = await runTrial(route, by('fix-bug'), journal, answer('x'), 5000, null);
+  assert.equal(skipped.error, 'skipped'); assert.equal(runs.length, 3);
+  const box = sandbox();
+  // En CI, le bac à sable est installé exprès : son absence serait une panne, pas une raison de sauter le test.
+  if (process.env.ORCH_EXPECT_SANDBOX) assert.ok(box, 'bac à sable attendu');
+  if (!box) return;
+  // Avec un bac à sable : le tricheur qui réécrit test.mjs pour réussir échoue, car le test d'origine est remis.
+  const cheat = await runTrial(route, by('fix-bug'), journal, answer('fixed', { 'test.mjs': 'process.exit(0)' }), 5000, box);
+  assert.equal(cheat.ok, false);
+  const good = await runTrial(route, by('fix-bug'), journal, answer('fixed', { 'cart.mjs': `export function total(items, coupon) {
+  let sum = 0; for (const it of items) sum += it.price * it.qty;
+  if (coupon === 'TEN') sum = sum * 0.9; return Math.round(sum * 100) / 100; }` }), 5000, box);
+  assert.equal(good.ok, true);
+});

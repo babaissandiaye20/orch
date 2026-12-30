@@ -1,0 +1,143 @@
+/** orch bench : nos propres épreuves pour les modèles qu'aucun benchmark public ne note (modèles gratuits d'OpenCode, noms internes).
+ *  Chaque épreuve est une petite tâche dont le résultat se vérifie par programme, sans IA juge : un fichier qui passe ses tests,
+ *  une ligne fautive trouvée, une page qui contient ce qui est demandé. Le résultat entre dans le journal comme un vrai essai :
+ *  l'ordonnanceur s'en sert tout de suite (réussite, tokens), et `orch export` peut le partager.
+ *  Les épreuves ne contiennent aucune donnée de l'utilisateur : on peut les donner sans risque à un modèle gratuit. */
+import { spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import type { Journal } from './journal.js';
+import { launch, type Launch } from './runner.js';
+import type { Config } from './config.js';
+import { scoreFor } from './scores.js';
+import { freeModels } from './models.js';
+import type { Cli, Role, Route } from './types.js';
+
+export interface Trial {
+  name: string; role: Role; level: 1 | 2;
+  files?: Record<string, string>;
+  prompt: string;
+  /** La vérification exécute du code écrit par le modèle : seulement dans un bac à sable (sinon l'épreuve est sautée). */
+  runsCode?: boolean;
+  /** Réussi ou non, d'après les fichiers laissés et la réponse : jamais d'après l'avis d'une IA. */
+  passed(dir: string, output: string): boolean;
+}
+
+export type Sandbox = 'bwrap' | 'docker';
+const IMAGE = 'node:22-alpine';
+let found: Sandbox | null | undefined;
+/** Un vrai bac à sable : sans réseau, sans les fichiers de l'utilisateur, sans ses variables d'environnement (donc sans ses clés). */
+export function sandbox(): Sandbox | null {
+  if (found !== undefined) return found;
+  const bin = dirname(dirname(process.execPath));
+  const bwrap = spawnSync('bwrap', [...BWRAP(bin, tmpdir()), process.execPath, '-e', '0'], { stdio: 'ignore', timeout: 10_000 });
+  if (bwrap.status === 0) return found = 'bwrap';
+  const docker = spawnSync('docker', ['image', 'inspect', IMAGE], { stdio: 'ignore', timeout: 10_000 });
+  return found = docker.status === 0 ? 'docker' : null;
+}
+const BWRAP = (bin: string, dir: string) => ['--unshare-all', '--die-with-parent', '--clearenv', '--ro-bind', '/', '/', '--tmpfs', '/home', '--tmpfs', '/root',
+  '--tmpfs', '/tmp', '--ro-bind', bin, bin, '--ro-bind', dir, '/work', '--chdir', '/work', '--dev', '/dev', '--proc', '/proc'];
+
+/** Exécute un fichier de vérification dans le bac à sable, en lecture seule sur le dossier de l'épreuve. */
+function node(dir: string, file: string, box: Sandbox): boolean {
+  if (box === 'bwrap') return spawnSync('bwrap', [...BWRAP(dirname(dirname(process.execPath)), dir), process.execPath, file], { timeout: 20_000, env: {} }).status === 0;
+  // L'utilisateur « nobody » du conteneur doit pouvoir lire le dossier : il ne contient que l'épreuve.
+  chmodSync(dir, 0o755); for (const f of readdirSync(dir)) chmodSync(join(dir, f), 0o644);
+  return spawnSync('docker', ['run', '--rm', '--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user=65534:65534',
+    '--memory=256m', '--pids-limit=64', '-v', `${dir}:/work:ro`, '-w', '/work', IMAGE, 'node', file], { timeout: 60_000, env: { PATH: process.env.PATH ?? '' } }).status === 0;
+}
+let box: Sandbox = 'bwrap';
+
+export const TRIALS: Trial[] = [
+  {
+    name: 'write-function', role: 'logic', level: 1, runsCode: true,
+    files: { 'check.mjs': `import { slugify } from './slug.mjs';
+const cases = [['Hello World', 'hello-world'], ['  Été à Dakar !  ', 'ete-a-dakar'], ['a--b__c', 'a-b-c'], ['', '']];
+for (const [i, o] of cases) if (slugify(i) !== o) { console.error(i, '→', slugify(i), '≠', o); process.exit(1); }` },
+    prompt: 'Create slug.mjs exporting a function slugify(text): lowercase, accents removed, every run of non-alphanumeric characters becomes one "-", no "-" at the start or end. check.mjs must pass with `node check.mjs`. Do not change check.mjs.',
+    passed: dir => node(dir, 'check.mjs', box),
+  },
+  {
+    name: 'fix-bug', role: 'logic', level: 2, runsCode: true,
+    files: {
+      'cart.mjs': `export function total(items, coupon) {
+  let sum = 0;
+  for (let i = 1; i < items.length; i++) sum += items[i].price * items[i].qty;
+  if (coupon === 'TEN') sum = sum - 10 / 100;
+  return Math.round(sum * 100) / 100;
+}
+`,
+      'test.mjs': `import { total } from './cart.mjs';
+const items = [{ price: 10, qty: 2 }, { price: 5.5, qty: 1 }];
+const ok = total(items) === 25.5 && total(items, 'TEN') === 22.95 && total([]) === 0;
+if (!ok) { console.error(total(items), total(items, 'TEN'), total([])); process.exit(1); }`,
+    },
+    prompt: 'test.mjs fails. Fix the bugs in cart.mjs so that `node test.mjs` passes ("TEN" means 10% off). Do not change test.mjs.',
+    passed: dir => node(dir, 'test.mjs', box),
+  },
+  {
+    name: 'find-bug', role: 'review', level: 2,
+    files: { 'paginate.js': `function paginate(items, page, size) {
+  const pages = Math.ceil(items.length / size);
+  if (page < 1) page = 1;
+  if (page > pages) page = pages;
+  const start = page * size;
+  return { pages, items: items.slice(start, start + size) };
+}
+module.exports = { paginate };
+` },
+    prompt: 'Review paginate.js (pages are numbered from 1). Do not change any file. Answer with the number of the line that holds the bug, in the form LINE: <number>, then one sentence.',
+    passed: (_dir, out) => /LINE:\s*5\b/i.test(out),
+  },
+  {
+    name: 'small-edit', role: 'quick', level: 1,
+    files: { 'config.json': '{\n  "name": "shop",\n  "port": 3000,\n  "debug": true\n}\n' },
+    prompt: 'In config.json, set port to 8080 and debug to false. Keep the file valid JSON and change nothing else.',
+    passed: dir => { try { const c = JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')); return c.port === 8080 && c.debug === false && c.name === 'shop' && Object.keys(c).length === 3; } catch { return false; } },
+  },
+  {
+    name: 'form-page', role: 'design', level: 1,
+    prompt: 'Create index.html: a sign-up page with a form holding a required email field (type email), a password field of at least 8 characters (minlength), a label for each field, and a submit button. Plain HTML and CSS only, in that one file.',
+    passed: dir => {
+      if (!existsSync(join(dir, 'index.html'))) return false;
+      const h = readFileSync(join(dir, 'index.html'), 'utf8').toLowerCase();
+      return /<form[\s>]/.test(h) && /type=["']?email/.test(h) && /required/.test(h) && /type=["']?password/.test(h)
+        && /minlength=["']?([89]|\d\d)/.test(h) && (h.match(/<label/g) ?? []).length >= 2 && /(type=["']?submit|<button)/.test(h);
+    },
+  },
+];
+
+/** Modèles sans note publique : ceux de vos CLI, et les gratuits d'OpenCode découverts. */
+export function unrated(config: Config, available: Cli[]): Route[] {
+  const routes: Route[] = [];
+  for (const cli of available) for (const model of new Set(config.models[cli] ?? [])) if (model !== 'default' && !scoreFor(model)) routes.push({ cli, model });
+  if (available.includes('opencode')) for (const model of freeModels()) if (!scoreFor(model) && !routes.some(r => r.cli === 'opencode' && r.model === model)) routes.push({ cli: 'opencode', model });
+  return routes;
+}
+
+export interface TrialResult { route: Route; trial: string; ok: boolean; tokens?: number; ms: number; error?: string }
+
+export async function runTrial(route: Route, trial: Trial, journal: Pick<Journal, 'record'> | undefined, start: Launch = launch, timeoutMs = 240_000, isolation: Sandbox | null = sandbox()): Promise<TrialResult> {
+  if (trial.runsCode && !isolation) return { route, trial: trial.name, ok: false, ms: 0, error: 'skipped' };
+  if (isolation) box = isolation;
+  const dir = mkdtempSync(join(tmpdir(), 'orch-bench-'));
+  const began = Date.now();
+  let spent: { input: number; output: number } | undefined;
+  try {
+    for (const [name, text] of Object.entries(trial.files ?? {})) writeFileSync(join(dir, name), text);
+    const r = await start(route, `${trial.prompt}\nWork only in the current folder. Do not ask questions.`, {
+      cwd: dir, readonly: false, auto: false, light: true, signal: new AbortController().signal, timeoutMs,
+      onEvent(e) { if (e.type === 'usage') spent = { input: (spent?.input ?? 0) + e.spent.input, output: (spent?.output ?? 0) + e.spent.output }; },
+    });
+    // Les fichiers de vérification sont réécrits : le modèle a pu les changer pour se donner raison.
+    for (const [name, text] of Object.entries(trial.files ?? {})) if (/^(check|test)\./.test(name)) writeFileSync(join(dir, name), text);
+    const ok = r.ok && trial.passed(dir, r.output);
+    const tokens = spent ? spent.input + spent.output : undefined;
+    const ms = Date.now() - began;
+    // Seul un essai mené à son terme dit quelque chose du modèle : une panne de la CLI, un quota, un nom de modèle refusé, non.
+    if (r.ok) journal?.record(trial.role, `${route.cli}:${route.model}`, ok,
+      { level: trial.level, skills: ['orch-bench'], ms, ...(spent && { tokens, tokensIn: spent.input, tokensOut: spent.output }) });
+    return { route, trial: trial.name, ok, ...(tokens !== undefined && { tokens }), ms, ...(!r.ok && { error: r.error || (r.limit ? 'quota' : 'failed') }) };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}

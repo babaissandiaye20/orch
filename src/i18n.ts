@@ -118,6 +118,7 @@ const en = {
   probing: (n: number) => `testing ${n} model(s) for real…`, probed: (good: string, bad: string) => `${good ? `✓ working: ${good}` : ''}${good && bad ? '\n' : ''}${bad ? `✗ paused: ${bad}` : ''}`,
   why: 'Best candidates (score out of 140)', native: (s: string) => `seen by ${s}`,
   free: 'FREE', perMillion: (i: number, o: number) => `$${i} in / $${o} out per M`, unknownPrice: 'price unknown', rating: 'finding the best role for each model…',
+  benchNone: 'Every model you use already has a public rating. To test some anyway: orch bench cli:model …', benchStart: (n: number, k: number) => `Testing ${n} model(s) on ${k} small tasks checked by a program (no prompt of yours is sent)…`, benchNoBox: 'No sandbox (bubblewrap or docker with node:22-alpine): the 2 tasks that run the model’s code are skipped. To enable them: docker pull node:22-alpine', benchLine: (who: string, task: string, ok: boolean, tokens: string, s: number) => `  ${ok ? '✓' : '✗'} ${who.padEnd(34)} ${task.padEnd(15)} ${tokens.padStart(8)}  ${s} s`, benchSkip: (who: string, task: string, why: string) => `  – ${who.padEnd(34)} ${task.padEnd(15)} ${why}`, benchDone: 'Saved in your journal: orch now uses these results to choose your models. Share them with orch export.', benchBad: (s: string) => `unknown model: ${s} (form cli:model, CLI enabled)`,
   // settings
   settings: 'Settings', language: 'Language', maxAgents: 'Agents at the same time', maxPrice: 'Maximum price of a paid model', jevKey: 'TypeSafe key (Jev)', jevHint: 'optional: faster and more precise',
   set: 'set', notSet: 'not set', saved: 'Saved.',
@@ -139,6 +140,7 @@ const en = {
   orch status             state of the CLIs
   orch team "your idea"   write and approve the needs, data and screens, then build
   orch doctor             check that everything works
+  orch bench [cli:model] test unrated models on small checked tasks
   orch export > runs.json anonymous run statistics to share (no task text, files or paths)
   orch share <url>        send them to a stats server (POST /v1/runs)
   orch stats-server [port] collect (POST /v1/runs) and analyse (GET /v1/report), default 7878
@@ -263,6 +265,7 @@ const fr: Texts = {
   probing: n => `je teste ${n} modèle(s) pour de vrai…`, probed: (good, bad) => `${good ? `✓ marchent : ${good}` : ''}${good && bad ? '\n' : ''}${bad ? `✗ en pause : ${bad}` : ''}`,
   why: 'Meilleurs candidats (note sur 140)', native: s => `vu par ${s}`,
   free: 'GRATUIT', perMillion: (i, o) => `${i} $ entrée / ${o} $ sortie par M`, unknownPrice: 'prix inconnu', rating: 'je cherche le meilleur rôle de chaque modèle…',
+  benchNone: 'Tous vos modèles ont déjà une note publique. Pour en tester quand même : orch bench cli:modèle …', benchStart: (n: number, k: number) => `Je teste ${n} modèle(s) sur ${k} petites tâches vérifiées par un programme (aucune de vos demandes n’est envoyée)…`, benchNoBox: 'Pas de bac à sable (bubblewrap, ou docker avec node:22-alpine) : les 2 tâches qui exécutent le code du modèle sont sautées. Pour les activer : docker pull node:22-alpine', benchLine: (who: string, task: string, ok: boolean, tokens: string, s: number) => `  ${ok ? '✓' : '✗'} ${who.padEnd(34)} ${task.padEnd(15)} ${tokens.padStart(8)}  ${s} s`, benchSkip: (who: string, task: string, why: string) => `  – ${who.padEnd(34)} ${task.padEnd(15)} ${why}`, benchDone: 'Enregistré dans votre journal : orch s’en sert dès maintenant pour choisir vos modèles. Pour les partager : orch export.', benchBad: (s: string) => `modèle inconnu : ${s} (forme cli:modèle, CLI activée)`,
   settings: 'Réglages', language: 'Langue', maxAgents: 'Agents en même temps', maxPrice: 'Prix maximum d’un modèle payant', jevKey: 'Clé TypeSafe (Jev)', jevHint: 'facultatif : plus rapide et plus précis',
   set: 'renseignée', notSet: 'absente', saved: 'Enregistré.',
   firstRun: 'Première utilisation : branchons tes CLI.\n', testing: 'Je teste tes CLI (une petite question à chacune, 1 min 30 au plus)…',
@@ -282,6 +285,7 @@ const fr: Texts = {
   orch status             état des CLI
   orch team "ton idée"    écrire et valider besoins, données et écrans, puis développer
   orch doctor             vérifie que tout marche
+  orch bench [cli:modèle] teste les modèles sans note sur de petites tâches vérifiées
   orch export > runs.json statistiques anonymes à partager (ni texte des tâches, ni fichiers, ni chemins)
   orch share <url>        les envoie à un serveur de statistiques (POST /v1/runs)
   orch stats-server [port] collecte (POST /v1/runs) et analyse (GET /v1/report), 7878 par défaut

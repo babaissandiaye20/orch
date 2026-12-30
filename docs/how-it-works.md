@@ -54,6 +54,19 @@ Each table score is cautious. orch takes the unfavourable end of the 95% confide
 
 Models Arena does not rank (internal names, some free models) are rated from their name. Your own runs always come first.
 
+## Testing models no benchmark rates
+
+```sh
+orch bench                                          # every model you use that has no public rating
+orch bench opencode:opencode/iceman-free kiro-cli:glm-5   # the ones you pick
+```
+
+`orch bench` gives each model five small tasks whose result a program checks, with no AI as judge: write a function that passes its tests, fix a bug, find the faulty line, edit a JSON file, build a form page. Results go into your journal like real runs, so orch uses them right away to choose models. The tasks hold none of your data, so you can run them on free models.
+
+Two of the tasks run code the model wrote. orch runs that code only inside a sandbox with no network, no access to your files and none of your environment variables: bubblewrap, or docker with the `node:22-alpine` image (`docker pull node:22-alpine`). Without one, those two tasks are skipped. orch also rewrites the check files before checking, so a model can't pass by editing its own test. A run that stops on a CLI error (quota, unknown model name) isn't recorded, because it says nothing about the model.
+
+Shared results won't feed the published ratings directly. They will go to a staging area first, where they need several distinct installs and consistency checks, and a maintainer approves the change as a pull request.
+
 ## Sharing your statistics
 
 ```sh
