@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-29T11:10:35Z",
+ "generated": "2026-12-30T10:51:32Z",
  "sources": [
   {
    "name": "Arena",
    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
    "license": "CC BY 4.0",
-   "published": "2026-12-28"
+   "published": "2026-12-29"
   }
  ],
  "aliases": {
@@ -430,7 +430,7 @@
    "roles": {
     "architecture": 0.851,
     "logic": 0.849,
-    "design": 0.436,
+    "design": 0.439,
     "quick": 0.828,
     "review": 0.849,
     "research": 0.757
@@ -442,7 +442,7 @@
    "roles": {
     "architecture": 0.892,
     "logic": 0.874,
-    "design": 0.646,
+    "design": 0.648,
     "quick": 0.886,
     "review": 0.874,
     "research": 0.816
@@ -454,7 +454,7 @@
    "roles": {
     "architecture": 0.892,
     "logic": 0.874,
-    "design": 0.646,
+    "design": 0.648,
     "quick": 0.886,
     "review": 0.874,
     "research": 0.907
@@ -466,7 +466,7 @@
    "roles": {
     "architecture": 0.774,
     "logic": 0.762,
-    "design": 0.782,
+    "design": 0.786,
     "quick": 0.787,
     "review": 0.762,
     "research": 0.779
@@ -489,7 +489,7 @@
    "roles": {
     "architecture": 0.851,
     "logic": 0.849,
-    "design": 0.436,
+    "design": 0.439,
     "quick": 0.828,
     "review": 0.849,
     "research": 0.757
@@ -525,7 +525,7 @@
    "roles": {
     "architecture": 0.602,
     "logic": 0.657,
-    "design": 0.378,
+    "design": 0.38,
     "quick": 0.542,
     "review": 0.657,
     "research": 0.62
@@ -537,7 +537,7 @@
    "roles": {
     "architecture": 0.602,
     "logic": 0.657,
-    "design": 0.378,
+    "design": 0.38,
     "quick": 0.542,
     "review": 0.657,
     "research": 0.62
@@ -560,7 +560,7 @@
    "roles": {
     "architecture": 0.622,
     "logic": 0.734,
-    "design": 0.012,
+    "design": 0.011,
     "quick": 0.603,
     "review": 0.734,
     "research": 0.297
@@ -572,7 +572,7 @@
    "roles": {
     "architecture": 0.601,
     "logic": 0.714,
-    "design": 0.012,
+    "design": 0.011,
     "quick": 0.6,
     "review": 0.714,
     "research": 0.554
@@ -606,7 +606,7 @@
    "roles": {
     "architecture": 0.738,
     "logic": 0.805,
-    "design": 0.198,
+    "design": 0.2,
     "quick": 0.701,
     "review": 0.805,
     "research": 0.462
@@ -618,7 +618,7 @@
    "roles": {
     "architecture": 0.738,
     "logic": 0.79,
-    "design": 0.152,
+    "design": 0.153,
     "quick": 0.701,
     "review": 0.79,
     "research": 0.734
@@ -630,7 +630,7 @@
    "roles": {
     "architecture": 0.725,
     "logic": 0.805,
-    "design": 0.198,
+    "design": 0.2,
     "quick": 0.693,
     "review": 0.805,
     "research": 0.715
@@ -642,7 +642,7 @@
    "roles": {
     "architecture": 0.886,
     "logic": 0.894,
-    "design": 0.294,
+    "design": 0.295,
     "quick": 0.859,
     "review": 0.894,
     "research": 0.881
@@ -654,7 +654,7 @@
    "roles": {
     "architecture": 0.886,
     "logic": 0.886,
-    "design": 0.294,
+    "design": 0.295,
     "quick": 0.859,
     "review": 0.886,
     "research": 0.897
@@ -666,7 +666,7 @@
    "roles": {
     "architecture": 0.826,
     "logic": 0.851,
-    "design": 0.313,
+    "design": 0.315,
     "quick": 0.823,
     "review": 0.851,
     "research": 0.745
@@ -678,7 +678,7 @@
    "roles": {
     "architecture": 0.826,
     "logic": 0.851,
-    "design": 0.313,
+    "design": 0.315,
     "quick": 0.823,
     "review": 0.851,
     "research": 0.828
@@ -690,7 +690,7 @@
    "roles": {
     "architecture": 0.769,
     "logic": 0.769,
-    "design": 0.31,
+    "design": 0.311,
     "quick": 0.736,
     "review": 0.769,
     "research": 0.592
@@ -702,7 +702,7 @@
    "roles": {
     "architecture": 0.769,
     "logic": 0.769,
-    "design": 0.31,
+    "design": 0.311,
     "quick": 0.736,
     "review": 0.769,
     "research": 0.778
@@ -725,7 +725,7 @@
    "roles": {
     "architecture": 0.9,
     "logic": 0.887,
-    "design": 0.557,
+    "design": 0.56,
     "quick": 0.872,
     "review": 0.887,
     "research": 0.832
@@ -737,7 +737,7 @@
    "roles": {
     "architecture": 0.916,
     "logic": 0.902,
-    "design": 0.79,
+    "design": 0.795,
     "quick": 0.886,
     "review": 0.902,
     "research": 0.73
@@ -760,7 +760,7 @@
    "roles": {
     "architecture": 0.752,
     "logic": 0.768,
-    "design": 0.864,
+    "design": 0.965,
     "quick": 0.755,
     "review": 0.768
    },
@@ -781,7 +781,7 @@
    "roles": {
     "architecture": 0.896,
     "logic": 0.887,
-    "design": 0.493,
+    "design": 0.496,
     "quick": 0.861,
     "review": 0.887,
     "research": 0.832
@@ -793,7 +793,7 @@
    "roles": {
     "architecture": 0.898,
     "logic": 0.885,
-    "design": 0.557,
+    "design": 0.56,
     "quick": 0.872,
     "review": 0.885,
     "research": 0.92
@@ -863,7 +863,7 @@
    "roles": {
     "architecture": 0.77,
     "logic": 0.806,
-    "design": 0.249,
+    "design": 0.25,
     "quick": 0.723,
     "review": 0.806,
     "research": 0.673
@@ -886,7 +886,7 @@
    "roles": {
     "architecture": 0.719,
     "logic": 0.745,
-    "design": 0.282,
+    "design": 0.283,
     "quick": 0.674,
     "review": 0.745,
     "research": 0.5
@@ -898,7 +898,7 @@
    "roles": {
     "architecture": 0.777,
     "logic": 0.796,
-    "design": 0.698,
+    "design": 0.701,
     "quick": 0.758,
     "review": 0.796,
     "research": 0.786
@@ -910,7 +910,7 @@
    "roles": {
     "architecture": 0.777,
     "logic": 0.796,
-    "design": 0.698,
+    "design": 0.701,
     "quick": 0.758,
     "review": 0.796,
     "research": 0.786
@@ -944,7 +944,7 @@
    "roles": {
     "architecture": 0.719,
     "logic": 0.745,
-    "design": 0.282,
+    "design": 0.283,
     "quick": 0.674,
     "review": 0.745,
     "research": 0.735
@@ -1205,7 +1205,7 @@
    "roles": {
     "architecture": 0.625,
     "logic": 0.667,
-    "design": 0.357,
+    "design": 0.359,
     "quick": 0.642,
     "review": 0.667,
     "research": 0.6
@@ -1217,7 +1217,7 @@
    "roles": {
     "architecture": 0.603,
     "logic": 0.619,
-    "design": 0.083,
+    "design": 0.084,
     "quick": 0.62,
     "review": 0.619,
     "research": 0.586
@@ -1229,7 +1229,7 @@
    "roles": {
     "architecture": 0.603,
     "logic": 0.619,
-    "design": 0.083,
+    "design": 0.084,
     "quick": 0.62,
     "review": 0.619,
     "research": 0.586
@@ -1241,7 +1241,7 @@
    "roles": {
     "architecture": 0.683,
     "logic": 0.705,
-    "design": 0.357,
+    "design": 0.359,
     "quick": 0.704,
     "review": 0.705,
     "research": 0.662
@@ -1253,7 +1253,7 @@
    "roles": {
     "architecture": 0.663,
     "logic": 0.698,
-    "design": 0.357,
+    "design": 0.359,
     "quick": 0.682,
     "review": 0.698,
     "research": 0.64
@@ -1634,7 +1634,7 @@
    "roles": {
     "architecture": 0.767,
     "logic": 0.776,
-    "design": 0.208,
+    "design": 0.209,
     "quick": 0.8,
     "review": 0.776,
     "research": 0.756
@@ -1646,7 +1646,7 @@
    "roles": {
     "architecture": 0.767,
     "logic": 0.776,
-    "design": 0.208,
+    "design": 0.209,
     "quick": 0.8,
     "review": 0.776,
     "research": 0.756
@@ -1681,7 +1681,7 @@
    "roles": {
     "architecture": 0.754,
     "logic": 0.77,
-    "design": 0.277,
+    "design": 0.279,
     "quick": 0.791,
     "review": 0.77,
     "research": 0.739
@@ -1693,7 +1693,7 @@
    "roles": {
     "architecture": 0.754,
     "logic": 0.77,
-    "design": 0.277,
+    "design": 0.279,
     "quick": 0.791,
     "review": 0.77,
     "research": 0.739
@@ -1705,7 +1705,7 @@
    "roles": {
     "architecture": 0.812,
     "logic": 0.8,
-    "design": 0.371,
+    "design": 0.373,
     "quick": 0.823,
     "review": 0.8,
     "research": 0.82
@@ -1717,7 +1717,7 @@
    "roles": {
     "architecture": 0.812,
     "logic": 0.8,
-    "design": 0.371,
+    "design": 0.373,
     "quick": 0.823,
     "review": 0.8,
     "research": 0.82
@@ -1729,7 +1729,7 @@
    "roles": {
     "architecture": 0.843,
     "logic": 0.818,
-    "design": 0.363,
+    "design": 0.365,
     "quick": 0.859,
     "review": 0.818,
     "research": 0.846
@@ -1741,7 +1741,7 @@
    "roles": {
     "architecture": 0.843,
     "logic": 0.818,
-    "design": 0.363,
+    "design": 0.365,
     "quick": 0.859,
     "review": 0.818,
     "research": 0.846
@@ -1789,7 +1789,7 @@
    "roles": {
     "architecture": 0.941,
     "logic": 0.928,
-    "design": 0.543,
+    "design": 0.546,
     "quick": 0.953,
     "review": 0.928,
     "research": 0.946
@@ -1801,7 +1801,7 @@
    "roles": {
     "architecture": 0.941,
     "logic": 0.928,
-    "design": 0.543,
+    "design": 0.546,
     "quick": 0.953,
     "review": 0.928,
     "research": 0.946
@@ -1813,7 +1813,7 @@
    "roles": {
     "architecture": 0.984,
     "logic": 0.945,
-    "design": 0.678,
+    "design": 0.68,
     "quick": 0.983,
     "review": 0.945,
     "research": 1.0
@@ -1825,7 +1825,7 @@
    "roles": {
     "architecture": 0.984,
     "logic": 0.945,
-    "design": 0.678,
+    "design": 0.68,
     "quick": 0.983,
     "review": 0.945,
     "research": 1.0
@@ -1837,7 +1837,7 @@
    "roles": {
     "architecture": 0.897,
     "logic": 0.837,
-    "design": 0.567,
+    "design": 0.571,
     "quick": 0.883,
     "review": 0.837,
     "research": 0.923
@@ -1849,7 +1849,7 @@
    "roles": {
     "architecture": 0.897,
     "logic": 0.837,
-    "design": 0.567,
+    "design": 0.571,
     "quick": 0.883,
     "review": 0.837,
     "research": 0.923
@@ -1861,7 +1861,7 @@
    "roles": {
     "architecture": 0.949,
     "logic": 0.937,
-    "design": 0.682,
+    "design": 0.684,
     "quick": 0.943,
     "review": 0.937,
     "research": 0.958
@@ -1873,7 +1873,7 @@
    "roles": {
     "architecture": 0.949,
     "logic": 0.937,
-    "design": 0.682,
+    "design": 0.684,
     "quick": 0.943,
     "review": 0.937,
     "research": 0.958
@@ -1907,7 +1907,7 @@
    "roles": {
     "architecture": 0.878,
     "logic": 0.906,
-    "design": 0.671,
+    "design": 0.674,
     "quick": 0.865,
     "review": 0.906,
     "research": 0.898
@@ -1919,7 +1919,7 @@
    "roles": {
     "architecture": 0.878,
     "logic": 0.906,
-    "design": 0.671,
+    "design": 0.674,
     "quick": 0.865,
     "review": 0.906,
     "research": 0.898
@@ -2239,7 +2239,7 @@
    "roles": {
     "architecture": 0.72,
     "logic": 0.753,
-    "design": 0.225,
+    "design": 0.226,
     "quick": 0.738,
     "review": 0.753,
     "research": 0.707
@@ -2251,7 +2251,7 @@
    "roles": {
     "architecture": 0.746,
     "logic": 0.758,
-    "design": 0.405,
+    "design": 0.407,
     "quick": 0.76,
     "review": 0.758,
     "research": 0.737
@@ -2263,7 +2263,7 @@
    "roles": {
     "architecture": 0.746,
     "logic": 0.758,
-    "design": 0.405,
+    "design": 0.407,
     "quick": 0.76,
     "review": 0.758,
     "research": 0.737
@@ -2275,7 +2275,7 @@
    "roles": {
     "architecture": 0.814,
     "logic": 0.794,
-    "design": 0.427,
+    "design": 0.429,
     "quick": 0.779,
     "review": 0.794,
     "research": 0.84
@@ -2287,7 +2287,7 @@
    "roles": {
     "architecture": 0.794,
     "logic": 0.824,
-    "design": 0.412,
+    "design": 0.414,
     "quick": 0.761,
     "review": 0.824,
     "research": 0.808
@@ -2299,7 +2299,7 @@
    "roles": {
     "architecture": 0.814,
     "logic": 0.794,
-    "design": 0.427,
+    "design": 0.429,
     "quick": 0.779,
     "review": 0.794,
     "research": 0.84
@@ -2575,7 +2575,7 @@
    "roles": {
     "architecture": 0.555,
     "logic": 0.607,
-    "design": 0.059,
+    "design": 0.06,
     "quick": 0.563,
     "review": 0.607,
     "research": 0.268
@@ -2735,7 +2735,7 @@
    "roles": {
     "architecture": 0.784,
     "logic": 0.777,
-    "design": 0.232,
+    "design": 0.233,
     "quick": 0.764,
     "review": 0.777,
     "research": 0.803
@@ -2769,7 +2769,7 @@
    "roles": {
     "architecture": 0.691,
     "logic": 0.699,
-    "design": 0.245,
+    "design": 0.246,
     "quick": 0.64,
     "review": 0.699,
     "research": 0.706
@@ -2792,7 +2792,7 @@
    "roles": {
     "architecture": 0.788,
     "logic": 0.78,
-    "design": 0.419,
+    "design": 0.421,
     "quick": 0.721,
     "review": 0.78,
     "research": 0.861
@@ -2815,7 +2815,7 @@
    "roles": {
     "architecture": 0.74,
     "logic": 0.751,
-    "design": 0.247,
+    "design": 0.248,
     "quick": 0.695,
     "review": 0.751,
     "research": 0.755
@@ -2904,7 +2904,7 @@
    "roles": {
     "architecture": 0.742,
     "logic": 0.772,
-    "design": 0.662,
+    "design": 0.667,
     "quick": 0.685,
     "review": 0.772,
     "research": 0.714
@@ -2916,7 +2916,7 @@
    "roles": {
     "architecture": 0.742,
     "logic": 0.772,
-    "design": 0.662,
+    "design": 0.667,
     "quick": 0.685,
     "review": 0.772,
     "research": 0.714
@@ -2928,7 +2928,7 @@
    "roles": {
     "architecture": 0.668,
     "logic": 0.724,
-    "design": 0.561,
+    "design": 0.564,
     "quick": 0.618,
     "review": 0.724,
     "research": 0.679
@@ -2940,7 +2940,7 @@
    "roles": {
     "architecture": 0.668,
     "logic": 0.724,
-    "design": 0.561,
+    "design": 0.564,
     "quick": 0.618,
     "review": 0.724,
     "research": 0.679
@@ -2952,7 +2952,7 @@
    "roles": {
     "architecture": 0.611,
     "logic": 0.644,
-    "design": 0.714,
+    "design": 0.718,
     "quick": 0.551,
     "review": 0.644,
     "research": 0.471
@@ -2964,7 +2964,7 @@
    "roles": {
     "architecture": 0.611,
     "logic": 0.644,
-    "design": 0.714,
+    "design": 0.718,
     "quick": 0.551,
     "review": 0.644,
     "research": 0.471
@@ -2976,7 +2976,7 @@
    "roles": {
     "architecture": 0.64,
     "logic": 0.647,
-    "design": 0.674,
+    "design": 0.677,
     "quick": 0.583,
     "review": 0.647,
     "research": 0.428
@@ -2988,7 +2988,7 @@
    "roles": {
     "architecture": 0.64,
     "logic": 0.647,
-    "design": 0.674,
+    "design": 0.677,
     "quick": 0.583,
     "review": 0.647,
     "research": 0.428
@@ -3024,7 +3024,7 @@
    "roles": {
     "architecture": 0.734,
     "logic": 0.784,
-    "design": 0.691,
+    "design": 0.695,
     "quick": 0.677,
     "review": 0.784,
     "research": 0.71
@@ -3036,7 +3036,7 @@
    "roles": {
     "architecture": 0.734,
     "logic": 0.784,
-    "design": 0.691,
+    "design": 0.695,
     "quick": 0.677,
     "review": 0.784,
     "research": 0.71
@@ -3048,7 +3048,7 @@
    "roles": {
     "architecture": 0.567,
     "logic": 0.589,
-    "design": 0.356,
+    "design": 0.357,
     "quick": 0.506,
     "review": 0.589,
     "research": 0.294
@@ -3060,7 +3060,7 @@
    "roles": {
     "architecture": 0.567,
     "logic": 0.589,
-    "design": 0.356,
+    "design": 0.357,
     "quick": 0.506,
     "review": 0.589,
     "research": 0.294
@@ -3072,7 +3072,7 @@
    "roles": {
     "architecture": 0.595,
     "logic": 0.653,
-    "design": 0.524,
+    "design": 0.527,
     "quick": 0.541,
     "review": 0.653,
     "research": 0.371
@@ -3084,7 +3084,7 @@
    "roles": {
     "architecture": 0.595,
     "logic": 0.653,
-    "design": 0.524,
+    "design": 0.527,
     "quick": 0.541,
     "review": 0.653,
     "research": 0.371
@@ -3461,7 +3461,7 @@
    "roles": {
     "architecture": 0.687,
     "logic": 0.72,
-    "design": 0.305,
+    "design": 0.306,
     "quick": 0.692,
     "review": 0.72,
     "research": 0.6
@@ -3473,7 +3473,7 @@
    "roles": {
     "architecture": 0.67,
     "logic": 0.687,
-    "design": 0.424,
+    "design": 0.426,
     "quick": 0.635,
     "review": 0.687,
     "research": 0.677
@@ -3485,7 +3485,7 @@
    "roles": {
     "architecture": 0.67,
     "logic": 0.687,
-    "design": 0.424,
+    "design": 0.426,
     "quick": 0.635,
     "review": 0.687,
     "research": 0.677
@@ -3497,7 +3497,7 @@
    "roles": {
     "architecture": 0.568,
     "logic": 0.58,
-    "design": 0.465,
+    "design": 0.467,
     "quick": 0.545,
     "review": 0.58,
     "research": 0.558
@@ -3509,7 +3509,7 @@
    "roles": {
     "architecture": 0.568,
     "logic": 0.58,
-    "design": 0.465,
+    "design": 0.467,
     "quick": 0.545,
     "review": 0.58,
     "research": 0.558
@@ -3699,7 +3699,7 @@
    "roles": {
     "architecture": 0.659,
     "logic": 0.699,
-    "design": 0.224,
+    "design": 0.225,
     "quick": 0.672,
     "review": 0.699,
     "research": 0.647
@@ -3735,7 +3735,7 @@
    "roles": {
     "architecture": 0.478,
     "logic": 0.528,
-    "design": 0.319,
+    "design": 0.322,
     "quick": 0.362,
     "review": 0.528,
     "research": 0.517
@@ -3747,7 +3747,7 @@
    "roles": {
     "architecture": 0.584,
     "logic": 0.665,
-    "design": 0.462,
+    "design": 0.464,
     "quick": 0.544,
     "review": 0.665
    },
@@ -3826,7 +3826,7 @@
    "roles": {
     "architecture": 0.623,
     "logic": 0.748,
-    "design": 0.038,
+    "design": 0.037,
     "quick": 0.606,
     "review": 0.748,
     "research": 0.595
@@ -3850,7 +3850,7 @@
    "roles": {
     "architecture": 0.738,
     "logic": 0.763,
-    "design": 0.225,
+    "design": 0.226,
     "quick": 0.717,
     "review": 0.763,
     "research": 0.747
@@ -3907,7 +3907,7 @@
    "roles": {
     "architecture": 0.807,
     "logic": 0.811,
-    "design": 0.496,
+    "design": 0.499,
     "quick": 0.776,
     "review": 0.811,
     "research": 0.821
@@ -3919,7 +3919,7 @@
    "roles": {
     "architecture": 0.748,
     "logic": 0.78,
-    "design": 0.54,
+    "design": 0.542,
     "quick": 0.72,
     "review": 0.78,
     "research": 0.764
@@ -3931,7 +3931,7 @@
    "roles": {
     "architecture": 0.748,
     "logic": 0.78,
-    "design": 0.54,
+    "design": 0.542,
     "quick": 0.72,
     "review": 0.78,
     "research": 0.764
@@ -3965,7 +3965,7 @@
    "roles": {
     "architecture": 0.807,
     "logic": 0.811,
-    "design": 0.496,
+    "design": 0.499,
     "quick": 0.776,
     "review": 0.811,
     "research": 0.821
@@ -4340,7 +4340,7 @@
    "roles": {
     "architecture": 0.771,
     "logic": 0.795,
-    "design": 0.171,
+    "design": 0.172,
     "quick": 0.742,
     "review": 0.795,
     "research": 0.775
@@ -4352,7 +4352,7 @@
    "roles": {
     "architecture": 0.739,
     "logic": 0.791,
-    "design": 0.455,
+    "design": 0.457,
     "quick": 0.703,
     "review": 0.791,
     "research": 0.75
@@ -4364,7 +4364,7 @@
    "roles": {
     "architecture": 0.864,
     "logic": 0.896,
-    "design": 0.439,
+    "design": 0.441,
     "quick": 0.83,
     "review": 0.896,
     "research": 0.888
@@ -4505,7 +4505,7 @@
    "roles": {
     "architecture": 0.727,
     "logic": 0.721,
-    "design": 0.635,
+    "design": 0.638,
     "quick": 0.668,
     "review": 0.721,
     "research": 0.769
@@ -4539,7 +4539,7 @@
    "roles": {
     "architecture": 0.583,
     "logic": 0.637,
-    "design": 0.495,
+    "design": 0.494,
     "quick": 0.549,
     "review": 0.637,
     "research": 0.574
@@ -4551,7 +4551,7 @@
    "roles": {
     "architecture": 0.583,
     "logic": 0.637,
-    "design": 0.495,
+    "design": 0.494,
     "quick": 0.549,
     "review": 0.637,
     "research": 0.574
@@ -4563,7 +4563,7 @@
    "roles": {
     "architecture": 0.525,
     "logic": 0.569,
-    "design": 0.399,
+    "design": 0.404,
     "quick": 0.411,
     "review": 0.569,
     "research": 0.578
@@ -4575,7 +4575,7 @@
    "roles": {
     "architecture": 0.525,
     "logic": 0.569,
-    "design": 0.399,
+    "design": 0.404,
     "quick": 0.411,
     "review": 0.569,
     "research": 0.578
@@ -4675,7 +4675,7 @@
    "roles": {
     "architecture": 0.64,
     "logic": 0.683,
-    "design": 0.344,
+    "design": 0.346,
     "quick": 0.591,
     "review": 0.683,
     "research": 0.651
@@ -4868,7 +4868,7 @@
    "roles": {
     "architecture": 0.711,
     "logic": 0.819,
-    "design": 0.356,
+    "design": 0.358,
     "quick": 0.743,
     "review": 0.819,
     "research": 0.685
@@ -4880,7 +4880,7 @@
    "roles": {
     "architecture": 0.711,
     "logic": 0.819,
-    "design": 0.356,
+    "design": 0.358,
     "quick": 0.743,
     "review": 0.819,
     "research": 0.685
@@ -4904,7 +4904,7 @@
    "roles": {
     "architecture": 0.679,
     "logic": 0.74,
-    "design": 0.371,
+    "design": 0.372,
     "quick": 0.639,
     "review": 0.74
    },
@@ -4915,7 +4915,7 @@
    "roles": {
     "architecture": 0.679,
     "logic": 0.74,
-    "design": 0.371,
+    "design": 0.372,
     "quick": 0.639,
     "review": 0.74
    },
@@ -4937,7 +4937,7 @@
    "roles": {
     "architecture": 0.739,
     "logic": 0.792,
-    "design": 0.284,
+    "design": 0.285,
     "quick": 0.79,
     "review": 0.792,
     "research": 0.708
@@ -4949,7 +4949,7 @@
    "roles": {
     "architecture": 0.758,
     "logic": 0.81,
-    "design": 0.27,
+    "design": 0.271,
     "quick": 0.808,
     "review": 0.81,
     "research": 0.722
@@ -4961,7 +4961,7 @@
    "roles": {
     "architecture": 0.758,
     "logic": 0.81,
-    "design": 0.27,
+    "design": 0.271,
     "quick": 0.808,
     "review": 0.81,
     "research": 0.722
@@ -4973,7 +4973,7 @@
    "roles": {
     "architecture": 0.806,
     "logic": 0.828,
-    "design": 0.485,
+    "design": 0.487,
     "quick": 0.832,
     "review": 0.828,
     "research": 0.798
@@ -4985,7 +4985,7 @@
    "roles": {
     "architecture": 0.806,
     "logic": 0.828,
-    "design": 0.485,
+    "design": 0.487,
     "quick": 0.832,
     "review": 0.828,
     "research": 0.798
@@ -4997,7 +4997,7 @@
    "roles": {
     "architecture": 0.84,
     "logic": 0.869,
-    "design": 0.467,
+    "design": 0.47,
     "quick": 0.871,
     "review": 0.869,
     "research": 0.825
@@ -5009,7 +5009,7 @@
    "roles": {
     "architecture": 0.84,
     "logic": 0.869,
-    "design": 0.467,
+    "design": 0.47,
     "quick": 0.871,
     "review": 0.869,
     "research": 0.825
@@ -5064,7 +5064,7 @@
    "roles": {
     "architecture": 0.558,
     "logic": 0.603,
-    "design": 0.044,
+    "design": 0.043,
     "quick": 0.567,
     "review": 0.603,
     "research": 0.542
@@ -5076,7 +5076,7 @@
    "roles": {
     "architecture": 0.558,
     "logic": 0.603,
-    "design": 0.044,
+    "design": 0.043,
     "quick": 0.567,
     "review": 0.603,
     "research": 0.542
@@ -5798,7 +5798,7 @@
    "roles": {
     "architecture": 0.693,
     "logic": 0.709,
-    "design": 0.175,
+    "design": 0.176,
     "quick": 0.686,
     "review": 0.709,
     "research": 0.699
@@ -5844,7 +5844,7 @@
    "roles": {
     "architecture": 0.705,
     "logic": 0.741,
-    "design": 0.374,
+    "design": 0.375,
     "quick": 0.68,
     "review": 0.741,
     "research": 0.714
@@ -5856,7 +5856,7 @@
    "roles": {
     "architecture": 0.807,
     "logic": 0.805,
-    "design": 0.519,
+    "design": 0.521,
     "quick": 0.813,
     "review": 0.805,
     "research": 0.877
@@ -6216,7 +6216,7 @@
    "roles": {
     "architecture": 0.707,
     "logic": 0.736,
-    "design": 0.358,
+    "design": 0.361,
     "quick": 0.677,
     "review": 0.736,
     "research": 0.708
