@@ -55,6 +55,7 @@ jobs:
               assert len(k) < 120 and 1 <= m['power'] <= 3, k
               assert all(0 <= v <= 1 for v in m['roles'].values()), k
               assert all(isinstance(v, int) and 100 <= v < 1e9 for v in m.get('tokens', {}).values()), k
+              assert 'perTask' not in m or (isinstance(m['perTask'].get('outputTokens'), int) and 100 <= m['perTask']['outputTokens'] < 1e9), k
           print(len(d['models']), 'models')
           PY
           cp incoming/scores.json data/scores.json

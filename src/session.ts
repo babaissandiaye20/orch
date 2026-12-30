@@ -180,11 +180,11 @@ export async function runRequest(task: string, history: Turn[], options: Options
     const mine = new Map([...(env.journal?.efficiency?.(role, level) ?? new Map())].filter(([, s]) => s.runs >= 3));
     // Les valeurs partagées ne servent que sans aucune mesure à vous : elles ne doivent pas servir d'étalon à vos propres mesures.
     if (mine.size) return mine;
-    for (const n of cluster) {
-      const shared = scoreFor(n.model)?.tokens?.[role];
-      if (!mine.has(key(n)) && shared) mine.set(key(n), { median: shared, runs: 3 });
-    }
-    return mine;
+    // Une seule source à la fois, pour comparer ce qui est comparable : les mesures des utilisateurs d'orch (entrée + sortie)
+    // si au moins deux modèles en ont, sinon les tokens écrits par tâche d'Agent Arena.
+    const shared = new Map(cluster.flatMap(n => { const v = scoreFor(n.model)?.tokens?.[role]; return v ? [[key(n), { median: v, runs: 3 }] as const] : []; }));
+    if (shared.size >= 2) return shared;
+    return new Map(cluster.flatMap(n => { const v = scoreFor(n.model)?.perTask?.outputTokens; return v ? [[key(n), { median: v, runs: 3 }] as const] : []; }));
   };
   const rank = (role: Role, level: Level, skills: Skill[]): Ranked[] =>
     schedule(cluster, { role, level, skills }, { available, pauses: activePauses(), running, success: env.journal?.success(role, level) ?? new Map(), tokens: spending(role, level), skills: env.journal?.skillSuccess?.(role) ?? new Map(), used: env.journal?.used?.() ?? new Map() });

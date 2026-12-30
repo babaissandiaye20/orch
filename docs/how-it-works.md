@@ -35,7 +35,24 @@ orch learns from every run. Each run keeps its difficulty, skills, duration and 
 
 ## Starting ratings for models
 
-Every night, a GitHub workflow (`.github/workflows/scores.yml`) rebuilds `data/scores.json` from the [Arena leaderboard](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0), with one score per task type, and `data/aliases.json` maps orch's model names to Arena's. orch downloads the file at start when its copy is older than 24 hours, and `/status` shows its age. Models Arena does not rank (internal names, some free models) are rated from their name, then from your own runs, which always come first.
+Every night, a GitHub workflow (`.github/workflows/scores.yml`) rebuilds `data/scores.json` from the [Arena leaderboard dataset](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0). `data/aliases.json` maps orch's model names to Arena's. orch downloads the file at start when its copy is older than 24 hours, and `/status` shows its age.
+
+Each task type draws on several Arena tables, weighted:
+
+| Task type | Tables (weight) |
+|---|---|
+| code and logic | Agent Arena task outcome on code (3), agent capability on code (2), text coding (2), bash reliability (1), tool hallucination (1), tool efficiency on code (1) |
+| architecture | text hard prompts (2), text expert (2), agent capability on work (1), agent task outcome on work (1) |
+| design | Code Arena webdev (3), webdev React (1), agent task outcome on code (1) |
+| review | text coding (2), text hard prompts (1), agent steerability (1), tool hallucination (1) |
+| research | search (3), text expert (1), agent task outcome on work (1) |
+| small tasks | tool efficiency on code (2), text overall (1), agent task outcome on chat (1) |
+
+Agent Arena tables come from real coding-agent sessions, which is the work orch's agents do. Text and search use Arena's style-controlled tables, so long, heavily formatted answers don't earn extra points.
+
+Each table score is cautious. orch takes the unfavourable end of the 95% confidence interval instead of the mean, so a model with few votes ranks below an equally rated model with many. Scores run from 0 at the 10th percentile to 1 for the best model. When a name covers several settings (Low, High, Max), the plain name gets their median, because the default setting is rarely Max. orch then averages the tables that know the model, plus a neutral 0.5 counted as one table, so a model measured by one or two tables stays near the middle. The file also keeps Agent Arena's median output tokens and cost per task, which orch uses to compare token efficiency until you have runs of your own.
+
+Models Arena does not rank (internal names, some free models) are rated from their name. Your own runs always come first.
 
 ## Sharing your statistics
 

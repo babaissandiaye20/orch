@@ -9,7 +9,11 @@ import type { Role } from './types.js';
 
 export interface ModelScore { power: number; roles: Partial<Record<Role, number>>; source: 'arena' | 'orch'; runs?: number;
   /** Tokens médians (entrée + sortie) pour réussir chaque type de tâche, mesurés par les utilisateurs d'orch. */
-  tokens?: Partial<Record<Role, number>> }
+  tokens?: Partial<Record<Role, number>>;
+  /** Nombre de tableaux Arena qui mesurent ce modèle : plus il y en a, plus la note est sûre. */
+  signals?: number;
+  /** Médianes par tâche d'agent, mesurées par Agent Arena sur de vraies sessions : tokens écrits, coût en dollars. */
+  perTask?: { outputTokens: number; cost?: number } }
 export interface Scores {
   generated: string;
   sources: { name: string; url?: string; license?: string; published?: string | null; models?: number }[];
@@ -67,6 +71,12 @@ function dropBadTokens(s: Scores): void {
     if (m.tokens === undefined) continue;
     if (typeof m.tokens !== 'object' || m.tokens === null) { delete m.tokens; continue; }
     for (const [r, v] of Object.entries(m.tokens)) if (!(Number.isInteger(v) && v! >= 100 && v! < 1e9)) delete m.tokens[r as Role];
+  }
+  for (const m of Object.values(s.models)) {
+    const p = m.perTask as any;
+    if (p !== undefined && !(p && Number.isInteger(p.outputTokens) && p.outputTokens >= 100 && p.outputTokens < 1e9
+      && (p.cost === undefined || (typeof p.cost === 'number' && p.cost >= 0 && p.cost < 1e4)))) delete m.perTask;
+    if (m.signals !== undefined && !(Number.isInteger(m.signals) && m.signals >= 0 && m.signals < 100)) delete m.signals;
   }
 }
 
