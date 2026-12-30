@@ -1,7 +1,7 @@
 import './setup.js';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -843,4 +843,16 @@ test('langues : anglais par défaut, choix par numéro ou par nom, 4 langues com
   setLanguage('zh'); assert.match(t().tagline, /AI/);
   setLanguage('de'); assert.match(t().commands.help, /Hilfe/);
   setLanguage('en');
+});
+
+test('premier lancement dans un terminal : la langue est demandée, puis la connexion des IA a bien lieu', { skip: process.platform !== 'linux' || !existsSync('/usr/bin/script') }, () => {
+  // Régression : enregistrer la langue créait config.json, et orch sautait alors la connexion des IA.
+  const home = folder(), bin = folder();
+  symlinkSync(process.execPath, join(bin, 'node'));
+  const r = spawnSync('/usr/bin/script', ['-qc', `node ${join(process.cwd(), 'dist/src/cli.js')}`, '/dev/null'],
+    { input: '2\r', encoding: 'utf8', timeout: 60_000, env: { HOME: home, PATH: bin, TERM: 'xterm', SHELL: '/bin/sh' } });
+  const out = r.stdout.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '');
+  assert.match(out, /Language \/ Langue/);
+  assert.match(out, /Première utilisation : branchons tes CLI/, 'la connexion des IA suit le choix de la langue, en français');
+  assert.equal(JSON.parse(readFileSync(join(home, '.config/orch/config.json'), 'utf8')).language, 'fr');
 });
