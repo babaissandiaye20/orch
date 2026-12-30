@@ -4,9 +4,9 @@
  *  l'ordonnanceur s'en sert tout de suite (réussite, tokens), et `orch export` peut le partager.
  *  Les épreuves ne contiennent aucune donnée de l'utilisateur : on peut les donner sans risque à un modèle gratuit. */
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, constants, existsSync, lstatSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import type { Journal } from './journal.js';
 import { launch, type Launch } from './runner.js';
 import type { Config } from './config.js';
@@ -18,48 +18,105 @@ export interface Trial {
   name: string; role: Role; level: 1 | 2;
   files?: Record<string, string>;
   prompt: string;
-  /** La vérification exécute du code écrit par le modèle : seulement dans un bac à sable (sinon l'épreuve est sautée). */
-  runsCode?: boolean;
-  /** Réussi ou non, d'après les fichiers laissés et la réponse : jamais d'après l'avis d'une IA. */
-  passed(dir: string, output: string): boolean;
+  /** Épreuve de code : le fichier que le modèle doit écrire, la fonction à appeler, des cas (connus et tirés au hasard)
+   *  et notre implémentation de référence. orch compare lui-même les résultats : le code de sortie ne compte pas. */
+  code?: { file: string; fn: string; cases(): unknown[][]; reference(...args: unknown[]): unknown; same?(got: unknown, want: unknown): boolean };
+  /** Pour les autres épreuves : réussi ou non d'après les fichiers laissés et la réponse, jamais d'après l'avis d'une IA. */
+  passed?(dir: string, output: string): boolean;
 }
 
 export type Sandbox = 'bwrap' | 'docker';
 const IMAGE = 'node:22-alpine';
 let found: Sandbox | null | undefined;
+let why = '';
+/** Raison pour laquelle aucun bac à sable n'a pu démarrer (diagnostic). */
+export const sandboxError = () => why;
+
+/** bubblewrap sur liste blanche : /usr et les bibliothèques système, le programme node, le dossier de l'épreuve.
+ *  Ni /home, ni /run (donc ni docker.sock ni la session), ni /etc, ni réseau, ni variables d'environnement. */
+function bwrapArgs(dir: string): string[] {
+  const args = ['--unshare-all', '--die-with-parent', '--new-session', '--clearenv', '--ro-bind', '/usr', '/usr'];
+  for (const p of ['/bin', '/sbin', '/lib', '/lib64', '/lib32']) {
+    try {
+      if (lstatSync(p).isSymbolicLink()) args.push('--symlink', readlinkSync(p), p);
+      else args.push('--ro-bind', p, p);
+    } catch { /* absent sur ce système */ }
+  }
+  return [...args, '--ro-bind', process.execPath, '/node', '--ro-bind', dir, '/work', '--chdir', '/work', '--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp'];
+}
+
 /** Un vrai bac à sable : sans réseau, sans les fichiers de l'utilisateur, sans ses variables d'environnement (donc sans ses clés). */
 export function sandbox(): Sandbox | null {
   if (found !== undefined) return found;
-  const bin = dirname(dirname(process.execPath));
-  const bwrap = spawnSync('bwrap', [...BWRAP(bin, tmpdir()), process.execPath, '-e', '0'], { stdio: 'ignore', timeout: 10_000 });
-  if (bwrap.status === 0) return found = 'bwrap';
-  const docker = spawnSync('docker', ['image', 'inspect', IMAGE], { stdio: 'ignore', timeout: 10_000 });
-  return found = docker.status === 0 ? 'docker' : null;
+  const dir = mkdtempSync(join(tmpdir(), 'orch-box-'));
+  try {
+    const b = spawnSync('bwrap', [...bwrapArgs(dir), '/node', '-e', 'process.exit(require("fs").existsSync("/home") ? 3 : 0)'], { timeout: 10_000, env: {}, encoding: 'utf8' });
+    if (b.status === 0) return found = 'bwrap';
+    why = `bwrap: ${(b.stderr || b.error?.message || `code ${b.status}`).trim()}`;
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const d = spawnSync('docker', ['image', 'inspect', IMAGE], { stdio: 'ignore', timeout: 10_000 });
+  if (d.status === 0) return found = 'docker';
+  why += ` · docker: no ${IMAGE} image`;
+  return found = null;
 }
-const BWRAP = (bin: string, dir: string) => ['--unshare-all', '--die-with-parent', '--clearenv', '--ro-bind', '/', '/', '--tmpfs', '/home', '--tmpfs', '/root',
-  '--tmpfs', '/tmp', '--ro-bind', bin, bin, '--ro-bind', dir, '/work', '--chdir', '/work', '--dev', '/dev', '--proc', '/proc'];
 
-/** Exécute un fichier de vérification dans le bac à sable, en lecture seule sur le dossier de l'épreuve. */
-function node(dir: string, file: string, box: Sandbox): boolean {
-  if (box === 'bwrap') return spawnSync('bwrap', [...BWRAP(dirname(dirname(process.execPath)), dir), process.execPath, file], { timeout: 20_000, env: {} }).status === 0;
-  // L'utilisateur « nobody » du conteneur doit pouvoir lire le dossier : il ne contient que l'épreuve.
-  chmodSync(dir, 0o755); for (const f of readdirSync(dir)) chmodSync(join(dir, f), 0o644);
-  return spawnSync('docker', ['run', '--rm', '--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user=65534:65534',
-    '--memory=256m', '--pids-limit=64', '-v', `${dir}:/work:ro`, '-w', '/work', IMAGE, 'node', file], { timeout: 60_000, env: { PATH: process.env.PATH ?? '' } }).status === 0;
+const MAX_FILE = 100_000;
+/** Vérifie une épreuve de code dans un dossier neuf : seulement le fichier du modèle (fichier ordinaire, pas de lien)
+ *  et notre propre script, qui écrit les résultats ; orch les compare à sa référence. */
+export function checkCode(workDir: string, code: NonNullable<Trial['code']>, box: Sandbox): boolean {
+  const source = join(workDir, code.file);
+  let text: string;
+  try {
+    const st = lstatSync(source);
+    if (!st.isFile() || st.size > MAX_FILE) return false;
+    const fd = openSync(source, constants.O_RDONLY | constants.O_NOFOLLOW);
+    try { text = readFileSync(fd, 'utf8'); } finally { closeSync(fd); }
+  } catch { return false; }
+  const cases = code.cases();
+  const fresh = mkdtempSync(join(tmpdir(), 'orch-check-'));
+  try {
+    writeFileSync(join(fresh, code.file), text, { flag: 'wx' });
+    writeFileSync(join(fresh, 'harness.mjs'), `const cases = ${JSON.stringify(cases)};
+const m = await import('./${code.file}');
+const out = cases.map(args => { try { return m.${code.fn}(...args); } catch { return { error: true }; } });
+console.log('RESULT ' + JSON.stringify(out));`, { flag: 'wx' });
+    chmodSync(fresh, 0o755); for (const f of readdirSync(fresh)) chmodSync(join(fresh, f), 0o644);
+    const r = box === 'bwrap'
+      ? spawnSync('bwrap', [...bwrapArgs(fresh), '/node', 'harness.mjs'], { timeout: 20_000, env: {}, encoding: 'utf8', maxBuffer: 1_000_000 })
+      : spawnSync('docker', ['run', '--rm', '--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user=65534:65534',
+        '--memory=256m', '--pids-limit=64', '-v', `${fresh}:/work:ro`, '-w', '/work', IMAGE, 'node', 'harness.mjs'],
+        { timeout: 60_000, env: { PATH: process.env.PATH ?? '' }, encoding: 'utf8', maxBuffer: 1_000_000 });
+    const line = (r.stdout ?? '').split('\n').reverse().find(l => l.startsWith('RESULT '));
+    if (!line) return false;
+    const got = JSON.parse(line.slice(7)) as unknown[];
+    return got.length === cases.length && cases.every((args, i) => (code.same ?? ((a, b) => JSON.stringify(a) === JSON.stringify(b)))(got[i], code.reference(...args)));
+  } catch { return false; } finally { rmSync(fresh, { recursive: true, force: true }); }
 }
-let box: Sandbox = 'bwrap';
+
+const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]!;
+const slugRef = (t: unknown) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const totalRef = (items: unknown, coupon?: unknown) => {
+  let sum = 0; for (const it of items as { price: number; qty: number }[]) sum += it.price * it.qty;
+  if (coupon === 'TEN') sum *= 0.9;
+  return Math.round(sum * 100) / 100;
+};
 
 export const TRIALS: Trial[] = [
   {
-    name: 'write-function', role: 'logic', level: 1, runsCode: true,
+    name: 'write-function', role: 'logic', level: 1,
     files: { 'check.mjs': `import { slugify } from './slug.mjs';
 const cases = [['Hello World', 'hello-world'], ['  Été à Dakar !  ', 'ete-a-dakar'], ['a--b__c', 'a-b-c'], ['', '']];
 for (const [i, o] of cases) if (slugify(i) !== o) { console.error(i, '→', slugify(i), '≠', o); process.exit(1); }` },
     prompt: 'Create slug.mjs exporting a function slugify(text): lowercase, accents removed, every run of non-alphanumeric characters becomes one "-", no "-" at the start or end. check.mjs must pass with `node check.mjs`. Do not change check.mjs.',
-    passed: dir => node(dir, 'check.mjs', box),
+    code: {
+      file: 'slug.mjs', fn: 'slugify', reference: slugRef,
+      // Cas connus, puis cas tirés au hasard au moment de vérifier : une réponse écrite en dur ne passe pas.
+      cases: () => [['Hello World'], ['  Été à Dakar !  '], ['a--b__c'], [''],
+        ...Array.from({ length: 6 }, () => [Array.from({ length: 4 + Math.floor(Math.random() * 4) }, () => pick(['Ça', 'va', ' ', '--', 'ÉLÈVE', 'x9', '!!', 'Noël', '_', 'Dakar'])).join(pick([' ', '-', '__', '']))])],
+    },
   },
   {
-    name: 'fix-bug', role: 'logic', level: 2, runsCode: true,
+    name: 'fix-bug', role: 'logic', level: 2,
     files: {
       'cart.mjs': `export function total(items, coupon) {
   let sum = 0;
@@ -74,7 +131,16 @@ const ok = total(items) === 25.5 && total(items, 'TEN') === 22.95 && total([]) =
 if (!ok) { console.error(total(items), total(items, 'TEN'), total([])); process.exit(1); }`,
     },
     prompt: 'test.mjs fails. Fix the bugs in cart.mjs so that `node test.mjs` passes ("TEN" means 10% off). Do not change test.mjs.',
-    passed: dir => node(dir, 'test.mjs', box),
+    code: {
+      file: 'cart.mjs', fn: 'total', reference: totalRef,
+      // Un centime d'écart toléré : sum * 0.9 et sum - sum / 10 n'arrondissent pas toujours pareil.
+      same: (got, want) => typeof got === 'number' && Math.abs(got - (want as number)) <= 0.011,
+      cases: () => {
+        const items = () => Array.from({ length: Math.floor(Math.random() * 5) }, () => ({ price: Math.round(Math.random() * 5000) / 100, qty: 1 + Math.floor(Math.random() * 4) }));
+        return [[[{ price: 10, qty: 2 }, { price: 5.5, qty: 1 }]], [[{ price: 10, qty: 2 }, { price: 5.5, qty: 1 }], 'TEN'], [[]],
+          ...Array.from({ length: 6 }, () => Math.random() < 0.5 ? [items(), 'TEN'] : [items()])];
+      },
+    },
   },
   {
     name: 'find-bug', role: 'review', level: 2,
@@ -119,8 +185,7 @@ export function unrated(config: Config, available: Cli[]): Route[] {
 export interface TrialResult { route: Route; trial: string; ok: boolean; tokens?: number; ms: number; error?: string }
 
 export async function runTrial(route: Route, trial: Trial, journal: Pick<Journal, 'record'> | undefined, start: Launch = launch, timeoutMs = 240_000, isolation: Sandbox | null = sandbox()): Promise<TrialResult> {
-  if (trial.runsCode && !isolation) return { route, trial: trial.name, ok: false, ms: 0, error: 'skipped' };
-  if (isolation) box = isolation;
+  if (trial.code && !isolation) return { route, trial: trial.name, ok: false, ms: 0, error: 'skipped' };
   const dir = mkdtempSync(join(tmpdir(), 'orch-bench-'));
   const began = Date.now();
   let spent: { input: number; output: number } | undefined;
@@ -130,9 +195,7 @@ export async function runTrial(route: Route, trial: Trial, journal: Pick<Journal
       cwd: dir, readonly: false, auto: false, light: true, signal: new AbortController().signal, timeoutMs,
       onEvent(e) { if (e.type === 'usage') spent = { input: (spent?.input ?? 0) + e.spent.input, output: (spent?.output ?? 0) + e.spent.output }; },
     });
-    // Les fichiers de vérification sont réécrits : le modèle a pu les changer pour se donner raison.
-    for (const [name, text] of Object.entries(trial.files ?? {})) if (/^(check|test)\./.test(name)) writeFileSync(join(dir, name), text);
-    const ok = r.ok && trial.passed(dir, r.output);
+    const ok = r.ok && (trial.code ? checkCode(dir, trial.code, isolation!) : !!trial.passed?.(dir, r.output));
     const tokens = spent ? spent.input + spent.output : undefined;
     const ms = Date.now() - began;
     // Seul un essai mené à son terme dit quelque chose du modèle : une panne de la CLI, un quota, un nom de modèle refusé, non.

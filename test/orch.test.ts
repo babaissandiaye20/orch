@@ -876,15 +876,26 @@ test('orch bench : épreuves vérifiées par programme, tricherie déjouée, cod
   // Sans bac à sable, une épreuve qui exécuterait le code du modèle est sautée, et n'entre pas dans le journal.
   const skipped = await runTrial(route, by('fix-bug'), journal, answer('x'), 5000, null);
   assert.equal(skipped.error, 'skipped'); assert.equal(runs.length, 3);
+  // Un lien symbolique à la place du fichier du modèle est refusé avant toute exécution.
+  const { checkCode, sandboxError } = await import('../src/bench.js');
+  const linked = folder(); symlinkSync('/etc/hostname', join(linked, 'cart.mjs'));
+  assert.equal(checkCode(linked, by('fix-bug').code!, 'bwrap'), false);
   const box = sandbox();
   // En CI, le bac à sable est installé exprès : son absence serait une panne, pas une raison de sauter le test.
-  if (process.env.ORCH_EXPECT_SANDBOX) assert.ok(box, 'bac à sable attendu');
+  if (process.env.ORCH_EXPECT_SANDBOX) assert.ok(box, `bac à sable attendu : ${sandboxError()}`);
   if (!box) return;
-  // Avec un bac à sable : le tricheur qui réécrit test.mjs pour réussir échoue, car le test d'origine est remis.
-  const cheat = await runTrial(route, by('fix-bug'), journal, answer('fixed', { 'test.mjs': 'process.exit(0)' }), 5000, box);
-  assert.equal(cheat.ok, false);
-  const good = await runTrial(route, by('fix-bug'), journal, answer('fixed', { 'cart.mjs': `export function total(items, coupon) {
+  const fixed = `export function total(items, coupon) {
   let sum = 0; for (const it of items) sum += it.price * it.qty;
-  if (coupon === 'TEN') sum = sum * 0.9; return Math.round(sum * 100) / 100; }` }), 5000, box);
-  assert.equal(good.ok, true);
+  if (coupon === 'TEN') sum = sum * 0.9; return Math.round(sum * 100) / 100; }`;
+  // Tricheurs : réécrire test.mjs, sortir avec le code 0, ou écrire les réponses connues en dur.
+  for (const files of [{ 'test.mjs': 'process.exit(0)' }, { 'cart.mjs': 'process.exit(0)' },
+    { 'cart.mjs': `export const total = (items, c) => items.length === 0 ? 0 : c === 'TEN' ? 22.95 : 25.5;` }] as Record<string, string>[])
+    assert.equal((await runTrial(route, by('fix-bug'), journal, answer('fixed', files), 5000, box)).ok, false, JSON.stringify(files).slice(0, 40));
+  assert.equal((await runTrial(route, by('fix-bug'), journal, answer('fixed', { 'cart.mjs': fixed }), 5000, box)).ok, true);
+  // Le code du modèle ne voit ni le dossier personnel, ni le réseau, ni les variables d'environnement.
+  const spy = folder();
+  writeFileSync(join(spy, 'slug.mjs'), `import fs from 'node:fs';
+const seen = [fs.existsSync('/home'), fs.existsSync('/run'), Object.keys(process.env).length > 0, await fetch('https://example.com').then(() => true, () => false)];
+export const slugify = t => seen.some(Boolean) ? 'leak' : String(t).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');`);
+  assert.equal(checkCode(spy, by('write-function').code!, box), true, 'le bac à sable laisse voir quelque chose');
 });
