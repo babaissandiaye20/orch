@@ -857,7 +857,7 @@ test('premier lancement dans un terminal : la langue est demandée, puis la conn
   assert.equal(JSON.parse(readFileSync(join(home, '.config/orch/config.json'), 'utf8')).language, 'fr');
 });
 
-test('orch bench : épreuves vérifiées par programme, tricherie déjouée, code jamais exécuté hors bac à sable', async () => {
+test('orch bench : épreuves vérifiées par programme, tricherie déjouée, code jamais exécuté hors bac à sable', { timeout: 120_000 }, async () => {
   const { TRIALS, runTrial, sandbox } = await import('../src/bench.js');
   const runs: { role: string; ok: boolean; skills?: string[] }[] = [];
   const journal = { record: (role: string, _r: string, ok: boolean, d: { skills?: string[] }) => { runs.push({ role, ok, skills: d.skills }); return runs.length; } };
@@ -892,10 +892,16 @@ test('orch bench : épreuves vérifiées par programme, tricherie déjouée, cod
     { 'cart.mjs': `export const total = (items, c) => items.length === 0 ? 0 : c === 'TEN' ? 22.95 : 25.5;` }] as Record<string, string>[])
     assert.equal((await runTrial(route, by('fix-bug'), journal, answer('fixed', files), 5000, box)).ok, false, JSON.stringify(files).slice(0, 40));
   assert.equal((await runTrial(route, by('fix-bug'), journal, answer('fixed', { 'cart.mjs': fixed }), 5000, box)).ok, true);
-  // Le code du modèle ne voit ni le dossier personnel, ni le réseau, ni les variables d'environnement.
+  // Le code du modèle ne voit ni le dossier personnel, ni /run (docker.sock, session), ni le réseau, ni l'environnement.
+  const { isolated } = await import('../src/bench.js');
   const spy = folder();
-  writeFileSync(join(spy, 'slug.mjs'), `import fs from 'node:fs';
-const seen = [fs.existsSync('/home'), fs.existsSync('/run'), Object.keys(process.env).length > 0, await fetch('https://example.com').then(() => true, () => false)];
-export const slugify = t => seen.some(Boolean) ? 'leak' : String(t).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');`);
-  assert.equal(checkCode(spy, by('write-function').code!, box), true, 'le bac à sable laisse voir quelque chose');
+  writeFileSync(join(spy, 'spy.mjs'), `import fs from 'node:fs';
+const net = await Promise.race([fetch('https://example.com').then(() => 'open', () => 'closed'), new Promise(r => setTimeout(r, 3000, 'closed'))]);
+console.log('SEEN ' + JSON.stringify({ home: fs.existsSync('${homedir()}'), run: fs.existsSync('/run/docker.sock') || fs.existsSync('/run/user'), env: Object.keys(process.env), net }));`);
+  const seen = JSON.parse(isolated(spy, 'spy.mjs', box).split('\\n').find(l => l.startsWith('SEEN '))!.slice(5));
+  assert.deepEqual(seen, { home: false, run: false, env: [], net: 'closed' });
+  // Un code qui boucle sans fin est tué net : il ne bloque ni la machine ni orch.
+  writeFileSync(join(spy, 'loop.mjs'), 'while (true) {}');
+  const began = Date.now(); isolated(spy, 'loop.mjs', box);
+  assert.ok(Date.now() - began < 45_000, `boucle tuée en ${Date.now() - began} ms`);
 });

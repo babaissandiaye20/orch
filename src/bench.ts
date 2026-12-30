@@ -60,6 +60,28 @@ export function sandbox(): Sandbox | null {
   return found = null;
 }
 
+/** Lance un fichier du dossier dans le bac à sable, en lecture seule ; renvoie ce qu'il a écrit.
+ *  Limites, pour qu'un code hostile ne sature pas la machine : 20 s de calcul, 256 Mo de mémoire pour node,
+ *  16 Mo dans /tmp ; tout est tué net (SIGKILL) au bout du délai, conteneur compris. */
+export function isolated(dir: string, file: string, box: Sandbox): string {
+  const common = { encoding: 'utf8' as const, maxBuffer: 1_000_000, killSignal: 'SIGKILL' as const };
+  if (box === 'bwrap') {
+    const args = bwrapArgs(dir).flatMap(a => a === '--tmpfs' ? ['--size', String(16 << 20), '--tmpfs'] : [a]);
+    const limit = spawnSync('prlimit', ['--version'], { stdio: 'ignore' }).status === 0 ? ['prlimit', '--cpu=20', `--fsize=${16 << 20}`, '--'] : [];
+    const [cmd, ...rest] = [...limit, 'bwrap', ...args, '/node', '--max-old-space-size=256', file];
+    const r = spawnSync(cmd!, rest, { ...common, timeout: 30_000, env: {} });
+    return `${r.stdout ?? ''}${r.stderr ? `\n${r.stderr}` : ''}`;
+  }
+  const name = `orch-bench-${process.pid}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
+  try {
+    const r = spawnSync('docker', ['run', '--rm', '--init', `--name=${name}`, '--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges',
+      '--user=65534:65534', '--memory=256m', '--memory-swap=256m', '--cpus=1', '--pids-limit=64', '--tmpfs', '/tmp:size=16m',
+      '-v', `${dir}:/work:ro`, '-w', '/work', IMAGE, 'timeout', '-s', 'KILL', '20', 'node', file],
+      { ...common, timeout: 60_000, env: { PATH: process.env.PATH ?? '' } });
+    return `${r.stdout ?? ''}${r.stderr ? `\n${r.stderr}` : ''}`;
+  } finally { spawnSync('docker', ['rm', '-f', name], { stdio: 'ignore', timeout: 15_000 }); }
+}
+
 const MAX_FILE = 100_000;
 /** Vérifie une épreuve de code dans un dossier neuf : seulement le fichier du modèle (fichier ordinaire, pas de lien)
  *  et notre propre script, qui écrit les résultats ; orch les compare à sa référence. */
@@ -81,12 +103,7 @@ const m = await import('./${code.file}');
 const out = cases.map(args => { try { return m.${code.fn}(...args); } catch { return { error: true }; } });
 console.log('RESULT ' + JSON.stringify(out));`, { flag: 'wx' });
     chmodSync(fresh, 0o755); for (const f of readdirSync(fresh)) chmodSync(join(fresh, f), 0o644);
-    const r = box === 'bwrap'
-      ? spawnSync('bwrap', [...bwrapArgs(fresh), '/node', 'harness.mjs'], { timeout: 20_000, env: {}, encoding: 'utf8', maxBuffer: 1_000_000 })
-      : spawnSync('docker', ['run', '--rm', '--network=none', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user=65534:65534',
-        '--memory=256m', '--pids-limit=64', '-v', `${fresh}:/work:ro`, '-w', '/work', IMAGE, 'node', 'harness.mjs'],
-        { timeout: 60_000, env: { PATH: process.env.PATH ?? '' }, encoding: 'utf8', maxBuffer: 1_000_000 });
-    const line = (r.stdout ?? '').split('\n').reverse().find(l => l.startsWith('RESULT '));
+    const line = isolated(fresh, 'harness.mjs', box).split('\n').reverse().find(l => l.startsWith('RESULT '));
     if (!line) return false;
     const got = JSON.parse(line.slice(7)) as unknown[];
     return got.length === cases.length && cases.every((args, i) => (code.same ?? ((a, b) => JSON.stringify(a) === JSON.stringify(b)))(got[i], code.reference(...args)));
