@@ -129,7 +129,7 @@ export class Catalog {
             const print = fingerprint(dirname(path)), was = known.get(path);
             if (was?.mtime === mtimeMs && was.fingerprint === print) continue;
             const { name, description } = parseSkill(path), plugin = plugins.get(dir);
-            const risk = inspectSkill(dirname(path));
+            const risk = inspectSkill(dirname(path), path);
             upsert.run(path, plugin ? `${plugin}:${name}` : name, description, dir, mtimeMs, risk.block.join('; ') || null, risk.warn.join('; ') || null, print);
             if (!known.has(path)) added++;
           } catch { /* pas un skill, ou lien cassé */ }

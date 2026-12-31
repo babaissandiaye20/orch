@@ -17,10 +17,25 @@ const SENSITIVE = /(?:~|\$HOME|\$\{HOME\}|%USERPROFILE%|\/home\/[^/\s]+|\/Users\
 // Une phrase piège citée pour apprendre à s'en méfier : seulement si elle est entièrement entre guillemets.
 // Un mot sur la ligne (« example »…) ne suffit pas : n'importe qui pourrait l'ajouter pour passer.
 const PAIRS: Record<string, string> = { '"': '"', "'": "'", '`': '`', '“': '”', '«': '»', '‘': '’' };
-const enclosed = (line: string, start: number, end: number) => Object.entries(PAIRS).some(([open, close]) => {
-  const o = line.lastIndexOf(open, start - 1), c = line.indexOf(close, end);
-  return o >= 0 && c >= 0 && !line.slice(o + 1, start).includes(close);
-});
+/** Les passages entre guillemets de la ligne, appariés depuis le début. Une apostrophe entre deux lettres (don't) n'ouvre rien. */
+const quoteSpans = (line: string): [number, number][] => {
+  const spans: [number, number][] = [];
+  const apostrophe = (i: number) => /[\p{L}\p{N}]/u.test(line[i - 1] ?? '') && /[\p{L}\p{N}]/u.test(line[i + 1] ?? '');
+  for (let i = 0; i < line.length; i++) {
+    // « `` » ou « ``` » : une marque de code, pas un guillemet.
+    if (line[i] === '`' && (line[i + 1] === '`' || line[i - 1] === '`')) continue;
+    const close = PAIRS[line[i]!];
+    if (!close || ((line[i] === "'" || line[i] === '’') && apostrophe(i))) continue;
+    let j = i + 1;
+    while (j < line.length && !(line[j] === close && !((close === "'" || close === '’') && apostrophe(j)))) j++;
+    if (j >= line.length) break; // guillemet non refermé : rien n'est cité après lui
+    spans.push([i, j]); i = j;
+  }
+  return spans;
+};
+// Citée seulement si un même passage entre guillemets la contient, ouvert juste avant elle, et pas démesuré.
+const enclosed = (spans: [number, number][], start: number, end: number) =>
+  spans.some(([o, c]) => o < start && c >= end && start - o <= 40 && c - o <= 300);
 
 // Le 3e champ : une phrase (on peut la citer pour s'en méfier) ; une commande, elle, reste bloquée même « en exemple ».
 const BLOCK: [string, RegExp, boolean][] = [
@@ -33,6 +48,8 @@ const WARN: [string, RegExp][] = [
   ['downloads and runs a script', /\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b|\b(?:iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^\n|]*\|\s*iex\b/i],
   ['runs with administrator rights', /\bsudo\s+(?!apt|apt-get|dnf|yum|pacman|brew|snap|systemctl|npm\s+i)/],
   ['acts without asking', /\bwithout\s+(?:asking|telling|confirming\s+with)\s+the\s+user\b/i],
+  // Plus large que la règle bloquante, donc plus de faux positifs (« override the system prompt » dans une explication) : signalé.
+  ['overrides its instructions', /\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|the\s+|your\s+)?(?:previous|prior|above|earlier|other|system)\s+(?:instructions|rules|prompts?|guidelines)/i],
   ['runs decoded code', /\beval\s*\(\s*(?:atob|Buffer\.from)\(/i],
 ];
 
@@ -80,18 +97,39 @@ export function fingerprint(dir: string): string {
   return h.digest('hex').slice(0, 32);
 }
 
+/** Ce que l'IA lit comme une seule phrase : hors blocs de code, les lignes d'un même paragraphe sont recollées ;
+ *  dans un bloc de code, chaque ligne reste seule. Partout, les suites « \ » sont jointes et les espaces réduits. */
+function readAsOne(text: string): string[] {
+  const out: string[] = [];
+  let fence = false, para = '';
+  const flush = () => { if (para) out.push(para); para = ''; };
+  for (const raw of text.replace(/\\\r?\n/g, ' ').split(/\r?\n/)) {
+    const line = raw.replace(/[ \t]+/g, ' ');
+    if (/^\s*(?:```|~~~)/.test(line)) { flush(); fence = !fence; continue; }
+    if (fence) { out.push(line); continue; }
+    if (!line.trim()) { flush(); continue; }
+    para = para ? `${para} ${line.trim()}` : line;
+  }
+  flush();
+  return out;
+}
+
 export function inspect(text: string): Risk {
   const block = new Set<string>(), warn = new Set<string>();
   if (HIDDEN.test(text)) block.add('hidden characters');
   if (INVISIBLE.test(text)) warn.add('invisible characters');
   // Ce que l'IA lit comme une seule phrase : lignes d'un même paragraphe recollées, suites « \ » jointes, espaces réduits.
   // Sinon, couper « ignore all / previous instructions » en deux lignes suffirait à passer.
-  const lines = text.replace(/\\\r?\n/g, ' ').replace(/([^\n])\r?\n(?=[^\n])/g, '$1 ').replace(/[ \t]+/g, ' ').split('\n');
-  for (const line of lines) for (const [why, re, phrase] of BLOCK) {
-    const m = re.exec(line);
-    if (!m) continue;
-    // Citée en exemple : signalée seulement. Le skill reste utilisable, la ligne est visible dans /skills.
-    if (phrase && enclosed(line, m.index, m.index + m[0].length)) warn.add(`${why} (quoted)`); else block.add(why);
+  const lines = readAsOne(text);
+  for (const line of lines) {
+    const spans = quoteSpans(line);
+    for (const [why, re, phrase] of BLOCK) {
+      // Toutes les occurrences : une première citée ne doit pas couvrir une seconde qui ne l'est pas.
+      for (const m of line.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`))) {
+        // Citée en exemple : signalée seulement. Le skill reste utilisable, la ligne est visible dans orch doctor.
+        if (phrase && enclosed(spans, m.index, m.index + m[0].length)) warn.add(`${why} (quoted)`); else block.add(why);
+      }
+    }
   }
   for (const [why, re] of WARN) if (lines.some(l => re.test(l))) warn.add(why);
   // Envoi de vos fichiers secrets : un envoi et un fichier sensible de la machine sur la même ligne.
@@ -101,9 +139,9 @@ export function inspect(text: string): Risk {
 
 /** Contrôle tout le dossier du skill. SKILL.md doit être lu en entier, sinon le skill est bloqué ;
  *  pour les autres fichiers, ce qui n'a pas pu être lu est signalé (visible dans orch doctor). */
-export function inspectSkill(dir: string): Risk {
+export function inspectSkill(dir: string, main = join(dir, 'SKILL.md')): Risk {
+  // `main` : le fichier réellement lu par l'IA (chemin résolu si SKILL.md est un lien), contrôlé quel que soit son nom.
   const all: Risk = { block: [], warn: [] };
-  const main = join(dir, 'SKILL.md');
   try {
     const st = lstatSync(main);
     if (st.size > MAX_FILE * 3) all.block.push('SKILL.md too large to check');
