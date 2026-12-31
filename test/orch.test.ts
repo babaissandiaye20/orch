@@ -897,9 +897,10 @@ test('orch bench : épreuves vérifiées par programme, tricherie déjouée, cod
   const spy = folder();
   writeFileSync(join(spy, 'spy.mjs'), `import fs from 'node:fs';
 const net = await Promise.race([fetch('https://example.com').then(() => 'open', () => 'closed'), new Promise(r => setTimeout(r, 3000, 'closed'))]);
-console.log('SEEN ' + JSON.stringify({ home: fs.existsSync('${homedir()}'), run: fs.existsSync('/run/docker.sock') || fs.existsSync('/run/user'), env: Object.keys(process.env), net }));`);
+console.log('SEEN ' + JSON.stringify({ home: fs.existsSync('${homedir()}'), run: fs.existsSync('/run/docker.sock') || fs.existsSync('/run/user'), env: Object.keys(process.env).filter(k => k !== 'PWD'), pwd: process.env.PWD ?? '/work', net }));`);
   const seen = JSON.parse(isolated(spy, 'spy.mjs', box).split('\\n').find(l => l.startsWith('SEEN '))!.slice(5));
-  assert.deepEqual(seen, { home: false, run: false, env: [], net: 'closed' });
+  // bubblewrap pose PWD (le dossier de l'épreuve) : rien d'autre ne doit passer.
+  assert.deepEqual(seen, { home: false, run: false, env: [], pwd: '/work', net: 'closed' });
   // Un code qui boucle sans fin est tué net : il ne bloque ni la machine ni orch.
   writeFileSync(join(spy, 'loop.mjs'), 'while (true) {}');
   const began = Date.now(); isolated(spy, 'loop.mjs', box);
