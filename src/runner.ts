@@ -13,6 +13,7 @@ import { forOpencode, mcpPath, RECEIVES, serversFor, type Servers } from './mcp.
 import { LIVE, type Permission, type Reply } from './live.js';
 import { providerEnv } from './providers.js';
 import type { AgentEvent, Cli, Route } from './types.js';
+import { redact } from './redact.js';
 
 export interface RunOptions extends Mode {
   cwd: string;
@@ -52,9 +53,7 @@ process.on('exit', () => running.forEach(child => kill(child, 'SIGKILL')));
 const lean = (servers: Servers) => ({ OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { skill: 'deny' }, ...(Object.keys(servers).length && { mcp: forOpencode(servers) }) }) });
 
 /** Certains fournisseurs recopient la clé refusée dans leur message : elle ne doit ni s'afficher ni entrer dans l'historique. */
-export const hideKeys = (text: string) => text
-  .replace(/\b(sk|pk|rk|gsk|csk|xai|ghp|gho|ghs|hf|nvapi|tvly)[-_][\w-]{8,}|\bgithub_pat_\w{8,}|\bAIza[\w-]{20,}|\bAKIA[A-Z0-9]{12,}/g, '***')
-  .replace(/(bearer\s+|api[ _-]?key["']?\s*[:=]\s*["']?)[\w.-]{12,}/gi, '$1***');
+export const hideKeys = (text: string) => redact(text);
 
 /** La ligne qui dit pourquoi ; une CLI en texte simple la noie souvent au milieu de son accueil. */
 export function reason(noise: string, search = false): string {

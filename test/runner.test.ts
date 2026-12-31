@@ -80,7 +80,35 @@ test('la raison d’un échec se lit, même au milieu d’un écran d’accueil'
 });
 
 test('une clé refusée n’apparaît jamais dans un message', () => {
-  assert.equal(hideKeys('Invalid API key: sk-proj-abc123def456'), 'Invalid API key: ***');
-  assert.equal(hideKeys('401 for Bearer abcdef0123456789'), '401 for Bearer ***');
+  assert.equal(hideKeys('Invalid API key: sk-proj-abc123def456'), 'Invalid API key: [redacted]');
+  assert.equal(hideKeys('401 for Bearer abcdef0123456789'), '401 for Bearer [redacted]');
   assert.equal(hideKeys('model sk not found, task risk-assessment'), 'model sk not found, task risk-assessment');
+});
+
+test('redact : clés connues, jetons, JWT, URL avec mot de passe ; les mots ordinaires restent', async () => {
+  const { redact } = await import('../src/redact.js');
+  const none: string[] = [];
+  assert.equal(redact('token ghp_abcdefghijklmnop0123 here', none), 'token [redacted] here');
+  assert.equal(redact('groq gsk_ABCDEFGH12345678 ok', none), 'groq [redacted] ok');
+  assert.equal(redact('jwt eyJhbGciOi.eyJzdWIiOiIx.c2lnbmF0dXJl end', none), 'jwt [redacted] end');
+  assert.equal(redact('db postgres://admin:hunter22@db.example.com:5432/app', none), 'db [redacted]');
+  assert.equal(redact('API_KEY=abcdefghijkl1234 next', none), 'API_KEY=[redacted] next');
+  // Une clé sans préfixe connu, mais enregistrée dans orch, part quand même.
+  assert.equal(redact('use Zq9xLm2PwR7tKc4V please', ['Zq9xLm2PwR7tKc4V']), 'use [redacted] please');
+  assert.equal(redact('the task risk-assessment uses sk and pk', none), 'the task risk-assessment uses sk and pk');
+});
+
+test("journal : une clé collée dans une demande n'entre ni dans l'historique ni dans l'objectif", async () => {
+  const { Journal } = await import('../src/journal.js');
+  const dir = mkdtempSync(join(tmpdir(), 'orch-redact-'));
+  const j = new Journal(dir, join(dir, 'j.db'));
+  j.add({ task: 'deploy with sk-proj-abcdef0123456789', by: 'claude', output: 'used ghp_abcdefghijklmnop0123', files: [] });
+  const [turn] = j.last(1);
+  assert.equal(turn!.task, 'deploy with [redacted]');
+  assert.equal(turn!.output, 'used [redacted]');
+  j.keepGoal('connect https://u:pass12345@x.io/a', [{ role: 'logic', level: 1, task: 'call "https://u:pass12345@x.io/b" now' } as never]);
+  const g = j.goal()!;
+  assert.equal(g.goal, 'connect [redacted]');
+  assert.doesNotMatch(JSON.stringify(g.tasks), /pass12345/);
+  j.close();
 });

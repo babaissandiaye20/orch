@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { HOME } from './config.js';
 import type { Route, Spent } from './types.js';
+import { redact } from './redact.js';
 
 export interface Turn { task: string; by: string; output: string; files: string[]; at?: number }
 
@@ -49,7 +50,7 @@ export class Journal {
   open(project: string): void { this.project = realpathSync(project); }
   add(turn: Turn): void {
     this.db.prepare('INSERT INTO turns(project, at, task, by, output, files) VALUES(?,?,?,?,?,?)')
-      .run(this.project, Date.now(), turn.task, turn.by, turn.output, JSON.stringify(turn.files));
+      .run(this.project, Date.now(), redact(turn.task), turn.by, redact(turn.output), JSON.stringify(turn.files)); // une clé collée ne reste pas dans l'historique
   }
   /** Du plus ancien au plus récent. */
   last(n = RECENT + OLDER): Turn[] {
@@ -136,7 +137,7 @@ export class Journal {
       FROM spending WHERE at > ? GROUP BY cli, model ORDER BY input DESC`).all(since) as any[]).map(r => ({ ...r }));
   }
   /** But en cours, gardé dès le départ : il survit à une coupure de courant. */
-  keepGoal(goal: string, tasks: Task[]): void { this.db.prepare('INSERT OR REPLACE INTO goals VALUES(?,?,?,?)').run(this.project, goal, JSON.stringify(tasks), Date.now()); }
+  keepGoal(goal: string, tasks: Task[]): void { this.db.prepare('INSERT OR REPLACE INTO goals VALUES(?,?,?,?)').run(this.project, redact(goal), JSON.stringify(tasks, (_k, v: unknown) => typeof v === 'string' ? redact(v) : v), Date.now()); }
   dropGoal(): void { this.db.prepare('DELETE FROM goals WHERE project = ?').run(this.project); }
   goal(): { goal: string; tasks: Task[] } | null {
     const r = this.db.prepare('SELECT * FROM goals WHERE project = ?').get(this.project) as any;

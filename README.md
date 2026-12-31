@@ -96,3 +96,13 @@ Agents work in a copy of your project, so nothing changes until you accept. The 
 - [Contributing](CONTRIBUTING.md) explains setup and tests, and where help is welcome.
 
 Independent project, not affiliated with Anthropic, OpenAI, AWS, Google or OpenCode.
+
+## Credits
+
+orch borrows from other open-source projects:
+
+- [T3 Code](https://github.com/pingdotgg/t3code) (MIT): the code that strips API keys and tokens from errors and history. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [OpenBot](https://github.com/CopilotKit/OpenBot) (MIT): ideas for the audit trail and deny-by-default rules.
+- [Arena leaderboard dataset](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0): the leaderboards behind model scores.
+
+orch is not affiliated with any of these projects.
