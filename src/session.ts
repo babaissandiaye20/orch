@@ -55,7 +55,7 @@ export interface Hooks { onAgents(agents: AgentView[]): void; onNote(text: strin
   permit?(p: Permission & { by: string; title: string }, gone: AbortSignal): Promise<Reply> }
 export interface Outcome { output: string; by: string; files: string[]; /** Ce qui reste de la demande. */ next?: string[]; /** Ne pas enchaîner : refusé, ou défaut non corrigé. */ stop?: boolean }
 
-export interface Env { cwd: string; config: Config; catalog: Catalog; dirs: string[]; available: Cli[]; journal?: Pick<Journal, 'record' | 'success'> & Partial<Pick<Journal, 'used' | 'spend' | 'judge' | 'skillSuccess' | 'efficiency'>>; start?: Launch; decide?: typeof interpret; /** Vérifie les IA ; remplacé dans les tests. */ beat?: typeof heartbeat;
+export interface Env { cwd: string; config: Config; catalog: Catalog; dirs: string[]; available: Cli[]; journal?: Pick<Journal, 'record' | 'success'> & Partial<Pick<Journal, 'used' | 'spend' | 'judge' | 'skillSuccess' | 'skillGain' | 'efficiency'>>; start?: Launch; decide?: typeof interpret; /** Vérifie les IA ; remplacé dans les tests. */ beat?: typeof heartbeat;
   /** Permissions « toujours » de cette session ; oubliées en quittant ou en changeant de projet. */
   rules?: Set<string>;
   /** Mémoire libre, en octets ; remplacé dans les tests. */
@@ -211,6 +211,14 @@ export async function runRequest(task: string, history: Turn[], options: Options
     if (!r.ok) throw new Error(`${label(by)}: ${r.error}`);
     return r.output;
   };
+  // Un skill qui, mesuré à modèle égal sur au moins 6 essais, fait perdre plus de 5 points (coût en tokens compris) n'est plus chargé.
+  // Un skill choisi par l'équipe (/team) l'est quand même : c'est votre décision.
+  const useful = (role: Role, skills: Skill[], chosen: string[] = []) => {
+    const gain = env.journal?.skillGain?.(role);
+    const kept = skills.filter(s => { const g = gain?.get(s.name); return chosen.includes(s.name) || !g || g.runs < 6 || g.net >= -0.05; });
+    if (kept.length < skills.length) hooks.onNote(t().skillsDropped(skills.filter(s => !kept.includes(s)).map(s => s.name).join(', ')));
+    return kept;
+  };
   const previous = history.at(-1)?.task;
   const ask = (text: string, before?: string, role = options.role) => decide({ task: text, dirs, ...(config.understanding === 'ai' && { think }), ...(before && { previous: before }),
     ...(role && { role }), ...(options.level && { level: options.level }) }, catalog, config);
@@ -219,6 +227,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
   level.now = decision.level;
   if (signal.aborted) throw new Error(t().stoppedShort);
   if (decision.warning) hooks.onNote(decision.warning);
+  decision.skills = useful(decision.role, decision.skills);
   const planning = mode === 'plan', readonly = planning || decision.role === 'review';
   const routes = routesFor(decision.role, decision.level, decision.skills);
   if (!readonly && !options.why) before = await snapshot(env.cwd);
@@ -294,6 +303,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
           const member = team?.now[parts.indexOf(part)];
           const d = await ask(part.task, undefined, member?.role);
           if (member?.skills.length) d.skills = [...catalog.list(dirs).filter(s => member.skills.includes(s.name)), ...d.skills.filter(s => !member.skills.includes(s.name))];
+          d.skills = useful(d.role, d.skills, member?.skills);
           const partRoutes = routesFor(d.role, d.level, d.skills);
           announce(d, partRoutes, part.title);
           const own = space?.cwd ?? cwd;

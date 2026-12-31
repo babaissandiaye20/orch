@@ -65,6 +65,16 @@ orch bench opencode:opencode/iceman-free kiro-cli:glm-5   # the ones you pick
 
 Two of the tasks run code the model wrote. orch runs that code only inside a sandbox with no network, no access to your files and none of your environment variables: bubblewrap, or docker with the `node:22-alpine` image (`docker pull node:22-alpine`). Without one, those two tasks are skipped. orch also rewrites the check files before checking, so a model can't pass by editing its own test. A run that stops on a CLI error (quota, unknown model name) isn't recorded, because it says nothing about the model.
 
+## How skills are rated
+
+A skill is text an AI will follow, so orch checks it before offering it, then measures whether it helps.
+
+**Safety check.** When orch reads a skill (SKILL.md, its scripts and references), it looks for hidden Unicode text (tag characters, reading-direction overrides), phrases that tell the AI to drop its instructions or hide things from you, decoded code piped to a shell, commands that erase your home folder, and uploads of your private files (`~/.ssh`, `~/.aws/credentials`, orch's keys). A blocked skill is never offered to an AI. A phrase quoted as an example of what to watch for only gets a warning, so security skills stay usable. A command stays blocked even when it is presented as an example. Warnings such as `curl … | sh` in install steps are listed in `orch doctor`. On 1,766 real skills, the check blocked none of them by mistake.
+
+**Measured gain.** For each type of task, orch compares the same model with and without the skill: success rate with it, minus success rate without it. Comparing per model keeps a skill from looking good only because it was used with the best model. The token cost comes off: doubling the tokens for the same result costs 10 points. Once the comparison covers at least 6 runs, a skill that loses more than 5 points is no longer loaded, and orch says so. Skills you assign to a `/team` member are always loaded.
+
+**Controlled test.** `orch bench --skill <name> [cli:model]` runs each task twice on the same model, without and then with the skill, so the skill is the only thing that changes. Results go into your journal, so the rule above uses them right away.
+
 Shared results won't feed the published ratings directly. They will go to a staging area first, where they need several distinct installs and consistency checks, and a maintainer approves the change as a pull request.
 
 ## Sharing your statistics

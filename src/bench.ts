@@ -6,13 +6,13 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, closeSync, constants, existsSync, lstatSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { Journal } from './journal.js';
 import { launch, type Launch } from './runner.js';
 import type { Config } from './config.js';
 import { scoreFor } from './scores.js';
 import { freeModels } from './models.js';
-import type { Cli, Role, Route } from './types.js';
+import type { Cli, Role, Route, Skill } from './types.js';
 
 export interface Trial {
   name: string; role: Role; level: 1 | 2;
@@ -201,15 +201,18 @@ export function unrated(config: Config, available: Cli[]): Route[] {
 
 export interface TrialResult { route: Route; trial: string; ok: boolean; tokens?: number; ms: number; error?: string }
 
-export async function runTrial(route: Route, trial: Trial, journal: Pick<Journal, 'record'> | undefined, start: Launch = launch, timeoutMs = 240_000, isolation: Sandbox | null = sandbox()): Promise<TrialResult> {
+/** `skills` : pour mesurer un skill, la même épreuve se lance sans puis avec lui ; le journal garde lesquels ont servi. */
+export async function runTrial(route: Route, trial: Trial, journal: Pick<Journal, 'record'> | undefined, start: Launch = launch, timeoutMs = 240_000, isolation: Sandbox | null = sandbox(), skills: Skill[] = []): Promise<TrialResult> {
   if (trial.code && !isolation) return { route, trial: trial.name, ok: false, ms: 0, error: 'skipped' };
   const dir = mkdtempSync(join(tmpdir(), 'orch-bench-'));
   const began = Date.now();
   let spent: { input: number; output: number } | undefined;
   try {
     for (const [name, text] of Object.entries(trial.files ?? {})) writeFileSync(join(dir, name), text);
-    const r = await start(route, `${trial.prompt}\nWork only in the current folder. Do not ask questions.`, {
+    const read = skills.length ? `First read these skills and apply what is relevant:\n${skills.map(k => `- ${k.path}`).join('\n')}\n\n` : '';
+    const r = await start(route, `${read}${trial.prompt}\nWork only in the current folder. Do not ask questions.`, {
       cwd: dir, readonly: false, auto: false, light: true, signal: new AbortController().signal, timeoutMs,
+      ...(skills.length && { readable: skills.map(k => dirname(k.path)) }),
       onEvent(e) { if (e.type === 'usage') spent = { input: (spent?.input ?? 0) + e.spent.input, output: (spent?.output ?? 0) + e.spent.output }; },
     });
     const ok = r.ok && (trial.code ? checkCode(dir, trial.code, isolation!) : !!trial.passed?.(dir, r.output));
@@ -217,7 +220,7 @@ export async function runTrial(route: Route, trial: Trial, journal: Pick<Journal
     const ms = Date.now() - began;
     // Seul un essai mené à son terme dit quelque chose du modèle : une panne de la CLI, un quota, un nom de modèle refusé, non.
     if (r.ok) journal?.record(trial.role, `${route.cli}:${route.model}`, ok,
-      { level: trial.level, skills: ['orch-bench'], ms, ...(spent && { tokens, tokensIn: spent.input, tokensOut: spent.output }) });
+      { level: trial.level, skills: ['orch-bench', ...skills.map(k => k.name)], ms, ...(spent && { tokens, tokensIn: spent.input, tokensOut: spent.output }) });
     return { route, trial: trial.name, ok, ...(tokens !== undefined && { tokens }), ms, ...(!r.ok && { error: r.error || (r.limit ? 'quota' : 'failed') }) };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

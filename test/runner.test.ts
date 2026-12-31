@@ -122,3 +122,11 @@ test("journal : une clé collée dans une demande n'entre ni dans l'historique n
   assert.doesNotMatch(JSON.stringify(g.tasks), /pass12345/);
   j.close();
 });
+
+test('surcharge du serveur : pause courte ; vrai quota : pause longue', async () => {
+  const { overloaded } = await import('../src/runner.js');
+  assert.equal(overloaded('429 {"error":{"type":"overloaded_error","message":"Overloaded"}}'), true);
+  assert.equal(overloaded('503 Service Unavailable'), true);
+  assert.equal(overloaded('429 rate_limit_error: You exceeded your quota'), false);
+  assert.equal(overloaded('You have hit your usage limit'), false);
+});

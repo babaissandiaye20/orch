@@ -51,7 +51,7 @@ export async function mcpLines(config: Config, sources: { own: Servers; claude: 
 const broken = (error: string) => /ENOTEMPTY.*?'([^']*[\\/]_npx[\\/]\w+)/.exec(error)?.[1];
 function safe<T>(read: () => T, otherwise: T): T { try { return read(); } catch { return otherwise; } }
 
-export async function doctor({ config, available, catalog, dirs, cwd }: { config: Config; available: Cli[]; catalog: Pick<Catalog, 'list'>; dirs: string[]; cwd: string }): Promise<{ sections: Section[]; updates: Update[] }> {
+export async function doctor({ config, available, catalog, dirs, cwd }: { config: Config; available: Cli[]; catalog: Pick<Catalog, 'list'> & Partial<Pick<Catalog, 'risks'>>; dirs: string[]; cwd: string }): Promise<{ sections: Section[]; updates: Update[] }> {
   const net = await online(), pauses = activePauses();
   const [updates, clis, mcp] = await Promise.all([
     net ? findUpdates(available, true) : [],
@@ -86,6 +86,8 @@ export async function doctor({ config, available, catalog, dirs, cwd }: { config
     { title: 'MCP', lines: mcp.length ? mcp : [{ ok: null, name: '–', detail: t().mcpNone }] },
     { title: t().drOrch, lines: [
       { ok: skills ? true : null, name: 'skills', detail: String(skills), ...(!skills && { fix: '/reload' }) },
+      // Bloqué : jamais proposé aux IA. Signalé : proposé, mais à regarder (souvent un script d'installation).
+      ...(catalog.risks?.() ?? []).slice(0, 12).map(r => ({ ok: r.blocked ? false : null, name: r.name, detail: r.blocked ? `${t().drSkillBlocked}: ${r.blocked}` : `${t().drSkillWarned}: ${r.warned}`, fix: r.path })),
       { ok: true, name: t().drThinks, detail: jevAvailable() ? 'Jev' : t().understood.ai },
       ...fileLines(),
       ...(kept ? [{ ok: null, name: t().drKept, detail: `${kept} · ${join(HOME, 'patches')}` }] : []),

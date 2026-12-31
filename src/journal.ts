@@ -21,6 +21,8 @@ const GOOD = 'ok = 1 AND COALESCE(review, 1) = 1 AND COALESCE(checked, 1) = 1 AN
 const PRIOR = 0.7, WEIGHT = 3;
 export const rate = (good: number, n: number) => (good + PRIOR * WEIGHT) / (n + WEIGHT);
 
+/** Apport d'un skill : `lift` en points de réussite (-1 à 1), `tokens` le rapport avec/sans, `net` le bilan. */
+export interface SkillGain { lift: number; tokens: number; net: number; runs: number }
 export interface RunDetails { level?: number; skills?: string[]; ms?: number; tokens?: number; tokensIn?: number; tokensOut?: number }
 /** Tokens médians d'un modèle sur ses essais réussis, et sur combien d'essais. */
 export interface Spend { median: number; runs: number }
@@ -117,6 +119,36 @@ export class Journal {
       count.set(k, [g + r.good, n + 1]);
     }
     return new Map([...count].map(([k, [g, n]]) => [k, { rate: rate(g, n), runs: n }]));
+  }
+  /** Apport net de chaque skill pour ce type de tâche : réussite avec le skill moins réussite sans, pour le même modèle,
+   *  moins son coût en tokens. Comparer à modèle égal évite qu'un skill paraisse bon parce qu'il a servi au meilleur modèle.
+   *  `runs` : la taille de la comparaison (le plus petit des deux groupes, additionné sur les modèles). */
+  skillGain(role: string): Map<string, SkillGain> {
+    const rows = this.db.prepare(`SELECT route, skills, tokens, (${GOOD}) good FROM runs WHERE role = ? AND at > ?`)
+      .all(role, Date.now() - 60 * 86_400_000) as { route: string; skills: string | null; tokens: number | null; good: number }[];
+    const byRoute = new Map<string, typeof rows>();
+    for (const r of rows) byRoute.set(r.route, [...(byRoute.get(r.route) ?? []), r]);
+    const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)]! : undefined; };
+    const acc = new Map<string, { lift: number; cost: number; weight: number; costWeight: number }>();
+    for (const runs of byRoute.values()) {
+      const names = new Set(runs.flatMap(r => r.skills?.split(',') ?? []));
+      for (const skill of names) {
+        const has = (r: (typeof rows)[number]) => r.skills?.split(',').includes(skill) ?? false;
+        const on = runs.filter(has), off = runs.filter(r => !has(r)), w = Math.min(on.length, off.length);
+        if (!w) continue;
+        const ok = (g: typeof rows) => g.reduce((n, r) => n + r.good, 0);
+        const e = acc.get(skill) ?? { lift: 0, cost: 0, weight: 0, costWeight: 0 };
+        e.lift += (rate(ok(on), on.length) - rate(ok(off), off.length)) * w; e.weight += w;
+        const tOn = median(on.filter(r => r.good && r.tokens).map(r => r.tokens!)), tOff = median(off.filter(r => r.good && r.tokens).map(r => r.tokens!));
+        if (tOn && tOff) { e.cost += Math.log2(tOn / tOff) * w; e.costWeight += w; }
+        acc.set(skill, e);
+      }
+    }
+    return new Map([...acc].map(([skill, e]) => {
+      const lift = e.lift / e.weight, tokens = e.costWeight ? 2 ** (e.cost / e.costWeight) : 1;
+      // Deux fois plus de tokens pour le même résultat coûtent 10 points de réussite ; un skill qui en fait économiser n'est pas récompensé au-delà.
+      return [skill, { lift, tokens, net: lift - 0.1 * Math.max(0, Math.log2(tokens)), runs: e.weight }];
+    }));
   }
   /** Statistiques anonymes à partager : ni texte des tâches, ni fichiers, ni chemins, ni noms de projet. */
   export(): Record<string, unknown>[] {

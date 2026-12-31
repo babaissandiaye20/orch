@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { HOME } from './config.js';
 import type { Ask } from './jev.js';
 import type { Cli, Skill } from './types.js';
+import { inspectSkill } from './skillcheck.js';
 
 export const DOMAINS = {
   frontend: 'Building web interfaces: components, CSS, React, Vue, accessibility',
@@ -79,6 +80,9 @@ export class Catalog {
         dir TEXT NOT NULL, mtime REAL NOT NULL, domain TEXT);
       CREATE INDEX IF NOT EXISTS skills_domain ON skills(domain);
       CREATE TABLE IF NOT EXISTS places(dir TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(dir, path));`);
+    // Contrôle de sécurité, ajouté après coup : les skills déjà rangés sont relus une fois (mtime remis à 0).
+    const have = new Set((this.db.prepare('PRAGMA table_info(skills)').all() as { name: string }[]).map(c => c.name));
+    if (!have.has('blocked')) this.db.exec('ALTER TABLE skills ADD COLUMN blocked TEXT; ALTER TABLE skills ADD COLUMN warned TEXT; UPDATE skills SET mtime = 0;');
   }
 
   /** Mise à jour en cours : une demande l'attend avant de chercher des skills. */
@@ -101,8 +105,8 @@ export class Catalog {
     const place = this.db.prepare('INSERT OR IGNORE INTO places(dir, path) VALUES(?,?)');
     const known = new Map((this.db.prepare('SELECT path, dir, mtime FROM skills').all() as
       { path: string; dir: string; mtime: number }[]).map(r => [r.path, r]));
-    const upsert = this.db.prepare(`INSERT INTO skills(path, name, description, dir, mtime, domain) VALUES(?,?,?,?,?,NULL)
-      ON CONFLICT(path) DO UPDATE SET name=excluded.name, mtime=excluded.mtime, dir=excluded.dir,
+    const upsert = this.db.prepare(`INSERT INTO skills(path, name, description, dir, mtime, domain, blocked, warned) VALUES(?,?,?,?,?,NULL,?,?)
+      ON CONFLICT(path) DO UPDATE SET name=excluded.name, mtime=excluded.mtime, dir=excluded.dir, blocked=excluded.blocked, warned=excluded.warned,
         domain=CASE WHEN description=excluded.description THEN domain END, description=excluded.description`);
     const seen = new Set<string>();
     let added = 0, removed = 0;
@@ -122,7 +126,8 @@ export class Catalog {
             seen.add(path);
             if (known.get(path)?.mtime === mtimeMs) continue;
             const { name, description } = parseSkill(path), plugin = plugins.get(dir);
-            upsert.run(path, plugin ? `${plugin}:${name}` : name, description, dir, mtimeMs);
+            const risk = inspectSkill(dirname(path));
+            upsert.run(path, plugin ? `${plugin}:${name}` : name, description, dir, mtimeMs, risk.block.join('; ') || null, risk.warn.join('; ') || null);
             if (!known.has(path)) added++;
           } catch { /* pas un skill, ou lien cassé */ }
         }
@@ -162,7 +167,7 @@ export class Catalog {
     const marks = (n: number) => Array(n).fill('?').join(',');
     const filter = domains ? ` AND domain IN (${marks(domains.length)})` : '';
     const rows = this.db.prepare(`SELECT name, description, path, group_concat(places.dir, char(10)) dirs FROM skills JOIN places USING(path)
-      WHERE places.dir IN (${marks(dirs.length)})${filter} GROUP BY path ORDER BY instr(name, ':') > 0, name`)
+      WHERE places.dir IN (${marks(dirs.length)}) AND blocked IS NULL${filter} GROUP BY path ORDER BY instr(name, ':') > 0, name`)
       .all(...dirs, ...(domains ?? [])) as unknown as (Skill & { dirs: string })[];
     // Le même skill peut exister en copie dans un plugin : même nom ou même description.
     const names = new Map<string, Skill>(), texts = new Map<string, Skill>();
@@ -173,6 +178,11 @@ export class Catalog {
       names.set(row.name, skill); texts.set(row.description, skill);
     }
     return [...names.values()];
+  }
+
+  /** Skills écartés par le contrôle de sécurité, et ceux signalés : pour /skills et orch doctor. */
+  risks(): { name: string; path: string; blocked: string | null; warned: string | null }[] {
+    return this.db.prepare('SELECT name, path, blocked, warned FROM skills WHERE blocked IS NOT NULL OR warned IS NOT NULL ORDER BY blocked IS NULL, name').all() as never;
   }
 
   search(dirs: string[], text: string): Skill[] {

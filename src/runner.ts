@@ -32,6 +32,11 @@ export type Launch = (route: Route, prompt: string, options: RunOptions) => Prom
 
 const LIMIT = /hit your .*limit|usage limit|rate[ _-]?limit|limit reached|quota|\b429\b|too many requests|insufficient (balance|credits)|credit balance|resource[ _-]?exhausted|out of credits/i;
 // Limite du compte entier (plus de crédit, facturation) : tous les modèles de cette CLI échoueraient pareil, on passe à une autre CLI.
+/** Serveur surchargé (souvent renvoyé en 429, comme un quota) : réessayer dans quelques minutes, pas dans une heure.
+ *  Idée reprise de T3 Code (provider-opencode/requestFailure.ts, MIT) : seul un message sans « quota » ni « limit » est une surcharge. */
+export const OVERLOADED = /overloaded|server_is_overloaded|temporarily (?:busy|unavailable|overloaded)|\b529\b|\b503\b|service unavailable|capacity/i;
+const REAL_LIMIT = /quota|usage limit|limit reached|hit your|rate[ _-]?limit|credit|billing|balance|exhausted/i;
+export const overloaded = (text: string) => OVERLOADED.test(text) && !REAL_LIMIT.test(text);
 export const GLOBAL_LIMIT = /(session|weekly|monthly) limit|credit balance|insufficient[ _](balance|credits|quota)|out of credits|plan and billing|billing details|billing_hard_limit/i;
 /** Clé refusée (tout le provider) ou modèle inconnu : inutile de réessayer tout de suite. */
 const BAD_KEY = /\b401\b|unauthori[sz]ed|invalid.{0,20}(api )?key|incorrect api key/i;
@@ -108,13 +113,14 @@ export const launch: Launch = (route, prompt, options) => new Promise(resolve =>
     const ok = code === 0 && !error && output !== '';
     if (!ok && !error) error = reason(adapter.text ? `${text}\n${noise}` : noise, adapter.text) || (code === 0 ? t().empty : `exit ${code}`);
     error = hideKeys(error);
-    const limited = !ok && (limitUntil !== undefined || LIMIT.test(`${error}\n${noise}`));
-    const global = limitUntil !== undefined || GLOBAL_LIMIT.test(`${error}\n${noise}`);
+    const busy = !ok && limitUntil === undefined && overloaded(`${error}\n${noise}`);
+    const limited = !ok && (busy || limitUntil !== undefined || LIMIT.test(`${error}\n${noise}`));
+    const global = !busy && (limitUntil !== undefined || GLOBAL_LIMIT.test(`${error}\n${noise}`));
     const node = `${route.cli}:${route.model}`;
     resolve({
       ok, output, error, ...(stuck && { stuck }),
       // Le solde d'un provider ne concerne pas les autres providers d'OpenCode.
-      ...(limited ? { limit: { global, key: global ? provider ?? route.cli : node, until: Math.max(limitUntil ?? 0, Date.now() + (limitUntil ? 60_000 : HOUR)) } }
+      ...(limited ? { limit: { global, key: global ? provider ?? route.cli : node, until: busy ? Date.now() + 2 * 60_000 : Math.max(limitUntil ?? 0, Date.now() + (limitUntil ? 60_000 : HOUR)) } }
         : !ok && !options.signal.aborted && (BAD_KEY.test(error) || BROKEN.test(error)) ? { broken: { key: provider && BAD_KEY.test(error) ? provider : node, until: Date.now() + 6 * HOUR } } : {}),
     });
   };

@@ -7,7 +7,7 @@ process.on('warning', w => { if (w.name !== 'ExperimentalWarning') console.error
 
 import { chmodSync, mkdirSync } from 'node:fs';
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
-import { HOME, loadConfig, hasConfig } from './config.js';
+import { HOME, loadConfig, hasConfig, modelFor } from './config.js';
 import { setLanguage, t } from './i18n.js';
 
 // Node abandonne chaque adresse après 250 ms : trop peu sur une connexion lointaine ou chargée.
@@ -23,7 +23,7 @@ async function main(): Promise<number> {
   if (unreadable.length) console.error(t().badSheet(unreadable.join(', ')));
   const { values: v, positionals } = parseArgs({ allowPositionals: true, options: {
     cli: { type: 'string' }, model: { type: 'string' }, role: { type: 'string' }, level: { type: 'string' },
-    plan: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' }, why: { type: 'boolean' }, solo: { type: 'boolean' }, 'no-verify': { type: 'boolean' }, auto: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
+    plan: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' }, why: { type: 'boolean' }, solo: { type: 'boolean' }, 'no-verify': { type: 'boolean' }, auto: { type: 'boolean' }, skill: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
   // « orch help » est une commande, pas une demande à envoyer aux IA.
   if (v.help || (positionals.length === 1 && ['help', 'aide'].includes(positionals[0]!))) { console.log(t().usage); return 0; }
   // Tout premier lancement, dans un terminal : on demande la langue avant le reste (anglais si on appuie sur Entrée).
@@ -115,18 +115,30 @@ async function main(): Promise<number> {
       const [cliName, ...rest] = a.split(':'), model = rest.join(':');
       if (!available.includes(cliName as never) || !model) throw new Error(t().benchBad(a));
       return { cli: cliName as (typeof available)[number], model };
-    }) : unrated(config, available);
+    }) : v.skill ? available.map(cliName => ({ cli: cliName, model: modelFor(config, cliName, 2) })).slice(0, 1) : unrated(config, available);
     if (!routes.length) { console.log(t().benchNone); journal.close(); return 0; }
+    // --skill : chaque épreuve sans puis avec ce skill, sur le même modèle ; seul le skill change entre les deux.
+    catalog.sync(dirs);
+    const skill = v.skill ? catalog.list(dirs).find(k => k.name === v.skill) : undefined;
+    if (v.skill && !skill) throw new Error(t().benchSkillUnknown(v.skill));
+    if (skill) console.log(t().benchSkillStart(skill.name));
+    const tally = { on: [0, 0] as [number, number], off: [0, 0] as [number, number], tokOn: [] as number[], tokOff: [] as number[] };
     const box = sandbox();
     console.log(t().benchStart(routes.length, TRIALS.length));
     if (!box) console.log(t().benchNoBox);
     // Un modèle à la fois, une tâche après l'autre : peu de mémoire, et pas de quota vidé d'un coup.
-    for (const route of routes) for (const trial of TRIALS) {
-      const r = await runTrial(route, trial, journal, undefined, undefined, box);
-      const who = `${route.cli}:${route.model}`;
+    for (const route of routes) for (const trial of TRIALS) for (const withSkill of skill ? [false, true] : [false]) {
+      const r = await runTrial(route, trial, journal, undefined, undefined, box, withSkill ? [skill!] : []);
+      const who = `${route.cli}:${route.model}${withSkill ? ` +${skill!.name}` : skill ? ' (no skill)' : ''}`;
+      if (skill && !r.error) { const side = withSkill ? 'on' : 'off'; tally[side][0] += r.ok ? 1 : 0; tally[side][1]++; if (r.ok && r.tokens) (withSkill ? tally.tokOn : tally.tokOff).push(r.tokens); }
       if (r.error === 'skipped') console.log(t().benchSkip(who, trial.name, '—'));
       else if (r.error && !r.ok) console.log(t().benchSkip(who, trial.name, r.error.replace(/\s+/g, ' ').slice(0, 60)));
       else console.log(t().benchLine(who, trial.name, r.ok, r.tokens ? `${Math.round(r.tokens / 100) / 10}k tok` : '', Math.round(r.ms / 1000)));
+    }
+    if (skill) {
+      const mid = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+      const on = mid(tally.tokOn), off = mid(tally.tokOff);
+      console.log(t().benchSkillResult(skill.name, `${tally.on[0]}/${tally.on[1]}`, `${tally.off[0]}/${tally.off[1]}`, on && off ? ` · tokens ×${(on / off).toFixed(2)}` : ''));
     }
     console.log(t().benchDone);
     journal.close();

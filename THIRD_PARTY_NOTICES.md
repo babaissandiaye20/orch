@@ -5,7 +5,7 @@ orch includes code adapted from the projects below. Their licenses require keepi
 ## T3 Code
 
 - Source: https://github.com/pingdotgg/t3code
-- Used in: `src/redact.ts` (adapted from `packages/shared/src/telemetryScrub.ts`)
+- Used in: `src/redact.ts` (adapted from `packages/shared/src/telemetryScrub.ts`), and the overload-versus-quota rule in `src/runner.ts` (from `packages/provider-opencode/src/server/requestFailure.ts`)
 - orch is not affiliated with T3 Tools Inc. or T3 Code.
 
 ```

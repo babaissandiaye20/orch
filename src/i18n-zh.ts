@@ -119,7 +119,7 @@ export const zh: Texts = {
   why: '最佳候选（满分 140）', native: (s: string) => `由 ${s} 识别`,
   free: '免费', perMillion: (i: number, o: number) => `每百万 输入 $${i} / 输出 $${o}`, unknownPrice: '价格未知', rating: '正在为每个模型寻找最合适的角色…',
   // settings
-  benchNone: '你使用的所有模型都已有公开评分。如仍要测试：orch bench cli:模型 …', benchStart: (n: number, k: number) => `正在用 ${k} 个由程序检查的小任务测试 ${n} 个模型（不会发送你的任何请求）…`, benchNoBox: '没有沙箱（bubblewrap，或带 node:22-alpine 的 docker）：跳过 2 个会运行模型代码的任务。要启用：docker pull node:22-alpine', benchLine: (who: string, task: string, ok: boolean, tokens: string, s: number) => `  ${ok ? '✓' : '✗'} ${who.padEnd(34)} ${task.padEnd(15)} ${tokens.padStart(8)}  ${s} 秒`, benchSkip: (who: string, task: string, why: string) => `  – ${who.padEnd(34)} ${task.padEnd(15)} ${why}`, benchDone: '已保存到你的日志：orch 现在就用这些结果来选择模型。用 orch export 分享。', benchBad: (s: string) => `未知模型：${s}（格式 cli:模型，且 CLI 已启用）`,
+  benchNone: '你使用的所有模型都已有公开评分。如仍要测试：orch bench cli:模型 …', benchStart: (n: number, k: number) => `正在用 ${k} 个由程序检查的小任务测试 ${n} 个模型（不会发送你的任何请求）…`, benchNoBox: '没有沙箱（bubblewrap，或带 node:22-alpine 的 docker）：跳过 2 个会运行模型代码的任务。要启用：docker pull node:22-alpine', benchLine: (who: string, task: string, ok: boolean, tokens: string, s: number) => `  ${ok ? '✓' : '✗'} ${who.padEnd(34)} ${task.padEnd(15)} ${tokens.padStart(8)}  ${s} 秒`, benchSkip: (who: string, task: string, why: string) => `  – ${who.padEnd(34)} ${task.padEnd(15)} ${why}`, benchDone: '已保存到你的日志：orch 现在就用这些结果来选择模型。用 orch export 分享。', benchBad: (s: string) => `未知模型：${s}（格式 cli:模型，且 CLI 已启用）`, drSkillBlocked: '已拦截，绝不提供给 AI', drSkillWarned: '需检查', skillsDropped: (names: string) => `已略过以下技能（实测在此会降低结果）：${names}`, benchSkillStart: (skill: string) => `每个任务运行两次：先不用、再使用技能 ${skill}。`, benchSkillUnknown: (s: string) => `未知或已被拦截的技能：${s}（见 orch doctor）`, benchSkillResult: (skill: string, on: string, off: string, tokens: string) => `${skill}：使用时 ${on}，不用时 ${off}${tokens}`,
   settings: '设置', language: '语言', maxAgents: '同时运行的代理数', maxPrice: '付费模型的最高价格', jevKey: 'TypeSafe 密钥（Jev）', jevHint: '可选：更快更准确',
   set: '已设置', notSet: '未设置', saved: '已保存。',
   // connect
@@ -141,6 +141,7 @@ export const zh: Texts = {
   orch team "你的想法"    编写并批准需求、数据和界面，然后开发
   orch doctor             检查一切是否正常
   orch bench [cli:模型]   用程序检查的小任务测试没有评分的模型
+  orch bench --skill <名称> [cli:模型]   同样的任务，先不用、再使用某个技能
   orch export > runs.json 导出可分享的匿名运行统计（不含任务文本、文件或路径）
   orch share <url>        发送到统计服务器（POST /v1/runs）
   orch stats-server [port] 收集（POST /v1/runs）并分析（GET /v1/report），默认 7878
