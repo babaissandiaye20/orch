@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { HOME } from './config.js';
 import type { Ask } from './jev.js';
 import type { Cli, Skill } from './types.js';
-import { inspectSkill } from './skillcheck.js';
+import { fingerprint, inspectSkill } from './skillcheck.js';
 
 export const DOMAINS = {
   frontend: 'Building web interfaces: components, CSS, React, Vue, accessibility',
@@ -82,7 +82,8 @@ export class Catalog {
       CREATE TABLE IF NOT EXISTS places(dir TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(dir, path));`);
     // Contrôle de sécurité, ajouté après coup : les skills déjà rangés sont relus une fois (mtime remis à 0).
     const have = new Set((this.db.prepare('PRAGMA table_info(skills)').all() as { name: string }[]).map(c => c.name));
-    if (!have.has('blocked')) this.db.exec('ALTER TABLE skills ADD COLUMN blocked TEXT; ALTER TABLE skills ADD COLUMN warned TEXT; UPDATE skills SET mtime = 0;');
+    if (!have.has('blocked')) this.db.exec('ALTER TABLE skills ADD COLUMN blocked TEXT; ALTER TABLE skills ADD COLUMN warned TEXT;');
+    if (!have.has('fingerprint')) this.db.exec('ALTER TABLE skills ADD COLUMN fingerprint TEXT;');
   }
 
   /** Mise à jour en cours : une demande l'attend avant de chercher des skills. */
@@ -103,10 +104,10 @@ export class Catalog {
   sync(dirs: string[]): { added: number; removed: number } {
     const plugins = new Map(claudePlugins().map(p => [p.dir, p.plugin]));
     const place = this.db.prepare('INSERT OR IGNORE INTO places(dir, path) VALUES(?,?)');
-    const known = new Map((this.db.prepare('SELECT path, dir, mtime FROM skills').all() as
-      { path: string; dir: string; mtime: number }[]).map(r => [r.path, r]));
-    const upsert = this.db.prepare(`INSERT INTO skills(path, name, description, dir, mtime, domain, blocked, warned) VALUES(?,?,?,?,?,NULL,?,?)
-      ON CONFLICT(path) DO UPDATE SET name=excluded.name, mtime=excluded.mtime, dir=excluded.dir, blocked=excluded.blocked, warned=excluded.warned,
+    const known = new Map((this.db.prepare('SELECT path, dir, mtime, fingerprint FROM skills').all() as
+      { path: string; dir: string; mtime: number; fingerprint: string | null }[]).map(r => [r.path, r]));
+    const upsert = this.db.prepare(`INSERT INTO skills(path, name, description, dir, mtime, domain, blocked, warned, fingerprint) VALUES(?,?,?,?,?,NULL,?,?,?)
+      ON CONFLICT(path) DO UPDATE SET name=excluded.name, mtime=excluded.mtime, dir=excluded.dir, blocked=excluded.blocked, warned=excluded.warned, fingerprint=excluded.fingerprint,
         domain=CASE WHEN description=excluded.description THEN domain END, description=excluded.description`);
     const seen = new Set<string>();
     let added = 0, removed = 0;
@@ -124,10 +125,12 @@ export class Catalog {
             if (seen.has(path)) continue;
             const { mtimeMs } = statSync(path);
             seen.add(path);
-            if (known.get(path)?.mtime === mtimeMs) continue;
+            // Relu si SKILL.md ou n'importe quel fichier du dossier a changé : le verdict de sécurité suit le contenu.
+            const print = fingerprint(dirname(path)), was = known.get(path);
+            if (was?.mtime === mtimeMs && was.fingerprint === print) continue;
             const { name, description } = parseSkill(path), plugin = plugins.get(dir);
             const risk = inspectSkill(dirname(path));
-            upsert.run(path, plugin ? `${plugin}:${name}` : name, description, dir, mtimeMs, risk.block.join('; ') || null, risk.warn.join('; ') || null);
+            upsert.run(path, plugin ? `${plugin}:${name}` : name, description, dir, mtimeMs, risk.block.join('; ') || null, risk.warn.join('; ') || null, print);
             if (!known.has(path)) added++;
           } catch { /* pas un skill, ou lien cassé */ }
         }
