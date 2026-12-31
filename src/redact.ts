@@ -15,12 +15,13 @@ export const REDACTED = '[redacted]';
 const escapeRegExp = (value: string) => value.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
 const TOKEN_PREFIX =
-  /\b(?:sk-|sk_live_|pk_live_|rk_live_|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|xapp-|npm_|hf_|gsk_|csk-|xai-|nvapi-|tvly-|AIza|AKIA|ASIA)[A-Za-z0-9_-]{8,}/gu;
+  /\b(?:(?:sk|pk|rk|gsk|csk|xai|hf|nvapi|tvly)[-_]|sk_live_|pk_live_|rk_live_|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|xapp-|npm_|AIza|AKIA|ASIA)[A-Za-z0-9_-]{8,}/gu;
 const JWT = /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/gu;
 const CREDENTIAL_URL = /\b[a-z][a-z0-9+.-]*:\/\/[^\s/@]+@\S+/giu;
 // Seule la valeur part : « Bearer » et « api_key: » restent, pour qu'on comprenne encore le message.
 const BEARER = /(?<=\bbearer\s+)[A-Za-z0-9._~+/-]{12,}=*/giu;
-const ASSIGNED = /(?<=\b(?:api[ _-]?key|token|secret|password)["']?\s*[:=]\s*["']?)[^\s"',;]{12,}/giu;
+// Le nom peut avoir un préfixe ou une suite : OPENAI_API_KEY, AWS_SECRET_ACCESS_KEY, DB_PASSWORD, "access_token".
+const ASSIGNED = /(?<=(?:api[ _-]?key|access[ _-]?key|private[ _-]?key|token|secret|passw(?:or)?d|credential)[A-Za-z0-9_]*["']?\s*[:=]\s*["']?)[^\s"',;]{8,}/giu;
 
 /** Remplace l'union de ce que trouvent les motifs, pour qu'un chevauchement parte en entier. */
 const redactAll = (text: string, patterns: ReadonlyArray<RegExp>) => {
@@ -53,6 +54,9 @@ export function knownSecrets(env: NodeJS.ProcessEnv = process.env): string[] {
 
 export function redact(text: string, known: ReadonlyArray<string> = knownSecrets()): string {
   if (!text) return text;
-  const exact = known.map(v => new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(v)}(?![A-Za-z0-9_])`, 'gu'));
+  // Une clé longue part même collée à d'autres lettres ; une courte (moins de 12) seulement seule, sinon des mots partiraient.
+  // Ses formes encodées dans une URL ou un JSON partent aussi.
+  const exact = [...new Set(known.flatMap(v => [v, encodeURIComponent(v), JSON.stringify(v).slice(1, -1)]))]
+    .map(v => new RegExp(v.length >= 12 ? escapeRegExp(v) : `(?<![A-Za-z0-9_])${escapeRegExp(v)}(?![A-Za-z0-9_])`, 'gu'));
   return redactAll(text, [CREDENTIAL_URL, TOKEN_PREFIX, JWT, BEARER, ASSIGNED, ...exact]);
 }

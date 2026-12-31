@@ -96,6 +96,16 @@ test('redact : clés connues, jetons, JWT, URL avec mot de passe ; les mots ordi
   // Une clé sans préfixe connu, mais enregistrée dans orch, part quand même.
   assert.equal(redact('use Zq9xLm2PwR7tKc4V please', ['Zq9xLm2PwR7tKc4V']), 'use [redacted] please');
   assert.equal(redact('the task risk-assessment uses sk and pk', none), 'the task risk-assessment uses sk and pk');
+  // Noms de variables à préfixe ou suite, et préfixes avec « - » comme avec « _ ».
+  assert.equal(redact('OPENAI_API_KEY=abcdefgh1234 x', none), 'OPENAI_API_KEY=[redacted] x');
+  assert.equal(redact('AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI x', none), 'AWS_SECRET_ACCESS_KEY=[redacted] x');
+  assert.equal(redact('DB_PASSWORD=hunter2hunter x', none), 'DB_PASSWORD=[redacted] x');
+  assert.equal(redact('{"access_token": "abcd1234efgh"}', none), '{"access_token": "[redacted]"}');
+  for (const key of ['sk_test_abcdefgh1234', 'sk_0123456789abcdef', 'pk-abcdefgh1234']) assert.equal(redact(`k ${key} z`, none), 'k [redacted] z', key);
+  // Clé enregistrée collée à du texte, ou encodée dans une URL.
+  const saved = 'Zq9xLm2PwR7t+Kc4V';
+  assert.equal(redact(`abc${saved}def`, [saved]), 'abc[redacted]def');
+  assert.equal(redact(`?k=${encodeURIComponent(saved)}&a=1`, [saved]), '?k=[redacted]&a=1');
 });
 
 test("journal : une clé collée dans une demande n'entre ni dans l'historique ni dans l'objectif", async () => {
