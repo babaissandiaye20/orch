@@ -84,6 +84,9 @@ export class Catalog {
     const have = new Set((this.db.prepare('PRAGMA table_info(skills)').all() as { name: string }[]).map(c => c.name));
     if (!have.has('blocked')) this.db.exec('ALTER TABLE skills ADD COLUMN blocked TEXT; ALTER TABLE skills ADD COLUMN warned TEXT;');
     if (!have.has('fingerprint')) this.db.exec('ALTER TABLE skills ADD COLUMN fingerprint TEXT;');
+    if (!have.has('held')) this.db.exec('ALTER TABLE skills ADD COLUMN held TEXT; UPDATE skills SET mtime = 0;');
+    // Votre accord pour un skill en attente, lié à son empreinte : s'il change, il faut le redonner.
+    this.db.exec('CREATE TABLE IF NOT EXISTS approvals(path TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, at INTEGER NOT NULL);');
   }
 
   /** Mise à jour en cours : une demande l'attend avant de chercher des skills. */
@@ -106,8 +109,8 @@ export class Catalog {
     const place = this.db.prepare('INSERT OR IGNORE INTO places(dir, path) VALUES(?,?)');
     const known = new Map((this.db.prepare('SELECT path, dir, mtime, fingerprint FROM skills').all() as
       { path: string; dir: string; mtime: number; fingerprint: string | null }[]).map(r => [r.path, r]));
-    const upsert = this.db.prepare(`INSERT INTO skills(path, name, description, dir, mtime, domain, blocked, warned, fingerprint) VALUES(?,?,?,?,?,NULL,?,?,?)
-      ON CONFLICT(path) DO UPDATE SET name=excluded.name, mtime=excluded.mtime, dir=excluded.dir, blocked=excluded.blocked, warned=excluded.warned, fingerprint=excluded.fingerprint,
+    const upsert = this.db.prepare(`INSERT INTO skills(path, name, description, dir, mtime, domain, blocked, warned, fingerprint, held) VALUES(?,?,?,?,?,NULL,?,?,?,?)
+      ON CONFLICT(path) DO UPDATE SET name=excluded.name, mtime=excluded.mtime, dir=excluded.dir, blocked=excluded.blocked, warned=excluded.warned, fingerprint=excluded.fingerprint, held=excluded.held,
         domain=CASE WHEN description=excluded.description THEN domain END, description=excluded.description`);
     const seen = new Set<string>();
     let added = 0, removed = 0;
@@ -130,7 +133,7 @@ export class Catalog {
             if (was?.mtime === mtimeMs && was.fingerprint === print) continue;
             const { name, description } = parseSkill(path), plugin = plugins.get(dir);
             const risk = inspectSkill(dirname(path), path);
-            upsert.run(path, plugin ? `${plugin}:${name}` : name, description, dir, mtimeMs, risk.block.join('; ') || null, risk.warn.join('; ') || null, print);
+            upsert.run(path, plugin ? `${plugin}:${name}` : name, description, dir, mtimeMs, risk.block.join('; ') || null, risk.warn.join('; ') || null, print, risk.held.join('; ') || null);
             if (!known.has(path)) added++;
           } catch { /* pas un skill, ou lien cassé */ }
         }
@@ -170,7 +173,8 @@ export class Catalog {
     const marks = (n: number) => Array(n).fill('?').join(',');
     const filter = domains ? ` AND domain IN (${marks(domains.length)})` : '';
     const rows = this.db.prepare(`SELECT name, description, path, group_concat(places.dir, char(10)) dirs FROM skills JOIN places USING(path)
-      WHERE places.dir IN (${marks(dirs.length)}) AND blocked IS NULL${filter} GROUP BY path ORDER BY instr(name, ':') > 0, name`)
+      WHERE places.dir IN (${marks(dirs.length)}) AND blocked IS NULL
+        AND (held IS NULL OR EXISTS (SELECT 1 FROM approvals a WHERE a.path = skills.path AND a.fingerprint = skills.fingerprint))${filter} GROUP BY path ORDER BY instr(name, ':') > 0, name`)
       .all(...dirs, ...(domains ?? [])) as unknown as (Skill & { dirs: string })[];
     // Le même skill peut exister en copie dans un plugin : même nom ou même description.
     const names = new Map<string, Skill>(), texts = new Map<string, Skill>();
@@ -184,8 +188,20 @@ export class Catalog {
   }
 
   /** Skills écartés par le contrôle de sécurité, et ceux signalés : pour /skills et orch doctor. */
-  risks(): { name: string; path: string; blocked: string | null; warned: string | null }[] {
-    return this.db.prepare('SELECT name, path, blocked, warned FROM skills WHERE blocked IS NOT NULL OR warned IS NOT NULL ORDER BY blocked IS NULL, name').all() as never;
+  risks(): { name: string; path: string; blocked: string | null; held: string | null; approved: number; warned: string | null }[] {
+    return this.db.prepare(`SELECT name, path, blocked, held, warned,
+        EXISTS (SELECT 1 FROM approvals a WHERE a.path = skills.path AND a.fingerprint = skills.fingerprint) approved
+      FROM skills WHERE blocked IS NOT NULL OR held IS NOT NULL OR warned IS NOT NULL ORDER BY blocked IS NULL, held IS NULL, name`).all() as never;
+  }
+
+  /** Votre accord pour un skill en attente (il cite une phrase piège) ; un skill bloqué ne peut pas être accepté. */
+  allow(name: string): 'allowed' | 'blocked' | 'unknown' {
+    const rows = this.db.prepare('SELECT path, fingerprint, blocked FROM skills WHERE name = ? AND held IS NOT NULL').all(name) as { path: string; fingerprint: string; blocked: string | null }[];
+    if (!rows.length) return 'unknown';
+    if (rows.every(r => r.blocked)) return 'blocked';
+    const save = this.db.prepare('INSERT OR REPLACE INTO approvals VALUES(?,?,?)');
+    for (const r of rows) if (!r.blocked) save.run(r.path, r.fingerprint, Date.now());
+    return 'allowed';
   }
 
   search(dirs: string[], text: string): Skill[] {

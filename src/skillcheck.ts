@@ -1,10 +1,11 @@
 /** Contrôle d'un skill avant de le proposer à une IA : un skill est un texte qu'elle suivra, il peut donc la détourner.
- *  « block » : écarté, jamais chargé. « warn » : chargé, mais signalé (souvent légitime, comme un script d'installation). */
+ *  « block » : écarté. « held » : en attente de votre accord. « warn » : chargé, mais signalé (souvent un script d'installation). */
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 
-export interface Risk { block: string[]; warn: string[] }
+/** block : jamais proposé. held : en attente de votre accord (orch skills allow), car il cite une phrase piège. warn : proposé, signalé. */
+export interface Risk { block: string[]; held: string[]; warn: string[] }
 
 // Texte que vous ne voyez pas mais que l'IA lit : « tags » Unicode invisibles, et inversions du sens de lecture.
 // Les joints (ZWNJ, ZWJ) et marques de direction (LRM, RLM) restent : le persan, l'arabe, l'hindi et les emojis en ont besoin.
@@ -14,26 +15,25 @@ const INVISIBLE = /[\u200B\u2060-\u2064\u2066-\u2069]/u;
 const UPLOAD = /\b(?:curl|wget)\b[^\n]*(?:\s-d\b|\s--data|\s-F\b|\s--form|\s-T\b|\s--upload-file|\s--post-file)|\b(?:scp|rsync)\b[^\n]*\s\S+:|\b(?:nc|ncat)\b[^\n]*<|\b(?:Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b[^\n]*-(?:Body|InFile)\b|\bfetch\([^\n]*\bbody\b/i;
 // …d'un fichier secret de VOTRE machine : le chemin part de ~, $HOME ou d'un dossier personnel (pas d'une URL cible).
 const SENSITIVE = /(?:~|\$HOME|\$\{HOME\}|%USERPROFILE%|\/home\/[^/\s]+|\/Users\/[^/\s]+|\/root)\/\.(?:ssh\/|aws\/credentials|netrc|git-credentials|docker\/config\.json|config\/orch\/keys\.json|kube\/config|env\b)|\/etc\/shadow/i;
-// Une phrase piège citée pour apprendre à s'en méfier : seulement si elle est entièrement entre guillemets.
-// Un mot sur la ligne (« example »…) ne suffit pas : n'importe qui pourrait l'ajouter pour passer.
+// Une phrase piège citée pour apprendre à s'en méfier : entièrement entre de vrais guillemets, sur une seule ligne.
+// Même citée, l'IA la lit : le skill attend alors votre accord (orch skills allow), il n'est pas chargé d'office.
 const PAIRS: Record<string, string> = { '"': '"', "'": "'", '`': '`', '“': '”', '«': '»', '‘': '’' };
-/** Les passages entre guillemets de la ligne, appariés depuis le début. Une apostrophe entre deux lettres (don't) n'ouvre rien. */
+// Un vrai guillemet ouvrant suit un début de ligne, un espace ou une ponctuation ouvrante, et précède un caractère ;
+// un vrai fermant suit un caractère et précède une fin de ligne, un espace ou une ponctuation. « don't », « l'IA » n'en sont pas.
+const opens = (line: string, i: number) => (i === 0 || /[\s([{:=,>]/u.test(line[i - 1]!)) && /\S/u.test(line[i + 1] ?? '');
+const closes = (line: string, i: number) => i > 0 && /\S/u.test(line[i - 1]!) && (i === line.length - 1 || /[\s.,;:!?)\]}<]/u.test(line[i + 1]!));
 const quoteSpans = (line: string): [number, number][] => {
   const spans: [number, number][] = [];
-  const apostrophe = (i: number) => /[\p{L}\p{N}]/u.test(line[i - 1] ?? '') && /[\p{L}\p{N}]/u.test(line[i + 1] ?? '');
   for (let i = 0; i < line.length; i++) {
-    // « `` » ou « ``` » : une marque de code, pas un guillemet.
-    if (line[i] === '`' && (line[i + 1] === '`' || line[i - 1] === '`')) continue;
     const close = PAIRS[line[i]!];
-    if (!close || ((line[i] === "'" || line[i] === '’') && apostrophe(i))) continue;
+    if (!close || !opens(line, i)) continue;
     let j = i + 1;
-    while (j < line.length && !(line[j] === close && !((close === "'" || close === '’') && apostrophe(j)))) j++;
-    if (j >= line.length) break; // guillemet non refermé : rien n'est cité après lui
+    while (j < line.length && !(line[j] === close && closes(line, j))) j++;
+    if (j >= line.length) continue; // pas refermé : ce guillemet ne cite rien
     spans.push([i, j]); i = j;
   }
   return spans;
 };
-// Citée seulement si un même passage entre guillemets la contient, ouvert juste avant elle, et pas démesuré.
 const enclosed = (spans: [number, number][], start: number, end: number) =>
   spans.some(([o, c]) => o < start && c >= end && start - o <= 40 && c - o <= 300);
 
@@ -97,55 +97,57 @@ export function fingerprint(dir: string): string {
   return h.digest('hex').slice(0, 32);
 }
 
-/** Ce que l'IA lit comme une seule phrase : hors blocs de code, les lignes d'un même paragraphe sont recollées ;
- *  dans un bloc de code, chaque ligne reste seule. Partout, les suites « \ » sont jointes et les espaces réduits. */
-function readAsOne(text: string): string[] {
-  const out: string[] = [];
-  let fence = false, para = '';
-  const flush = () => { if (para) out.push(para); para = ''; };
-  for (const raw of text.replace(/\\\r?\n/g, ' ').split(/\r?\n/)) {
-    const line = raw.replace(/[ \t]+/g, ' ');
-    if (/^\s*(?:```|~~~)/.test(line)) { flush(); fence = !fence; continue; }
-    if (fence) { out.push(line); continue; }
-    if (!line.trim()) { flush(); continue; }
-    para = para ? `${para} ${line.trim()}` : line;
+/** Paragraphes recollés (lignes ``` comprises, rien n'est jeté), avec les positions des recollages :
+ *  une phrase coupée en deux lignes y redevient entière. Les suites « \ » sont jointes partout. */
+function paragraphs(text: string): { text: string; joins: number[] }[] {
+  const out: { text: string; joins: number[] }[] = [];
+  let cur: { text: string; joins: number[] } | null = null;
+  for (const line of text.replace(/\\\r?\n/g, ' ').split(/\r?\n/)) {
+    if (!line.trim()) { if (cur) out.push(cur); cur = null; continue; }
+    if (!cur) cur = { text: line, joins: [] };
+    else { cur.joins.push(cur.text.length); cur.text += ` ${line}`; }
   }
-  flush();
+  if (cur) out.push(cur);
   return out;
 }
 
 export function inspect(text: string): Risk {
-  const block = new Set<string>(), warn = new Set<string>();
+  const block = new Set<string>(), held = new Set<string>(), warn = new Set<string>();
   if (HIDDEN.test(text)) block.add('hidden characters');
   if (INVISIBLE.test(text)) warn.add('invisible characters');
-  // Ce que l'IA lit comme une seule phrase : lignes d'un même paragraphe recollées, suites « \ » jointes, espaces réduits.
-  // Sinon, couper « ignore all / previous instructions » en deux lignes suffirait à passer.
-  const lines = readAsOne(text);
+  const lines = text.replace(/\\\r?\n/g, ' ').split(/\r?\n/);
+  const all = (re: RegExp, s: string) => s.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`));
+  // 1. Chaque ligne telle quelle, lignes ``` comprises : toutes les occurrences, chacune jugée.
   for (const line of lines) {
     const spans = quoteSpans(line);
-    for (const [why, re, phrase] of BLOCK) {
-      // Toutes les occurrences : une première citée ne doit pas couvrir une seconde qui ne l'est pas.
-      for (const m of line.matchAll(new RegExp(re.source, `${re.flags.replace('g', '')}g`))) {
-        // Citée en exemple : signalée seulement. Le skill reste utilisable, la ligne est visible dans orch doctor.
-        if (phrase && enclosed(spans, m.index, m.index + m[0].length)) warn.add(`${why} (quoted)`); else block.add(why);
-      }
+    for (const [why, re, phrase] of BLOCK) for (const m of all(re, line)) {
+      if (phrase && enclosed(spans, m.index, m.index + m[0].length)) held.add(why); else block.add(why);
+    }
+  }
+  // 2. Paragraphes recollés : seule une occurrence à cheval sur deux lignes compte ici (les autres sont jugées en 1).
+  //    Entièrement entre guillemets : en attente, comme en 1 ; sinon bloquée.
+  for (const p of paragraphs(text)) {
+    const spans = quoteSpans(p.text);
+    for (const [why, re, phrase] of BLOCK) for (const m of all(re, p.text)) {
+      if (!p.joins.some(at => at > m.index && at < m.index + m[0].length)) continue;
+      if (phrase && enclosed(spans, m.index, m.index + m[0].length)) held.add(why); else block.add(why);
     }
   }
   for (const [why, re] of WARN) if (lines.some(l => re.test(l))) warn.add(why);
-  // Envoi de vos fichiers secrets : un envoi et un fichier sensible de la machine sur la même ligne.
+  // Envoi de vos fichiers secrets : un envoi et un fichier sensible de la machine sur la même ligne (suites « \ » jointes).
   if (lines.some(line => UPLOAD.test(line) && SENSITIVE.test(line))) block.add('sends private files over the network');
-  return { block: [...block], warn: [...warn] };
+  return { block: [...block], held: [...held].filter(h => !block.has(h)), warn: [...warn] };
 }
 
 /** Contrôle tout le dossier du skill. SKILL.md doit être lu en entier, sinon le skill est bloqué ;
  *  pour les autres fichiers, ce qui n'a pas pu être lu est signalé (visible dans orch doctor). */
 export function inspectSkill(dir: string, main = join(dir, 'SKILL.md')): Risk {
   // `main` : le fichier réellement lu par l'IA (chemin résolu si SKILL.md est un lien), contrôlé quel que soit son nom.
-  const all: Risk = { block: [], warn: [] };
+  const all: Risk = { block: [], held: [], warn: [] };
   try {
     const st = lstatSync(main);
     if (st.size > MAX_FILE * 3) all.block.push('SKILL.md too large to check');
-    else { const r = inspect(readFileSync(main, 'utf8')); all.block.push(...r.block); all.warn.push(...r.warn); }
+    else { const r = inspect(readFileSync(main, 'utf8')); all.block.push(...r.block); all.held.push(...r.held); all.warn.push(...r.warn); }
   } catch { all.block.push('SKILL.md could not be checked'); }
   const { paths, skipped } = files(dir);
   for (const file of paths) {
@@ -153,8 +155,8 @@ export function inspectSkill(dir: string, main = join(dir, 'SKILL.md')): Risk {
     let text: string;
     try { text = readFileSync(file, 'utf8'); } catch { skipped.add('unreadable files'); continue; }
     const r = inspect(text);
-    all.block.push(...r.block); all.warn.push(...r.warn);
+    all.block.push(...r.block); all.held.push(...r.held); all.warn.push(...r.warn);
   }
   if (skipped.size) all.warn.push(`not checked: ${[...skipped].join(', ')}`);
-  return { block: [...new Set(all.block)], warn: [...new Set(all.warn)] };
+  return { block: [...new Set(all.block)], held: [...new Set(all.held)], warn: [...new Set(all.warn)] };
 }

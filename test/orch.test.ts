@@ -1,7 +1,7 @@
 import './setup.js';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -895,14 +895,23 @@ test('orch bench : épreuves vérifiées par programme, tricherie déjouée, cod
   // Le code du modèle ne voit ni le dossier personnel, ni /run (docker.sock, session), ni le réseau, ni l'environnement.
   const { isolated } = await import('../src/bench.js');
   const spy = folder();
+  // Une fausse clé dans l'environnement d'orch : elle ne doit jamais apparaître de l'autre côté.
+  process.env.ORCH_TEST_SECRET = 'should-not-pass';
   writeFileSync(join(spy, 'spy.mjs'), `import fs from 'node:fs';
 const net = await Promise.race([fetch('https://example.com').then(() => 'open', () => 'closed'), new Promise(r => setTimeout(r, 3000, 'closed'))]);
-console.log('SEEN ' + JSON.stringify({ home: fs.existsSync('${homedir()}'), run: fs.existsSync('/run/docker.sock') || fs.existsSync('/run/user'), env: Object.keys(process.env).filter(k => k !== 'PWD'), pwd: process.env.PWD ?? '/work', net }));`);
-  const seen = JSON.parse(isolated(spy, 'spy.mjs', box).split('\\n').find(l => l.startsWith('SEEN '))!.slice(5));
-  // bubblewrap pose PWD (le dossier de l'épreuve) : rien d'autre ne doit passer.
-  assert.deepEqual(seen, { home: false, run: false, env: [], pwd: '/work', net: 'closed' });
+console.log('SEEN ' + JSON.stringify({ home: fs.existsSync('${homedir()}'), run: fs.existsSync('/run/docker.sock') || fs.existsSync('/run/user'), env: Object.keys(process.env), net }));`);
+  // docker lance le code sous un utilisateur sans droits : le dossier doit lui être lisible, comme orch le fait pour les épreuves.
+  chmodSync(spy, 0o755); chmodSync(join(spy, 'spy.mjs'), 0o644);
+  const out = isolated(spy, 'spy.mjs', box), line = out.split('\\n').find(l => l.startsWith('SEEN '));
+  assert.ok(line, `pas de réponse du bac à sable : ${out.slice(0, 300)}`);
+  const seen = JSON.parse(line.slice(5)) as { home: boolean; run: boolean; env: string[]; net: string };
+  // Seules les variables posées par bubblewrap (PWD) ou par l'image node de docker passent ; aucune des vôtres.
+  const IMAGE = new Set(['PWD', 'HOME', 'PATH', 'HOSTNAME', 'SHLVL', 'NODE_VERSION', 'YARN_VERSION']);
+  assert.deepEqual(seen.env.filter(k => !IMAGE.has(k)), []);
+  assert.deepEqual({ ...seen, env: [] }, { home: false, run: false, env: [], net: 'closed' });
+  delete process.env.ORCH_TEST_SECRET;
   // Un code qui boucle sans fin est tué net : il ne bloque ni la machine ni orch.
-  writeFileSync(join(spy, 'loop.mjs'), 'while (true) {}');
+  writeFileSync(join(spy, 'loop.mjs'), 'while (true) {}'); chmodSync(join(spy, 'loop.mjs'), 0o644);
   const began = Date.now(); isolated(spy, 'loop.mjs', box);
   assert.ok(Date.now() - began < 45_000, `boucle tuée en ${Date.now() - began} ms`);
 });

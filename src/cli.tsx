@@ -108,6 +108,14 @@ async function main(): Promise<number> {
     console.log(doctorText(sections));
     return sections.some(s => s.lines.some(l => l.ok === false)) ? 1 : 0;
   }
+  // orch skills allow <nom> : accepter un skill en attente (il cite une phrase piège, souvent pour apprendre à s'en méfier).
+  if (positionals[0] === 'skills' && positionals[1] === 'allow' && positionals[2]) {
+    catalog.sync(dirs);
+    const r = catalog.allow(positionals[2]);
+    console.log(r === 'allowed' ? t().skillAllowed(positionals[2]) : r === 'blocked' ? t().skillStillBlocked(positionals[2]) : t().skillNotHeld(positionals[2]));
+    journal.close();
+    return r === 'allowed' ? 0 : 1;
+  }
   if (positionals[0] === 'bench') {
     const { TRIALS, runTrial, sandbox, unrated } = await import('./bench.js');
     const asked = positionals.slice(1);
