@@ -75,7 +75,9 @@ A skill is text an AI will follow, so orch checks it before offering it, then me
 
 **Controlled test.** `orch bench --skill <name> [cli:model]` runs each task twice on the same model, without and then with the skill, so the skill is the only thing that changes. Results go into your journal, so the rule above uses them right away.
 
-Shared results won't feed the published ratings directly. They will go to a staging area first, where they need several distinct installs and consistency checks, and a maintainer approves the change as a pull request.
+## How shared results reach the ratings
+
+`orch share <url>` is optional and sends numbers and names of models and skills, never your prompts or files. Shared results never feed the published ratings directly. They wait on the stats server, which only releases a result (`GET /v1/vetted`) once at least 3 installs have measured it 3 times each. Every install gets one vote and the median wins, so one sender can't move a rating by sending more runs. Install ids can be forged, so a person has the last word: the nightly robot opens a pull request on `data/shared.json`, and the ratings only read the merged file. Anyone can host the server.
 
 ## Sharing your statistics
 

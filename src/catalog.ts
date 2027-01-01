@@ -194,14 +194,17 @@ export class Catalog {
       FROM skills WHERE blocked IS NOT NULL OR held IS NOT NULL OR warned IS NOT NULL ORDER BY blocked IS NULL, held IS NULL, name`).all() as never;
   }
 
-  /** Votre accord pour un skill en attente (il cite une phrase piège) ; un skill bloqué ne peut pas être accepté. */
-  allow(name: string): 'allowed' | 'blocked' | 'unknown' {
-    const rows = this.db.prepare('SELECT path, fingerprint, blocked FROM skills WHERE name = ? AND held IS NOT NULL').all(name) as { path: string; fingerprint: string; blocked: string | null }[];
-    if (!rows.length) return 'unknown';
-    if (rows.every(r => r.blocked)) return 'blocked';
-    const save = this.db.prepare('INSERT OR REPLACE INTO approvals VALUES(?,?,?)');
-    for (const r of rows) if (!r.blocked) save.run(r.path, r.fingerprint, Date.now());
-    return 'allowed';
+  /** Votre accord pour UN skill en attente, vu d'ici ; par son nom, ou son chemin si plusieurs portent ce nom.
+   *  Un skill bloqué ne peut pas être accepté. */
+  allow(nameOrPath: string, dirs: string[]): { state: 'allowed' | 'blocked' | 'unknown' | 'several'; paths: string[] } {
+    const rows = this.db.prepare(`SELECT DISTINCT skills.path, fingerprint, blocked FROM skills JOIN places USING(path)
+      WHERE (name = ? OR skills.path = ?) AND held IS NOT NULL AND places.dir IN (${dirs.map(() => '?').join(',')})`).all(nameOrPath, nameOrPath, ...dirs) as { path: string; fingerprint: string; blocked: string | null }[];
+    const free = rows.filter(r => !r.blocked), paths = (free.length ? free : rows).map(r => r.path);
+    if (!rows.length) return { state: 'unknown', paths };
+    if (!free.length) return { state: 'blocked', paths };
+    if (free.length > 1) return { state: 'several', paths };
+    this.db.prepare('INSERT OR REPLACE INTO approvals VALUES(?,?,?)').run(free[0]!.path, free[0]!.fingerprint, Date.now());
+    return { state: 'allowed', paths };
   }
 
   search(dirs: string[], text: string): Skill[] {

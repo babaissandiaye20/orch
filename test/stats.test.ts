@@ -1,7 +1,7 @@
 import './setup.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { analyse, clean, StatsStore, statsServer, sure } from '../src/stats.js';
+import { analyse, clean, StatsStore, statsServer, sure, vet } from '../src/stats.js';
 
 const run = (o: object = {}) => ({ at: 1_798_000_000_000, role: 'logic', route: 'claude:sonnet', level: 2, ok: 1, review: null, checked: null, accepted: null, ms: 1000, tokens: 500, skills: null, ...o });
 
@@ -67,4 +67,12 @@ test('tokens d’entrée et de sortie : acceptés, stockés, médianes des essai
   const line = store.report().models.find(m => m.route === 'claude:sonnet')!;
   assert.deepEqual([line.tokensIn, line.tokensOut], [1000, 200], 'l’échec ne compte pas');
   assert.equal(clean({ ...run(1, 1, 1, 1), tokens_in: -3 }), null, 'valeur invalide refusée');
+});
+
+test('zone d’attente : 3 installations au moins, une voix chacune, un tricheur ne déplace pas la médiane', () => {
+  const from = (install: string, n: number, ok: number, tokens = 1000) => Array.from({ length: n }, (_, i) => ({ ...run({ at: i + 1, route: 'x:new', role: 'logic', ok, tokens, tokens_in: null, tokens_out: null, review: null, checked: null, accepted: null }), install })) as never[];
+  assert.deepEqual(vet([...from('a', 50, 1), ...from('b', 50, 1)]), [], 'deux installations ne suffisent pas');
+  assert.deepEqual(vet([...from('a', 3, 1), ...from('b', 3, 1), ...from('c', 2, 1)]), [], 'deux essais ne font pas une voix');
+  const [line] = vet([...from('a', 3, 1), ...from('b', 3, 1), ...from('liar', 1000, 0, 9)]);
+  assert.deepEqual([line!.installs, line!.quality], [3, 1]);
 });

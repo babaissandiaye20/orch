@@ -6,8 +6,8 @@ Sources, dans l'ordre :
   1. Arena (lmarena-ai/leaderboard-dataset sur Hugging Face, CC BY 4.0) : classements corrigés du style (texte, recherche),
      Code Arena (webdev) et Agent Arena (vraies sessions d'agents de code : réussite, bash, outils, consignes, efficacité).
      Chaque note est prudente (borne défavorable de l'intervalle de confiance) et pondérée selon le type de tâche.
-  2. Notre propre base (rapport GET /v1/report du serveur de statistiques, variable STATS_URL) :
-     pour les modèles absents d'Arena, et pour tout modèle nouveau dès qu'il a assez d'essais.
+  2. data/shared.json : mesures des utilisateurs d'orch, confirmées par au moins 3 installations et relues en pull request
+     (fetch_shared.py), pour les modèles absents d'Arena et pour les tokens de tous.
 Un modèle connu d'aucune source n'apparaît pas : orch l'estime alors d'après son nom, puis d'après vos essais.
 
 Python standard uniquement : rien à installer.
@@ -43,7 +43,6 @@ POWER = {("agent", "overall"): 3, ("agent_task_outcome", "code"): 2, ("text_styl
 MIN_VOTES = 300      # Bradley-Terry : en dessous, le classement n'est pas assez sûr
 MIN_SESSIONS = 100   # Agent Arena : sessions minimum pour un modèle
 PRIOR = 1.0          # poids d'une note « moyenne » (0,5) ajoutée à chaque calcul : peu de preuves → note proche du milieu
-MIN_RUNS = 5         # essais qu'il nous faut pour noter un modèle nous-mêmes
 
 
 def norm(name: str) -> str:
@@ -194,40 +193,22 @@ def main() -> int:
         models[key] = {"power": round(1 + 2 * power[0], 2), "roles": roles, "source": "arena", "signals": signals,
                        **({"perTask": per_task[key]} if key in per_task else {})}
 
-    # Notre base : les modèles qu'Arena ne connaît pas, y compris les nouveaux, dès qu'ils ont assez d'essais.
+    # Mesures des utilisateurs d'orch, confirmées par plusieurs installations puis relues dans une pull request (fetch_shared.py).
+    # Arena garde la priorité pour les notes ; ici viennent les modèles qu'il ne connaît pas, et les tokens de tous.
     ours = 0
-    url = os.environ.get("STATS_URL")
-    if url:
-        try:
-            report = get(url.rstrip("/") + "/v1/report")
-            per = {}
-            for line in report.get("models", []):
-                name = line["route"].split(":", 1)[-1].split("/")[-1]
-                per.setdefault(norm(name), []).append(line)
-            for key, lines in per.items():
-                # Efficacité : tokens médians (entrée + sortie) des essais réussis, par type de tâche, pour tout modèle mesuré.
-                # Médiane pondérée par le nombre d'essais (pas le minimum : une ligne truquée ne doit pas fixer la valeur),
-                # et seulement des totaux plausibles, dans les bornes que le client accepte.
-                per_role = {}
-                for l in lines:
-                    tin, tout = l.get("tokensIn"), l.get("tokensOut")
-                    if l["runs"] >= MIN_RUNS and isinstance(tin, (int, float)) and isinstance(tout, (int, float)) and 100 <= tin + tout < 1e9:
-                        per_role.setdefault(l["role"], []).extend([int(tin + tout)] * min(int(l["runs"]), 50))
-                spent = {r: sorted(v)[len(v) // 2] for r, v in per_role.items()}
-                if spent and key in models:
-                    models[key]["tokens"] = {r: int(v) for r, v in spent.items()}
-                runs = sum(l["runs"] for l in lines)
-                if key in models or runs < MIN_RUNS:
-                    continue
-                roles = {}
-                for l in lines:
-                    if l["runs"] >= MIN_RUNS:
-                        roles[l["role"]] = max(roles.get(l["role"], 0), l["sure"])
-                mean = sum(l["sure"] * l["runs"] for l in lines) / runs
-                models[key] = {"power": round(1 + 2 * mean, 2), "roles": roles, "source": "orch", "runs": runs, **({"tokens": {r: int(v) for r, v in spent.items()}} if spent else {})}
-                ours += 1
-        except Exception as e:
-            print(f"stats {url}: {e}", file=sys.stderr)
+    with open(os.path.join(ROOT, "data", "shared.json"), encoding="utf-8") as f:
+        shared = json.load(f)["models"]
+    for name, lines in shared.items():
+        key = norm(name)
+        tokens = {r: l["tokens"] for r, l in lines.items() if "tokens" in l}
+        if key not in models:
+            # Tirée vers 0,5 comme les autres : trois installations prouvent moins que trente.
+            roles = {r: round((l["quality"] * l["installs"] + PRIOR * 0.5) / (l["installs"] + PRIOR), 3) for r, l in lines.items()}
+            models[key] = {"power": round(1 + 2 * sum(roles.values()) / len(roles), 2), "roles": roles, "source": "orch",
+                           "runs": sum(l["runs"] for l in lines.values())}
+            ours += 1
+        if tokens:
+            models[key]["tokens"] = tokens
 
     with open(os.path.join(ROOT, "data", "aliases.json"), encoding="utf-8") as f:
         aliases = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
@@ -235,7 +216,7 @@ def main() -> int:
     out = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sources": [{"name": "Arena", "url": f"https://huggingface.co/datasets/{DATASET}", "license": "CC BY 4.0", "published": published},
-                    *([{"name": "orch shared statistics", "models": ours}] if url else [])],
+                    *([{"name": "orch shared statistics", "models": ours}] if shared else [])],
         "aliases": aliases,
         "models": dict(sorted(models.items())),
     }

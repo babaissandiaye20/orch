@@ -111,8 +111,9 @@ async function main(): Promise<number> {
   // orch skills allow <nom> : accepter un skill en attente (il cite une phrase piège, souvent pour apprendre à s'en méfier).
   if (positionals[0] === 'skills' && positionals[1] === 'allow' && positionals[2]) {
     catalog.sync(dirs);
-    const r = catalog.allow(positionals[2]);
-    console.log(r === 'allowed' ? t().skillAllowed(positionals[2]) : r === 'blocked' ? t().skillStillBlocked(positionals[2]) : t().skillNotHeld(positionals[2]));
+    const { state: r, paths } = catalog.allow(positionals[2], dirs);
+    console.log(r === 'allowed' ? t().skillAllowed(positionals[2]) : r === 'blocked' ? t().skillStillBlocked(positionals[2]) : r === 'several' ? t().skillSeveral(positionals[2]) : t().skillNotHeld(positionals[2]));
+    for (const p of paths) console.log(`  ${p.replace(/\p{Cc}/gu, '?')}`);
     journal.close();
     return r === 'allowed' ? 0 : 1;
   }

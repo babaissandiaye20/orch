@@ -51,6 +51,9 @@ export async function mcpLines(config: Config, sources: { own: Servers; claude: 
 const broken = (error: string) => /ENOTEMPTY.*?'([^']*[\\/]_npx[\\/]\w+)/.exec(error)?.[1];
 function safe<T>(read: () => T, otherwise: T): T { try { return read(); } catch { return otherwise; } }
 
+/** Un nom de dossier peut contenir « ; » ou « $( ) » : la commande proposée doit pouvoir être copiée sans danger. */
+export const shellSafe = (name: string) => /^[\w.:-]+$/.test(name) ? name : `'${name.replace(/\p{Cc}/gu, '').replaceAll("'", `'\\''`)}'`;
+
 export async function doctor({ config, available, catalog, dirs, cwd }: { config: Config; available: Cli[]; catalog: Pick<Catalog, 'list'> & Partial<Pick<Catalog, 'risks'>>; dirs: string[]; cwd: string }): Promise<{ sections: Section[]; updates: Update[] }> {
   const net = await online(), pauses = activePauses();
   const [updates, clis, mcp] = await Promise.all([
@@ -87,7 +90,7 @@ export async function doctor({ config, available, catalog, dirs, cwd }: { config
     { title: t().drOrch, lines: [
       { ok: skills ? true : null, name: 'skills', detail: String(skills), ...(!skills && { fix: '/reload' }) },
       // Bloqué : jamais proposé aux IA. Signalé : proposé, mais à regarder (souvent un script d'installation).
-      ...(catalog.risks?.() ?? []).slice(0, 12).map(r => ({ ok: r.blocked ? false : null, name: r.name, detail: r.blocked ? `${t().drSkillBlocked}: ${r.blocked}` : r.held && !r.approved ? `${t().drSkillHeld}: ${r.held}` : `${t().drSkillWarned}: ${r.warned ?? r.held}`, fix: r.held && !r.approved && !r.blocked ? `orch skills allow ${r.name}` : r.path })),
+      ...(catalog.risks?.() ?? []).slice(0, 12).map(r => ({ ok: r.blocked ? false : null, name: r.name, detail: r.blocked ? `${t().drSkillBlocked}: ${r.blocked}` : r.held && !r.approved ? `${t().drSkillHeld}: ${r.held}` : `${t().drSkillWarned}: ${r.warned ?? r.held}`, fix: r.held && !r.approved && !r.blocked ? `orch skills allow ${shellSafe(r.name)}` : r.path })),
       { ok: true, name: t().drThinks, detail: jevAvailable() ? 'Jev' : t().understood.ai },
       ...fileLines(),
       ...(kept ? [{ ok: null, name: t().drKept, detail: `${kept} · ${join(HOME, 'patches')}` }] : []),

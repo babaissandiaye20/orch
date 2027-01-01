@@ -100,6 +100,30 @@ export function analyse(runs: SharedRun[], installs = 0): Report {
   return { runs: runs.length, installs, models, skills };
 }
 
+/** Une mesure confirmée : `quality` et `tokens` sont des médianes entre installations. */
+export interface Vetted { route: string; role: string; installs: number; runs: number; quality: number; tokens: number | null }
+const MIN_INSTALLS = 3, MIN_OWN = 3;
+/** Zone d'attente → ce qui mérite d'être relu : au moins 3 installations, avec 3 essais chacune.
+ *  Une installation = une voix, et la médiane : envoyer mille essais, ou des essais truqués, ne déplace pas le résultat à soi seul.
+ *  Un numéro d'installation se fabrique pourtant : c'est pourquoi un humain valide ensuite la pull request. */
+export function vet(runs: (SharedRun & { install: string })[]): Vetted[] {
+  const groups = new Map<string, Map<string, SharedRun[]>>();
+  for (const r of runs) {
+    const k = `${r.route}\t${r.role}`, by = groups.get(k) ?? new Map<string, SharedRun[]>();
+    const own = by.get(r.install);
+    if (own) own.push(r); else by.set(r.install, [r]);
+    groups.set(k, by);
+  }
+  const middle = (v: number[]) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
+  return [...groups].flatMap(([k, by]) => {
+    const [route, role] = k.split('\t') as [string, string], voices = [...by.values()].filter(v => v.length >= MIN_OWN);
+    if (voices.length < MIN_INSTALLS) return [];
+    const spent = voices.flatMap(v => median(v.flatMap(r => good(r) && r.tokens ? [r.tokens] : [])) ?? []);
+    return [{ route, role, installs: voices.length, runs: voices.reduce((n, v) => n + v.length, 0),
+      quality: round(middle(voices.map(v => v.reduce((n, r) => n + good(r), 0) / v.length))), tokens: spent.length >= MIN_INSTALLS ? median(spent) : null }];
+  }).sort((a, b) => a.route.localeCompare(b.route) || a.role.localeCompare(b.role));
+}
+
 export class StatsStore {
   private db: DatabaseSync;
   constructor(file = join(HOME, 'stats-server.db')) {
@@ -155,6 +179,16 @@ export class StatsStore {
     this.cached = { at: Date.now(), report };
     return report;
   }
+  private vettedAt = 0;
+  private vettedLines: Vetted[] = [];
+  /** Gardé une minute, comme le rapport. */
+  vetted(): Vetted[] {
+    if (Date.now() - this.vettedAt >= 60_000) {
+      this.vettedLines = vet(this.db.prepare('SELECT install, at, role, route, level, ok, review, checked, accepted, ms, tokens, tokens_in, tokens_out, skills FROM shared').all() as never);
+      this.vettedAt = Date.now();
+    }
+    return this.vettedLines;
+  }
   private compute(): Report {
     const runs = this.db.prepare('SELECT at, role, route, level, ok, review, checked, accepted, ms, tokens, tokens_in, tokens_out, skills FROM shared').all() as unknown as SharedRun[];
     const { n } = this.db.prepare('SELECT COUNT(DISTINCT install) n FROM shared').get() as { n: number };
@@ -182,7 +216,7 @@ const send = (res: ServerResponse, status: number, data: unknown) => {
   res.end(JSON.stringify(data, null, 1));
 };
 
-/** POST /v1/runs : collecte. GET /v1/report : analyse. Rien d'autre n'est servi. */
+/** POST /v1/runs : collecte (zone d'attente). GET /v1/report : analyse brute. GET /v1/vetted : mesures confirmées, à relire. */
 export function statsServer(store: StatsStore): Server {
   return createServer(async (req, res) => {
     try {
@@ -194,6 +228,7 @@ export function statsServer(store: StatsStore): Server {
         return send(res, 200, store.add(data.install, data.runs));
       }
       if (req.method === 'GET' && path === '/v1/report') return send(res, 200, store.report());
+      if (req.method === 'GET' && path === '/v1/vetted') return send(res, 200, { models: store.vetted() });
       return send(res, 404, { error: 'not found' });
     } catch (e) {
       const m = (e as Error).message, big = m === 'too large' || m === 'too many runs' || m === 'server full';

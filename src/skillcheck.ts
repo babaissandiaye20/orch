@@ -133,9 +133,11 @@ export function inspect(text: string): Risk {
       if (phrase && enclosed(spans, m.index, m.index + m[0].length)) held.add(why); else block.add(why);
     }
   }
-  for (const [why, re] of WARN) if (lines.some(l => re.test(l))) warn.add(why);
+  // Lignes, puis paragraphes recollés : une commande et son fichier secret peuvent être sur deux lignes qui se suivent.
+  const units = [...lines, ...paragraphs(text).map(p => p.text)];
+  for (const [why, re] of WARN) if (units.some(l => re.test(l))) warn.add(why);
   // Envoi de vos fichiers secrets : un envoi et un fichier sensible de la machine sur la même ligne (suites « \ » jointes).
-  if (lines.some(line => UPLOAD.test(line) && SENSITIVE.test(line))) block.add('sends private files over the network');
+  if (units.some(line => UPLOAD.test(line) && SENSITIVE.test(line))) block.add('sends private files over the network');
   return { block: [...block], held: [...held].filter(h => !block.has(h)), warn: [...warn] };
 }
 

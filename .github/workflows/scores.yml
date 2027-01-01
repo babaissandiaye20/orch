@@ -25,9 +25,6 @@ jobs:
           python-version: '3.12'
       - run: "pip install --only-binary=:all: --require-hashes -r scripts/requirements-scores.txt"
       - name: Build scores
-        env:
-          # Adresse du serveur de statistiques partagées, quand il sera en ligne (Settings > Secrets and variables > Actions > Variables).
-          STATS_URL: ${{ vars.STATS_URL }}
         run: python3 scripts/build_scores.py
       - uses: actions/upload-artifact@v4
         with:
@@ -65,3 +62,31 @@ jobs:
           git config user.email "orch-scores@users.noreply.github.com"
           git commit -m "scores: nightly update"
           git push
+  # Mesures partagées par les utilisateurs : jamais publiées directement. Le robot propose, un mainteneur fusionne.
+  # Actif quand STATS_URL existe (Settings > Secrets and variables > Actions > Variables) ; il faut aussi
+  # « Allow GitHub Actions to create and approve pull requests » (Settings > Actions > General).
+  propose:
+    if: vars.STATS_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Propose confirmed results as a pull request
+        env:
+          STATS_URL: ${{ vars.STATS_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/fetch_shared.py
+          git add data/shared.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git config user.name "orch-scores"
+          git config user.email "orch-scores@users.noreply.github.com"
+          git switch -c shared-scores
+          git commit -m "shared scores: results confirmed by at least 3 installs"
+          git push --force origin shared-scores
+          [ -n "$(gh pr list --head shared-scores --state open --json number -q '.[].number')" ] || gh pr create --base main --head shared-scores \
+            --title "Shared scores to review" \
+            --body "Results sent by orch users, confirmed by at least 3 installs (one vote each, median). Check for odd model names or sudden jumps before merging. The next nightly run uses the merged file."
