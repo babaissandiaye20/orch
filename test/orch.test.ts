@@ -207,7 +207,8 @@ test('plusieurs agents : copies séparées, changements réunis, travail non com
     assert.notEqual(o.cwd, d);
     assert.ok(existsSync(join(o.cwd, 'encours.txt')));
     peak = Math.max(peak, ++busy);
-    await new Promise(r => setTimeout(r, 100));
+    // Attend l'autre agent (10 s au plus) : sur une machine chargée, sa copie met plus de 100 ms à être prête.
+    for (let i = 0; i < 200 && peak < 2; i++) await new Promise(r => setTimeout(r, 50));
     writeFileSync(join(o.cwd, /Task:\nPAGE/.test(prompt) ? 'page.html' : 'save.sh'), 'ok\n');
     busy--;
     return good('fait');
@@ -218,6 +219,25 @@ test('plusieurs agents : copies séparées, changements réunis, travail non com
   assert.deepEqual(r.files, ['page.html', 'save.sh']);
   assert.equal(readFileSync(join(d, 'encours.txt'), 'utf8'), 'à moi\n');
   assert.equal(git(d, 'worktree', 'list').trim().split('\n').length, 1);
+});
+
+test('peu de mémoire : une réserve est laissée à l’ordinateur, les agents passent un par un', async () => {
+  const d = repo();
+  let busy = 0, peak = 0;
+  const start: Launch = async (_r, prompt, o) => {
+    if (prompt.startsWith('You are the planner')) return good('[{"title":"page","task":"PAGE","files":["page.html"]},{"title":"script","task":"SCRIPT","files":["save.sh"]}]');
+    if (prompt.startsWith('You are the supervisor')) return good('{"ok": true, "problems": []}');
+    peak = Math.max(peak, ++busy);
+    await new Promise(r => setTimeout(r, 300));
+    writeFileSync(join(o.cwd, /Task:\nPAGE/.test(prompt) ? 'page.html' : 'save.sh'), 'ok\n');
+    busy--;
+    return good('fait');
+  };
+  const { run, env } = setup(d, start, { parallel: true });
+  env.memory = () => 3 * 2 ** 30;
+  const r = await run();
+  assert.equal(peak, 1);
+  assert.deepEqual(r.files, ['page.html', 'save.sh']);
 });
 
 test('superviseur : une autre CLI contrôle, renvoie corriger, puis valide', async () => {

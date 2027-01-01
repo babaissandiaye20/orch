@@ -14,7 +14,7 @@ import { isFollowUp } from './local.js';
 import { interpret } from './interpreter.js';
 import { contextFrom, type Journal, type Turn, type Verdict } from './journal.js';
 import { freeModels } from './models.js';
-import { changesBetween, isolate, parsePlan, parseRemaining, projectMap, REMAINING, snapshot, splitPrompt, touched, type Workspace } from './parallel.js';
+import { unfinished, changesBetween, isolate, parsePlan, parseRemaining, projectMap, REMAINING, snapshot, splitPrompt, touched, type Workspace } from './parallel.js';
 import { providerModels } from './providers.js';
 import { localCheck } from './localmodel.js';
 import { freeNode, key, nodes, schedule, type Choice, type Ranked } from './scheduler.js';
@@ -65,7 +65,9 @@ export interface Env { cwd: string; config: Config; catalog: Catalog; dirs: stri
   page?: typeof openPage }
 
 /** Mémoire comptée par agent (CLI et ce qu'elle lance) : au-delà de la mémoire libre, tout l'ordinateur ralentit. */
-const PER_AGENT = 700 * 1024 * 1024;
+const PER_AGENT = 1200 * 1024 * 1024;
+/** Laissé au reste de l'ordinateur : sans cette réserve, le système se bloque ou tue des programmes. */
+const RESERVE = 1024 * 1024 * 1024;
 const label = (r: Route) => `${r.cli} (${r.model})`;
 
 const PLAN = 'PLAN MODE: change nothing. Study the project, then answer with a short numbered plan: the files to change, what changes in each one, how to verify it, and any decision the user must make.';
@@ -236,6 +238,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
   if (!readonly && !options.why) before = await snapshot(env.cwd);
   const stage = before ? await isolate(env.cwd, before) : undefined;
   if (stage) cwd = stage.cwd;
+  if (stage) for (const patch of await unfinished(env.cwd)) hooks.onNote(t().foundUnfinished(patch));
   const map = await projectMap(cwd);
   const brief = (text: string, skills: Skill[]) => buildPrompt(`${planning ? `${PLAN}\n\n` : ''}${text}${subject ? `\nThis continues an earlier request: ${subject}` : ''}`, skills, history, cwd, stage && env.cwd, map);
   const alone = async (): Promise<Outcome> => {
@@ -286,7 +289,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
     if (!team && parts.length < 2) { hooks.onNote(t().noSplit); return null; }
     if (parts.length > 1) hooks.onNote(parts.map((p, i) => `${i + 1}. ${p.title}`).join('   '));
     // Peu de mémoire libre : les agents passent par petits groupes au lieu de bloquer l'ordinateur.
-    let places = Math.min(parts.length, Math.max(1, Math.floor((env.memory ?? process.availableMemory)() / PER_AGENT)));
+    let places = Math.min(parts.length, Math.max(1, Math.floor(((env.memory ?? process.availableMemory)() - RESERVE) / PER_AGENT)));
     if (parts.length > 1) hooks.onNote(places < parts.length ? t().fewAtOnce(parts.length, places) : t().parallel(parts.length));
     const line: (() => void)[] = [];
     const enter = async () => { if (places > 0) places--; else await new Promise<void>(go => line.push(go)); };
@@ -296,7 +299,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
       const results = [];
       // Copies créées l'une après l'autre (git verrouille le dépôt), travail en parallèle.
       for (const part of parts) {
-        const space = readonly || inPlace ? undefined : await isolate(cwd, before!);
+        const space = readonly || inPlace ? undefined : await isolate(cwd, before!, env.cwd);
         if (space) spaces.push(space);
         const agent = add(part.title);
         results.push((async () => {
@@ -323,6 +326,8 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
         })());
       }
       const settled = await Promise.allSettled(results);
+      // Arrêt au milieu : ce que chaque agent a déjà écrit est réuni dans la copie principale, qui est gardée.
+      if (signal.aborted) for (const space of spaces) { const m = await space.merge().catch(() => undefined); if (m?.conflict) hooks.onNote(t().keptAt(m.conflict)); }
       if (signal.aborted) throw new Error(t().stoppedShort);
       const next: string[] = [];
       const texts: string[] = [], authors = new Set<string>();

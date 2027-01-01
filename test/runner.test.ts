@@ -143,3 +143,36 @@ test('modèle gratuit : local permis en projet confidentiel, cloud refusé', asy
   assert.equal(runsHere('proxy/x', [conf('http://localhost:4000', 'proxy')]), false, 'un relais local n’est pas cru');
   for (const nothing of [[], null, [{ type: 'directory' }]]) assert.equal(runsHere('ollama/qwen3:4b', nothing), false);
 });
+
+test('coupure brutale : le travail en cours est retrouvé, une seule fois, et s’applique', async () => {
+  const { execFileSync, spawnSync } = await import('node:child_process');
+  const { existsSync } = await import('node:fs');
+  const { isolate, snapshot, unfinished } = await import('../src/parallel.js');
+  const dir = mkdtempSync(join(tmpdir(), 'orch-cut-')), git = (...a: string[]) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' });
+  git('init', '-q');
+  writeFileSync(join(dir, 'a.txt'), 'avant\n');
+  const module = new URL('../src/parallel.js', import.meta.url).href;
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { writeFileSync } from 'node:fs'; import { join } from 'node:path';
+    const { isolate, snapshot } = await import(${JSON.stringify(module)}), dir = ${JSON.stringify(dir)};
+    const w = await isolate(dir, await snapshot(dir));
+    writeFileSync(join(w.cwd, 'a.txt'), 'après\\n'); writeFileSync(join(w.cwd, 'b.txt'), 'nouveau\\n');
+    if (!await w.checkpoint()) process.exit(3);
+    process.kill(process.pid, 'SIGKILL');`], { encoding: 'utf8' });
+  assert.notEqual(child.status, 3, child.stderr);
+  assert.equal(readFileSync(join(dir, 'a.txt'), 'utf8'), 'avant\n', 'le projet n’a pas bougé');
+  const found = await unfinished(dir);
+  assert.equal(found.length, 1, child.stderr);
+  assert.deepEqual(await unfinished(dir), []);
+  git('apply', found[0]!);
+  assert.equal(readFileSync(join(dir, 'a.txt'), 'utf8'), 'après\n');
+  assert.equal(readFileSync(join(dir, 'b.txt'), 'utf8'), 'nouveau\n');
+
+  // Fin normale : aucune sauvegarde ne traîne.
+  const w = await isolate(dir, (await snapshot(dir))!);
+  writeFileSync(join(w.cwd, 'c.txt'), 'x\n');
+  const auto = (await w.checkpoint())!;
+  assert.ok(existsSync(auto));
+  await w.remove();
+  assert.ok(!existsSync(auto));
+});

@@ -1,7 +1,7 @@
 /** Travail à plusieurs : découpage, une copie git par agent, puis réunion des changements. */
 import { execFile, spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir, uptime } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { HOME } from './config.js';
@@ -143,10 +143,36 @@ export interface Workspace {
   apply(patch: string): Promise<boolean>;
   /** Rapporte les changements dans le projet. Renvoie le chemin du patch s'il n'a pas pu être appliqué. */
   merge(): Promise<{ files: string[]; conflict?: string }>;
+  /** Sauvegarde le travail en cours hors de la copie. Fait seul toutes les minutes. */
+  checkpoint(): Promise<string | undefined>;
   remove(): Promise<void>;
 }
 
-export async function isolate(cwd: string, tree0: string): Promise<Workspace> {
+/** Sauvegardes prises pendant le travail : elles survivent à une coupure de courant, contrairement aux copies dans /tmp. */
+const patchesDir = () => join(HOME, 'patches');
+const AUTO = /^unfinished-(\d+)-[a-z0-9]+\.json$/;
+const running = (pid: number) => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
+/** Travaux interrompus de ce projet (orch tué, ordinateur éteint) : chacun n'est signalé qu'une fois, le fichier reste. */
+export async function unfinished(cwd: string): Promise<string[]> {
+  const root = (await git(cwd, 'rev-parse', '--show-toplevel').catch(() => '')).trim(), found: string[] = [];
+  let names: string[] = [];
+  try { names = readdirSync(patchesDir()); } catch { return found; }
+  for (const name of names) {
+    const pid = Number(AUTO.exec(name)?.[1]), info = join(patchesDir(), name), patch = info.replace(/json$/, 'patch');
+    if (!pid) continue;
+    try {
+      const { project, boot } = JSON.parse(readFileSync(info, 'utf8'));
+      // Après un redémarrage, le même numéro peut appartenir à un autre programme.
+      if (project !== root || (running(pid) && Math.abs(boot - bootTime()) < 60_000)) continue;
+      if (existsSync(patch)) found.push(patch);
+      rmSync(info);
+    } catch { /* illisible : on n'y touche pas */ }
+  }
+  return found;
+}
+const bootTime = () => Date.now() - uptime() * 1000;
+
+export async function isolate(cwd: string, tree0: string, project = cwd): Promise<Workspace> {
   const root = (await git(cwd, 'rev-parse', '--show-toplevel')).trim();
   // Commit temporaire, dans aucune branche : la copie contient aussi les changements non commités.
   const base = (await git(root, '-c', 'user.name=orch', '-c', 'user.email=orch@localhost', 'commit-tree', tree0, '-m', 'orch')).trim();
@@ -157,6 +183,26 @@ export async function isolate(cwd: string, tree0: string): Promise<Workspace> {
   open.set(tree, root);
   await link(root, tree);
   mkdirSync(join(tree, relative(root, cwd)), { recursive: true }); // dossier encore vide
+  const owner = (await git(project, 'rev-parse', '--show-toplevel')).trim();
+  const auto = join(patchesDir(), `unfinished-${process.pid}-${Math.random().toString(36).slice(2, 8)}.patch`), info = auto.replace(/patch$/, 'json');
+  let last = tree0, busy: Promise<string | undefined> | undefined, closed = false;
+  // Index à part (snapshot) : l'agent peut se servir de git dans sa copie pendant ce temps.
+  const checkpoint = () => busy ??= (async () => {
+    const now = await snapshot(tree);
+    if (!now || closed) return undefined;
+    if (now === last) return existsSync(auto) ? auto : undefined;
+    const diff = await git(tree, 'diff', '--binary', base, now, ...ALL);
+    if (closed) return undefined;
+    if (!diff) { rmSync(auto, { force: true }); rmSync(info, { force: true }); last = now; return undefined; }
+    mkdirSync(patchesDir(), { recursive: true });
+    writeFileSync(`${auto}.tmp`, diff, { mode: 0o600 });
+    renameSync(`${auto}.tmp`, auto);
+    writeFileSync(info, JSON.stringify({ project: owner, boot: bootTime() }), { mode: 0o600 });
+    last = now;
+    return auto;
+  })().catch(() => undefined).finally(() => { busy = undefined; });
+  const timer = setInterval(checkpoint, 60_000);
+  timer.unref();
   const save = async () => {
     await git(tree, 'add', '-A', ...ALL);
     // Comparé à la base : les commits faits par l'agent dans sa copie sont inclus.
@@ -174,12 +220,16 @@ export async function isolate(cwd: string, tree0: string): Promise<Workspace> {
     return true;
   };
   return {
-    cwd: join(tree, relative(root, cwd)), save, apply,
+    cwd: join(tree, relative(root, cwd)), save, apply, checkpoint,
     async merge() {
       const { files, patch } = await save();
       return !patch || await apply(patch) ? { files } : { files, conflict: patch };
     },
     async remove() {
+      clearInterval(timer);
+      closed = true;
+      await busy;
+      for (const f of [auto, info]) rmSync(f, { force: true }); // fin normale : save() a déjà gardé ce qui devait l'être
       unlink(tree);
       await git(root, 'worktree', 'remove', '--force', tree).catch(() => {});
       open.delete(tree);
