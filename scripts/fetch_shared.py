@@ -21,9 +21,14 @@ def whole(x, low, high):
     return isinstance(x, int) and not isinstance(x, bool) and low <= x < high
 
 
-def select(lines) -> dict:
-    """Recontrôle chaque ligne (le serveur n'est pas cru sur parole) et la range par modèle puis par type de tâche."""
-    models, conflicts = {}, set()
+def norm(name: str) -> str:
+    """« Claude Sonnet 5.6 (Medium) » → « claude-sonnet-5-6-medium » ; même règle que src/scores.ts."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def select(lines):
+    """Recontrôle chaque ligne (le serveur n'est pas cru sur parole). Renvoie les mesures par modèle et type de tâche, et les conflits."""
+    groups = {}
     for l in lines if isinstance(lines, list) else []:
         if not isinstance(l, dict) or not isinstance(l.get("route"), str) or not NAME.fullmatch(l["route"]) or l.get("role") not in ROLES:
             continue
@@ -33,23 +38,27 @@ def select(lines) -> dict:
         if not whole(l.get("installs"), MIN_INSTALLS, 10**7) or not whole(l.get("runs"), MIN_RUNS, 10**9):
             continue
         cli, _, model = l["route"].partition(":")
-        name = model.split("/")[-1]
-        if cli not in CLIS or not name or name == "default":
+        key = norm(model.split("/")[-1])
+        if cli not in CLIS or not key or key == "default":
             continue
         line = {"quality": round(q, 3), "installs": l["installs"], "runs": l["runs"], "route": l["route"]}
         if whole(l.get("tokens"), 100, 10**9):
             line["tokens"] = l["tokens"]
-        # Le même modèle vu par plusieurs CLI : si les mesures se contredisent, aucune n'est retenue ;
-        # sinon celle que le plus d'installations confirment. La route d'origine reste visible dans la pull request.
-        roles = models.setdefault(name, {})
-        if l["role"] in roles and abs(roles[l["role"]]["quality"] - line["quality"]) > 0.2:
-            conflicts.add((name, l["role"]))
-        if l["role"] not in roles or roles[l["role"]]["installs"] < line["installs"]:
-            roles[l["role"]] = line
-    for name, role in sorted(conflicts):
-        print(f"conflict between routes, left out: {name} {role}", file=sys.stderr)
-        del models[name][role]
-    return {k: dict(sorted(v.items())) for k, v in sorted(models.items()) if v}
+        groups.setdefault(key, {}).setdefault(l["role"], []).append(line)
+    models, conflicts = {}, []
+    for key, roles in sorted(groups.items()):
+        for role, found in sorted(roles.items()):
+            # Le même modèle vu par plusieurs CLI : la mesure la plus confirmée. Si une autre la contredit, elle ne reste
+            # que si elle a trois fois plus d'installations ; dans tous les cas, le relecteur voit le conflit.
+            found.sort(key=lambda l: (-l["installs"], l["route"]))
+            best, against = found[0], [l for l in found[1:] if abs(l["quality"] - found[0]["quality"]) > 0.2]
+            keep = all(best["installs"] >= 3 * l["installs"] for l in against)
+            if against:
+                conflicts.append(f"{key} / {role} ({'kept the first' if keep else 'left out'}): "
+                                 + ", ".join(f"{l['route']} = {l['quality']} ({l['installs']} installs)" for l in [best, *against]))
+            if keep:
+                models.setdefault(key, {})[role] = best
+    return models, conflicts
 
 
 def main() -> int:
@@ -63,7 +72,7 @@ def main() -> int:
         raw = r.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError("answer too large")
-    models = select(json.loads(raw).get("models"))
+    models, conflicts = select(json.loads(raw).get("models"))
     if not models:
         print("nothing confirmed yet")
         return 0
@@ -71,6 +80,12 @@ def main() -> int:
         json.dump({"models": models}, f, indent=1)
         f.write("\n")
     print(len(models), "models")
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], "w", encoding="utf-8") as f:
+            f.write("Results sent by orch users, confirmed by at least 3 installs (one vote each, median). Check for odd model names "
+                    "or sudden jumps before merging. The next nightly run uses the merged file.\n")
+            if conflicts:
+                f.write("\n**Conflicting measures**\n\n```\n" + "\n".join(conflicts[:100]) + "\n```\n")
     return 0
 
 

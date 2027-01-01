@@ -21,6 +21,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
+from fetch_shared import norm  # le même nom des deux côtés : sinon un conflit passerait inaperçu
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATASET = "lmarena-ai/leaderboard-dataset"
 # Sources d'Arena par type de tâche, avec leur poids. (jeu, catégorie) → poids.
@@ -43,11 +45,6 @@ POWER = {("agent", "overall"): 3, ("agent_task_outcome", "code"): 2, ("text_styl
 MIN_VOTES = 300      # Bradley-Terry : en dessous, le classement n'est pas assez sûr
 MIN_SESSIONS = 100   # Agent Arena : sessions minimum pour un modèle
 PRIOR = 1.0          # poids d'une note « moyenne » (0,5) ajoutée à chaque calcul : peu de preuves → note proche du milieu
-
-
-def norm(name: str) -> str:
-    """« Claude Sonnet 5.6 (Medium) » → « claude-sonnet-5-6-medium » ; même règle que src/scores.ts."""
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
 def base(name: str) -> str:
@@ -198,8 +195,12 @@ def main() -> int:
     ours = 0
     with open(os.path.join(ROOT, "data", "shared.json"), encoding="utf-8") as f:
         shared = json.load(f)["models"]
+    seen = set()
     for name, lines in shared.items():
         key = norm(name)
+        if not key or key in seen:
+            raise ValueError(f"data/shared.json : nom vide ou en double : {name}")
+        seen.add(key)
         tokens = {r: l["tokens"] for r, l in lines.items() if "tokens" in l}
         if key not in models:
             # Tirée vers 0,5 comme les autres : trois installations prouvent moins que trente.

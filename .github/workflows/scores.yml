@@ -80,9 +80,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Une PR en cours de relecture ne change pas sous les yeux du mainteneur : on attend qu'elle soit fusionnée ou fermée.
-          open=$(gh pr list --head shared-scores --state open --json number -q '.[].number')
+          open=$(gh pr list --head shared-scores --base main --state open --json number,isCrossRepository -q '.[] | select(.isCrossRepository | not) | .number')
           [ -z "$open" ] || { echo "PR #$open is waiting for review"; exit 0; }
-          python3 -I scripts/fetch_shared.py
+          python3 -I scripts/fetch_shared.py "$RUNNER_TEMP/body.md"
           git add data/shared.json
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git config user.name "orch-scores"
@@ -92,4 +92,4 @@ jobs:
           git push --force origin shared-scores
           gh pr create --base main --head shared-scores \
             --title "Shared scores to review" \
-            --body "Results sent by orch users, confirmed by at least 3 installs (one vote each, median). Check for odd model names or sudden jumps before merging. The next nightly run uses the merged file."
+            --body-file "$RUNNER_TEMP/body.md"
