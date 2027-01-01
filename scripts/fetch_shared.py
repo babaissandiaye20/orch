@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROLES = {"architecture", "logic", "design", "quick", "review", "research"}
 CLIS = {"claude", "opencode", "kiro-cli", "agy", "codex"}
 NAME = re.compile(r"[\w.:/@+-]{1,120}", re.ASCII)
-MIN_INSTALLS, MIN_RUNS, MAX_BYTES = 3, 9, 5_000_000
+MIN_INSTALLS, MIN_RUNS, MAX_BYTES, MAX_BODY = 3, 9, 5_000_000, 60_000
 
 
 def whole(x, low, high):
@@ -55,10 +55,22 @@ def select(lines):
             keep = all(best["installs"] >= 3 * l["installs"] for l in against)
             if against:
                 conflicts.append(f"{key} / {role} ({'kept the first' if keep else 'left out'}): "
-                                 + ", ".join(f"{l['route']} = {l['quality']} ({l['installs']} installs)" for l in [best, *against]))
+                                 + ", ".join(f"{l['route']} = {l['quality']} ({l['installs']} installs)" for l in [best, *against][:6])
+                                 + (f", and {len(against) - 5} more routes" if len(against) > 5 else ""))
             if keep:
                 models.setdefault(key, {})[role] = best
     return models, conflicts
+
+
+def body(conflicts) -> str:
+    """Le texte de la pull request. Trop de conflits pour tout montrer : on s'arrête, plutôt que d'en cacher au relecteur."""
+    text = ("Results sent by orch users, confirmed by at least 3 installs (one vote each, median). Check for odd model names "
+            "or sudden jumps before merging. The next nightly run uses the merged file.\n")
+    if conflicts:
+        text += f"\n**Conflicting measures ({len(conflicts)})**\n\n```\n" + "\n".join(conflicts) + "\n```\n"
+    if len(text) > MAX_BODY:
+        raise ValueError(f"{len(conflicts)} conflicts do not fit in a pull request: look at the stats server first")
+    return text
 
 
 def main() -> int:
@@ -81,11 +93,9 @@ def main() -> int:
         f.write("\n")
     print(len(models), "models")
     if len(sys.argv) > 1:
+        text = body(conflicts)
         with open(sys.argv[1], "w", encoding="utf-8") as f:
-            f.write("Results sent by orch users, confirmed by at least 3 installs (one vote each, median). Check for odd model names "
-                    "or sudden jumps before merging. The next nightly run uses the merged file.\n")
-            if conflicts:
-                f.write("\n**Conflicting measures**\n\n```\n" + "\n".join(conflicts[:100]) + "\n```\n")
+            f.write(text)
     return 0
 
 
