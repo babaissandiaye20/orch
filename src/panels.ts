@@ -245,19 +245,19 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
       const found = (await connectedProviders()).filter(id => id !== 'opencode' && !env.config.providers[id] && !env.config.asked.includes(id)
         && allowed(names[id]!.models, true, env.config.maxPrice).length);
       if (mine !== turn || !found.length) return;
-      const settle = (chosen: string[]) => { env.config.asked = [...new Set([...env.config.asked, ...found])]; save(); screen.show(null); void addProviders(chosen); };
+      const settle = (chosen: string[]) => { env.config.asked = [...new Set([...env.config.asked, ...found])]; save(); screen.show(null); void addProviders(chosen.map(id => ({ id, paid: !free(id) }))); };
       screen.show({ title: t().pickProviders, items: found.map(id => ({ label: names[id]!.name, value: () => {},
         hint: free(id) ? t().useFree(free(id)) : `⚠ ${t().usePaid(allowed(names[id]!.models, true, env.config.maxPrice).length, env.config.maxPrice)}` })),
         checks: { checked: found.map(() => false), onDone: chosen => settle(chosen.map(i => found[i]!)), onCancel: () => settle([]) } });
     } catch { /* sans réseau : proposé au prochain démarrage */ }
   }
-  async function addProviders(ids: string[]): Promise<void> {
-    for (const id of ids) try {
+  async function addProviders(chosen: { id: string; paid: boolean }[]): Promise<void> {
+    for (const { id, paid } of chosen) try {
       const models = await refreshProvider(id, ask());
-      // Gratuit d'abord ; payant seulement si ce fournisseur n'a rien de gratuit, comme l'annonçait la ligne cochée.
-      env.config.providers[id] = { paid: !models.some(m => m.free), first: false };
+      // Payant seulement si la ligne cochée l'annonçait : jamais déduit d'une liste vide ou changée entre-temps.
+      env.config.providers[id] = { paid, first: false };
       save();
-      screen.say(t().providerOn((await directory()).providers[id]!.name, allowed(models, env.config.providers[id]!.paid, env.config.maxPrice).length, ''));
+      screen.say(t().providerOn((await directory()).providers[id]!.name, allowed(models, paid, env.config.maxPrice).length, ''));
     } catch (e) { screen.fail(`${id} : ${(e as Error).message}`); }
   }
   async function addClis(found: Cli[], chosen: Cli[]): Promise<void> {
