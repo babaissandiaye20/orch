@@ -12,6 +12,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROLES = {"architecture", "logic", "design", "quick", "review", "research"}
+CLIS = {"claude", "opencode", "kiro-cli", "agy", "codex"}
 NAME = re.compile(r"[\w.:/@+-]{1,120}", re.ASCII)
 MIN_INSTALLS, MIN_RUNS, MAX_BYTES = 3, 9, 5_000_000
 
@@ -22,7 +23,7 @@ def whole(x, low, high):
 
 def select(lines) -> dict:
     """Recontrôle chaque ligne (le serveur n'est pas cru sur parole) et la range par modèle puis par type de tâche."""
-    models = {}
+    models, conflicts = {}, set()
     for l in lines if isinstance(lines, list) else []:
         if not isinstance(l, dict) or not isinstance(l.get("route"), str) or not NAME.fullmatch(l["route"]) or l.get("role") not in ROLES:
             continue
@@ -31,17 +32,24 @@ def select(lines) -> dict:
             continue
         if not whole(l.get("installs"), MIN_INSTALLS, 10**7) or not whole(l.get("runs"), MIN_RUNS, 10**9):
             continue
-        name = l["route"].split(":", 1)[-1].split("/")[-1]
-        if not name or name == "default":
+        cli, _, model = l["route"].partition(":")
+        name = model.split("/")[-1]
+        if cli not in CLIS or not name or name == "default":
             continue
-        line = {"quality": round(q, 3), "installs": l["installs"], "runs": l["runs"]}
+        line = {"quality": round(q, 3), "installs": l["installs"], "runs": l["runs"], "route": l["route"]}
         if whole(l.get("tokens"), 100, 10**9):
             line["tokens"] = l["tokens"]
-        # Le même modèle vu par plusieurs CLI : on garde la mesure confirmée par le plus d'installations.
+        # Le même modèle vu par plusieurs CLI : si les mesures se contredisent, aucune n'est retenue ;
+        # sinon celle que le plus d'installations confirment. La route d'origine reste visible dans la pull request.
         roles = models.setdefault(name, {})
+        if l["role"] in roles and abs(roles[l["role"]]["quality"] - line["quality"]) > 0.2:
+            conflicts.add((name, l["role"]))
         if l["role"] not in roles or roles[l["role"]]["installs"] < line["installs"]:
             roles[l["role"]] = line
-    return {k: dict(sorted(v.items())) for k, v in sorted(models.items())}
+    for name, role in sorted(conflicts):
+        print(f"conflict between routes, left out: {name} {role}", file=sys.stderr)
+        del models[name][role]
+    return {k: dict(sorted(v.items())) for k, v in sorted(models.items()) if v}
 
 
 def main() -> int:

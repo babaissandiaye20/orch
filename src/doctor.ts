@@ -90,7 +90,7 @@ export async function doctor({ config, available, catalog, dirs, cwd }: { config
     { title: t().drOrch, lines: [
       { ok: skills ? true : null, name: 'skills', detail: String(skills), ...(!skills && { fix: '/reload' }) },
       // Bloqué : jamais proposé aux IA. Signalé : proposé, mais à regarder (souvent un script d'installation).
-      ...(catalog.risks?.() ?? []).slice(0, 12).map(r => ({ ok: r.blocked ? false : null, name: r.name, detail: r.blocked ? `${t().drSkillBlocked}: ${r.blocked}` : r.held && !r.approved ? `${t().drSkillHeld}: ${r.held}` : `${t().drSkillWarned}: ${r.warned ?? r.held}`, fix: r.held && !r.approved && !r.blocked ? `orch skills allow ${shellSafe(r.name)}` : r.path })),
+      ...(catalog.risks?.() ?? []).slice(0, 12).map(r => ({ ok: r.blocked ? false : null, name: r.name, detail: r.blocked ? `${t().drSkillBlocked}: ${r.blocked}` : r.held && !r.approved ? `${t().drSkillHeld}: ${r.held}` : `${t().drSkillWarned}: ${r.warned ?? r.held}`, fix: r.held && !r.approved && !r.blocked ? `orch skills allow -- ${shellSafe(r.name)}` : r.path })),
       { ok: true, name: t().drThinks, detail: jevAvailable() ? 'Jev' : t().understood.ai },
       ...fileLines(),
       ...(kept ? [{ ok: null, name: t().drKept, detail: `${kept} · ${join(HOME, 'patches')}` }] : []),

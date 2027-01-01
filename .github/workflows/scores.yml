@@ -79,6 +79,9 @@ jobs:
           STATS_URL: ${{ vars.STATS_URL }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Une PR en cours de relecture ne change pas sous les yeux du mainteneur : on attend qu'elle soit fusionnée ou fermée.
+          open=$(gh pr list --head shared-scores --state open --json number -q '.[].number')
+          [ -z "$open" ] || { echo "PR #$open is waiting for review"; exit 0; }
           python3 -I scripts/fetch_shared.py
           git add data/shared.json
           git diff --cached --quiet && { echo "no change"; exit 0; }
@@ -87,6 +90,6 @@ jobs:
           git switch -c shared-scores
           git commit -m "shared scores: results confirmed by at least 3 installs"
           git push --force origin shared-scores
-          [ -n "$(gh pr list --head shared-scores --state open --json number -q '.[].number')" ] || gh pr create --base main --head shared-scores \
+          gh pr create --base main --head shared-scores \
             --title "Shared scores to review" \
             --body "Results sent by orch users, confirmed by at least 3 installs (one vote each, median). Check for odd model names or sudden jumps before merging. The next nightly run uses the merged file."

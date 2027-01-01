@@ -109,7 +109,9 @@ async function main(): Promise<number> {
     return sections.some(s => s.lines.some(l => l.ok === false)) ? 1 : 0;
   }
   // orch skills allow <nom> : accepter un skill en attente (il cite une phrase piège, souvent pour apprendre à s'en méfier).
-  if (positionals[0] === 'skills' && positionals[1] === 'allow' && positionals[2]) {
+  if (positionals[0] === 'skills' && positionals[1] === 'allow' && positionals.length <= 3) {
+    // Sans nom : une erreur, pas une demande envoyée à une IA.
+    if (!positionals[2]) { console.error('orch skills allow <name>'); journal.close(); return 1; }
     catalog.sync(dirs);
     const { state: r, paths } = catalog.allow(positionals[2], dirs);
     console.log(r === 'allowed' ? t().skillAllowed(positionals[2]) : r === 'blocked' ? t().skillStillBlocked(positionals[2]) : r === 'several' ? t().skillSeveral(positionals[2]) : t().skillNotHeld(positionals[2]));

@@ -77,9 +77,12 @@ function files(dir: string, depth = 0, out = { paths: [] as string[], skipped: n
   return out;
 }
 
+/** À augmenter à chaque changement de règle : tous les skills sont alors recontrôlés, et les accords redemandés. */
+const RULES_VERSION = 2;
+
 /** Empreinte de tout le dossier (chemins, tailles, dates) : un script changé à côté de SKILL.md fait relancer le contrôle. */
 export function fingerprint(dir: string): string {
-  const h = createHash('sha256');
+  const h = createHash('sha256').update(`rules ${RULES_VERSION}\n`);
   const walk = (d: string, depth: number) => {
     let entries: string[];
     try { entries = readdirSync(d).sort(); } catch { return; }
