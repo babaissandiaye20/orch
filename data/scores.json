@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T11:14:45Z",
+ "generated": "2027-01-01T23:38:24Z",
  "sources": [
   {
    "name": "Arena",
@@ -24,7 +24,15 @@
   "big-pickle": null,
   "iceman-free": null,
   "flint-v1.1-free": null,
-  "hy4-flash-free": null
+  "hy4-flash-free": null,
+  "nemotron-3.5-lightning": "nvidia-nemotron-3-5-lightning-30b-a3b",
+  "nemotron-3.5-super-vl": "nvidia-nemotron-3-5-super-vl-120b-a12b",
+  "flint-v1.1": null,
+  "mistral-large-latest": "mistral-large-4",
+  "mistral-large-2512": "mistral-large-3",
+  "mistral-medium-latest": "mistral-medium-3-5",
+  "mistral-medium-2604": "mistral-medium-3-5",
+  "deepseek-v4-1-flash-1017": "deepseek-v4-1-flash-20261017"
  },
  "models": {
   "alpaca-13b": {
@@ -6088,23 +6096,6 @@
     "cost": 1.35
    }
   },
-  "nemotron-3-ultra": {
-   "power": 1.17,
-   "roles": {
-    "architecture": 0.167,
-    "logic": 0.126,
-    "design": 0.25,
-    "quick": 0.125,
-    "review": 0.378,
-    "research": 0.25
-   },
-   "source": "arena",
-   "signals": 10,
-   "perTask": {
-    "outputTokens": 10992,
-    "cost": 0.155
-   }
-  },
   "nemotron-4-340b-instruct": {
    "power": 1.75,
    "roles": {
@@ -6140,32 +6131,7 @@
    "source": "arena",
    "signals": 4
   },
-  "nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4": {
-   "power": 2.09,
-   "roles": {
-    "architecture": 0.518,
-    "logic": 0.581,
-    "quick": 0.505,
-    "review": 0.569,
-    "research": 0.508
-   },
-   "source": "arena",
-   "signals": 4
-  },
   "nvidia-nemotron-3-5-super-vl-120b-a12b": {
-   "power": 1.46,
-   "roles": {
-    "architecture": 0.429,
-    "logic": 0.17,
-    "design": 0.209,
-    "quick": 0.232,
-    "review": 0.421,
-    "research": 0.363
-   },
-   "source": "arena",
-   "signals": 16
-  },
-  "nvidia-nemotron-3-5-super-vl-120b-a12b-nvfp4": {
    "power": 1.46,
    "roles": {
     "architecture": 0.429,
@@ -6218,28 +6184,21 @@
    "signals": 4
   },
   "nvidia-nemotron-3-ultra-550b-a55b": {
-   "power": 2.29,
+   "power": 1.48,
    "roles": {
-    "architecture": 0.665,
-    "logic": 0.657,
-    "quick": 0.598,
-    "review": 0.668,
-    "research": 0.606
+    "architecture": 0.475,
+    "logic": 0.237,
+    "design": 0.25,
+    "quick": 0.239,
+    "review": 0.551,
+    "research": 0.404
    },
    "source": "arena",
-   "signals": 4
-  },
-  "nvidia-nemotron-3-ultra-550b-a55b-nvfp4": {
-   "power": 2.29,
-   "roles": {
-    "architecture": 0.665,
-    "logic": 0.657,
-    "quick": 0.598,
-    "review": 0.668,
-    "research": 0.606
-   },
-   "source": "arena",
-   "signals": 4
+   "signals": 14,
+   "perTask": {
+    "outputTokens": 10992,
+    "cost": 0.155
+   }
   },
   "o1": {
    "power": 2.18,
