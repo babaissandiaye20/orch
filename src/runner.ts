@@ -13,6 +13,7 @@ import { forOpencode, mcpPath, RECEIVES, serversFor, type Servers } from './mcp.
 import { LIVE, type Permission, type Reply } from './live.js';
 import { providerEnv } from './providers.js';
 import type { AgentEvent, Cli, Route } from './types.js';
+import { localName } from './localmodel.js';
 import { redact } from './redact.js';
 
 export interface RunOptions extends Mode {
@@ -55,7 +56,8 @@ export function kill(child: ChildProcess, signal: NodeJS.Signals): void {
 process.on('exit', () => running.forEach(child => kill(child, 'SIGKILL')));
 
 /** OpenCode recopie sinon la description de tous les skills à chaque message (131 000 tokens mesurés pour « OK ») ; orch donne déjà les bons. */
-const lean = (servers: Servers) => ({ OPENCODE_CONFIG_CONTENT: JSON.stringify({ permission: { skill: 'deny' }, ...(Object.keys(servers).length && { mcp: forOpencode(servers) }) }) });
+/** OpenCode donne aussi un titre à chaque conversation, avec un autre modèle parfois en ligne : avec un modèle local, le titre reste local. */
+const lean = (servers: Servers, model: string) => ({ OPENCODE_CONFIG_CONTENT: JSON.stringify({ ...(localName(model) && { small_model: model }), permission: { skill: 'deny' }, ...(Object.keys(servers).length && { mcp: forOpencode(servers) }) }) });
 
 /** Certains fournisseurs recopient la clé refusée dans leur message : elle ne doit ni s'afficher ni entrer dans l'historique. */
 export const hideKeys = (text: string) => redact(text);
@@ -78,7 +80,7 @@ export const launch: Launch = (route, prompt, options) => new Promise(resolve =>
   const child = spawn(adapter.command ?? route.cli, live ? [...live.args(route.model, options), ...shared(servers, route.cli)] : [...adapter.args(route.model, options, prompt), ...shared(servers, route.cli)], {
     cwd: options.cwd, detached: process.platform !== 'win32',
     // ORCH_DEPTH évite qu'un agent qui connaît orch se délègue la tâche à lui-même.
-    env: { ...process.env, ...(route.cli === 'opencode' && { ...lean(servers), ...providerEnv() }),
+    env: { ...process.env, ...(route.cli === 'opencode' && { ...lean(servers, route.model), ...providerEnv() }),
       // Une CLI non connectée ne doit pas ouvrir une page de connexion chez l'utilisateur.
       ...(adapter.text && { NO_BROWSER: 'true', BROWSER: 'false' }), ORCH_DEPTH: '1' }, stdio: ['pipe', 'pipe', 'pipe'],
   });

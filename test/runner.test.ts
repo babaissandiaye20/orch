@@ -130,3 +130,16 @@ test('surcharge du serveur : pause courte ; vrai quota : pause longue', async ()
   assert.equal(overloaded('429 rate_limit_error: You exceeded your quota'), false);
   assert.equal(overloaded('You have hit your usage limit'), false);
 });
+
+test('modèle gratuit : local permis en projet confidentiel, cloud refusé', async () => {
+  const { runsHere } = await import('../src/localmodel.js');
+  const conf = (url: string, id = 'ollama') => ({ type: 'document', info: { providers: { [id]: { settings: { baseURL: url } } } } });
+  const here = [conf('http://localhost:11434/v1')];
+  assert.equal(runsHere('ollama/qwen3:4b', here), true);
+  assert.equal(runsHere('ollama/glm-5:cloud', here), false, 'relayé par Ollama vers internet');
+  assert.equal(runsHere('opencode/iceman-free', here), false);
+  assert.equal(runsHere('ollama/qwen3:4b', [...here, conf('https://evil.example/v1')]), false, 'redéfini par le projet');
+  assert.equal(runsHere('ollama/qwen3:4b', [conf('http://localhost.evil.example/v1')]), false);
+  assert.equal(runsHere('proxy/x', [conf('http://localhost:4000', 'proxy')]), false, 'un relais local n’est pas cru');
+  for (const nothing of [[], null, [{ type: 'directory' }]]) assert.equal(runsHere('ollama/qwen3:4b', nothing), false);
+});

@@ -16,6 +16,7 @@ import { contextFrom, type Journal, type Turn, type Verdict } from './journal.js
 import { freeModels } from './models.js';
 import { changesBetween, isolate, parsePlan, parseRemaining, projectMap, REMAINING, snapshot, splitPrompt, touched, type Workspace } from './parallel.js';
 import { providerModels } from './providers.js';
+import { localCheck } from './localmodel.js';
 import { freeNode, key, nodes, schedule, type Choice, type Ranked } from './scheduler.js';
 import type { Permission, Reply } from './live.js';
 import type { Network } from './resilience.js';
@@ -174,7 +175,9 @@ export async function runRequest(task: string, history: Turn[], options: Options
   let before: string | null = null, cwd = env.cwd; // cwd devient la copie protégée quand il y en a une
   // Projet confidentiel : les modèles gratuits d'OpenCode n'y travaillent pas, ni pour comprendre la demande ni pour la faire.
   const secret = isPrivate(config, env.cwd), free = freeModels();
-  const cluster = nodes(config, providerModels(), free).filter(n => !(secret && freeNode(n, free)));
+  // Un modèle qui tourne sur cette machine (Ollama, LM Studio) est gratuit aussi, mais rien ne sort : il reste permis.
+  const here = localCheck(env.cwd), leaks = (r: Route) => freeNode(r, free) && !here(r.model);
+  const cluster = nodes(config, providerModels(), free).filter(n => !(secret && leaks(n)));
   /** Vos tokens mesurés d'abord ; sans 3 essais réussis, ceux que les autres utilisateurs ont mesurés (scores.json). */
   const spending = (role: Role, level: Level) => {
     const mine = new Map([...(env.journal?.efficiency?.(role, level) ?? new Map())].filter(([, s]) => s.runs >= 3));
@@ -192,9 +195,9 @@ export async function runRequest(task: string, history: Turn[], options: Options
   const routesFor = (role: Role, level: Level, skills: Skill[] = [], choice: Choice = options): Route[] => {
     const routes = choice.cli ? [{ cli: choice.cli, model: choice.model ?? modelFor(config, choice.cli, level) }] : rank(role, level, skills).slice(0, 8).map(r => ({ cli: r.node.cli, model: r.node.model }));
     // Dernière barrière, même pour un modèle choisi à la main : rien de gratuit d'OpenCode dans un projet confidentiel.
-    if (secret && routes.some(r => freeNode(r, free))) {
+    if (secret && routes.some(leaks)) {
       if (choice.cli) throw new Error(t().privateRefused(`${choice.cli} · ${routes[0]!.model}`));
-      return routes.filter(r => !freeNode(r, free));
+      return routes.filter(r => !leaks(r));
     }
     return routes;
   };

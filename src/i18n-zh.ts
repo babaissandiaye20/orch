@@ -14,7 +14,7 @@ export const zh: Texts = {
   autoAi: '自动选择 AI', autoModel: '自动选择模型', automatic: '自动',
   autoHint: 'orch 为每个任务自动选择', byLevel: '按难度选择模型',
   whichAi: '让哪个 AI 来做？', taskType: '任务类型', difficulty: '难度',
-  privateRefused: (m: string) => `${m} 是免费模型或价格未知：保密项目中不使用（用 /private 更改）。`, privateOn: '保密项目：免费的 OpenCode 模型（其提供方可能保留提示内容）不再在这里工作。', privateOff: '此项目不再保密：免费的 OpenCode 模型可以重新在这里工作。',
+  privateRefused: (m: string) => `${m} 是免费模型或价格未知：保密项目中不使用（用 /private 更改）。`, privateOn: '保密项目：免费的 OpenCode 模型（其提供方可能保留提示内容）不再在这里工作。在你本机运行的模型（Ollama、LM Studio）仍可使用。', privateOff: '此项目不再保密：免费的 OpenCode 模型可以重新在这里工作。',
   btwUsage: '这样提问：/btw 这个错误是什么意思？', btwAsking: '附带问题：一个快速 AI 来回答，工作继续进行。', btwFailed: (e: string) => `附带问题未得到回答：${e}`,
   menuHelp: '↑↓ 移动 · Enter 选择 · Esc 取消 · 输入以筛选', scoresNone: '尚未下载：按名称估计模型评分', scoresAge: (d: number, n: number) => `已评分 ${n} 个模型，${d === 0 ? '今天' : `${d} 天前`}`, scoresOld: '已过期：每晚的更新可能出了问题', statsListening: (url: string) => `统计服务器运行于 ${url} · POST /v1/runs · GET /v1/report · Ctrl+C 停止`,
   shared: (kept: number, refused: number) => `已发送：保留 ${kept} 条新记录${refused ? `，拒绝 ${refused} 条` : ''}。`, httpsOnly: '请使用 https（localhost 除外）。', checkHelp: '↑↓ 移动 · 空格 勾选 · Enter 确认 · Esc 稍后',

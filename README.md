@@ -82,7 +82,7 @@ Before an agent runs a command, orch shows you the exact command. You can answer
 ## Privacy
 
 - Your code goes to the AI providers you use, just as it would if you ran each CLI yourself.
-- Free models, such as OpenCode's, may keep your prompts to train on. In client or confidential projects, type `/private`. orch will then use only models with a known price and refuse a free one even if you pick it yourself.
+- Free models, such as OpenCode's, may keep your prompts to train on. In client or confidential projects, type `/private`. orch will then use only models with a known price and refuse a free one even if you pick it yourself. Models that run on your own machine through Ollama, LM Studio or llama.cpp stay allowed, because nothing leaves it. Ollama's `cloud` models don't count as local.
 - orch stores its history and settings as plain text in `~/.config/orch`. `/forget` deletes the current project's history.
 - `orch export` writes out anonymous statistics (task types, model names, results, token counts) that you can share to improve the ratings. It leaves out your prompts, files and paths.
 
