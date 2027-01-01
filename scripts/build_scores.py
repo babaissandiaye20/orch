@@ -106,6 +106,19 @@ def value_columns(row: dict):
     return None
 
 
+def same_models() -> dict:
+    """Un même modèle publié sous plusieurs noms par Arena : ses mesures sont réunies sous un seul (data/same.json)."""
+    with open(os.path.join(ROOT, "data", "same.json"), encoding="utf-8") as f:
+        return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+
+
+def merged(table: dict, same: dict) -> dict:
+    groups = {}
+    for key, score in table.items():
+        groups.setdefault(same.get(key, key), []).append(score)
+    return {k: sum(v) / len(v) for k, v in groups.items()}
+
+
 def enough(row: dict) -> bool:
     if "vote_count" in row:
         return (row.get("vote_count") or 0) >= MIN_VOTES
@@ -155,22 +168,23 @@ def blend(tables: dict, key: str, weights: dict):
 
 
 def main() -> int:
-    tables, published, per_task = {}, None, {}
+    tables, published, per_task, same = {}, None, {}, same_models()
     wanted = {src for roles in ROLES.values() for src in roles} | set(POWER)
     for config, category in sorted(wanted):
         try:
             rows = arena(config, category)
         except Exception as e:
-            print(f"arena {config}/{category}: {e}", file=sys.stderr)
-            continue
-        tables[(config, category)] = scaled(rows)
+            # Un classement calculé sans une partie des tableaux serait faux sans que rien ne le montre : on garde celui d'hier.
+            print(f"arena {config}/{category}: {e}. scores.json inchangé", file=sys.stderr)
+            return 1
+        tables[(config, category)] = merged(scaled(rows), same)
         published = max([published or ""] + [r.get("leaderboard_publish_date") or "" for r in rows]) or published
         print(f"arena {config}/{category}: {len(rows)} lignes, {len(tables[(config, category)])} modèles notés", file=sys.stderr)
         if config == "agent":
             # Tokens écrits et coût médians par tâche d'agent : l'efficacité mesurée sur de vraies sessions.
             for r in rows:
                 if enough(r) and r.get("output_tokens_per_task_p50"):
-                    per_task[norm(r["model_name"])] = {"outputTokens": int(r["output_tokens_per_task_p50"]),
+                    per_task[same.get(norm(r["model_name"]), norm(r["model_name"]))] = {"outputTokens": int(r["output_tokens_per_task_p50"]),
                                                        **({"cost": round(r["cost_per_task_p50"], 3)} if r.get("cost_per_task_p50") else {})}
     if not tables:
         print("aucune donnée d'Arena : scores.json inchangé", file=sys.stderr)

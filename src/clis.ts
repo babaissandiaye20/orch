@@ -30,6 +30,9 @@ const SHEETS: Record<string, Sheet> = {
   mimo: { args: ['run'], readonly: ['--agent', 'plan'], model: ['-m', '{model}'], login: 'mimo auth login' },
   'cursor-agent': { args: ['-p', '--output-format', 'text', '{prompt}'], write: [], auto: ['--force'], model: ['--model', '{model}'], login: 'cursor-agent login' },
   pi: { args: ['-p', '--no-session'], readonly: ['--tools', 'read,grep,find,ls'], model: ['--model', '{model}'], login: 'pi' },
+  // L'agent de code de Mistral. La commande « mistral » est autre chose : un outil pour publier des applications.
+  // Sans --trust : un projet inconnu ne doit pas pouvoir charger ses propres réglages.
+  vibe: { args: ['-p'], write: ['--approval-policy', 'accept-edits'], auto: ['--auto-approve'], readonly: ['--enabled-tools', 'read_file'], model: ['--model', '{model}'], login: 'vibe --setup', install: 'curl -LsSf https://mistral.ai/vibe/install.sh | bash' },
   goose: { args: ['run', '--no-session', '-q', '-i', '-'], model: ['--model', '{model}'], login: 'goose configure' },
 };
 

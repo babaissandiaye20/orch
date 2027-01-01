@@ -84,9 +84,12 @@ function dropBadTokens(s: Scores): void {
 export function scoreFor(model: string, s = scores()): ModelScore | null {
   if (!s) return null;
   const short = model.replace(/^.*\//, '');
-  if (short in s.aliases) { const to = s.aliases[short]; return to ? s.models[to] ?? null : null; }
   const key = norm(short);
-  const plain = key.replace(/-(free|preview|latest)$/, '');
+  // « :free » est le même modèle que la version payante ; « -latest » change de modèle avec le temps : seul un alias peut dire lequel.
+  const plain = key.replace(/-(free|preview)$/, '');
+  for (const name of [short, short.replace(/:free$/, ''), plain]) if (name in s.aliases) { const to = s.aliases[name]; return to ? s.models[to] ?? null : null; }
+  if (/-latest$/.test(key)) return null;
   // Arena ne classe souvent qu'un réglage (« xhigh ») : -high ou -medium prennent la note du modèle ; -low reste estimé.
-  return s.models[key] ?? s.models[plain] ?? (/-(xhigh|high|medium|max)$/.test(plain) ? s.models[plain.replace(/-(xhigh|high|medium|max)$/, '')] ?? null : null);
+  // NVIDIA répète sa marque dans les noms d'Arena, Mistral met « zai- » devant les modèles de Z.ai qu'il héberge.
+  return s.models[key] ?? s.models[plain] ?? s.models[`nvidia-${plain}`] ?? s.models[plain.replace(/^zai-/, '')] ?? (/-(xhigh|high|medium|max)$/.test(plain) ? s.models[plain.replace(/-(xhigh|high|medium|max)$/, '')] ?? null : null);
 }

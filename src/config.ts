@@ -28,6 +28,8 @@ export interface Config {
   timeoutMinutes: number;
   /** CLI que l'utilisateur ne veut pas : elles ne sont plus proposées. */
   declined: Cli[];
+  /** Fournisseurs (et conseils) déjà proposés au démarrage : la question n'est posée qu'une fois. */
+  asked: string[];
   /** Regarder les pages modifiées dans Chromium. */
   browser: boolean;
   /** Serveurs MCP de Claude Code partagés avec les autres IA. */
@@ -60,7 +62,7 @@ export const DEFAULTS: Config = {
   maxPrice: 15,
   maxParallel: 4,
   timeoutMinutes: 30,
-  declined: [],
+  declined: [], asked: [],
   browser: true,
   mcp: [],
 };

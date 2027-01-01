@@ -1,0 +1,7 @@
+{
+  "_comment": "Noms normalisés d'Arena qui désignent le même modèle → nom retenu. Seulement quand la taille et la version sont les mêmes.",
+  "nemotron-3-ultra": "nvidia-nemotron-3-ultra-550b-a55b",
+  "nvidia-nemotron-3-ultra-550b-a55b-nvfp4": "nvidia-nemotron-3-ultra-550b-a55b",
+  "nvidia-nemotron-3-5-super-vl-120b-a12b-nvfp4": "nvidia-nemotron-3-5-super-vl-120b-a12b",
+  "nvidia-nemotron-3-5-lightning-30b-a3b-nvfp4": "nvidia-nemotron-3-5-lightning-30b-a3b"
+}

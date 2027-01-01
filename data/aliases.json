@@ -15,5 +15,13 @@
   "big-pickle": null,
   "iceman-free": null,
   "flint-v1.1-free": null,
-  "hy4-flash-free": null
+  "hy4-flash-free": null,
+  "nemotron-3.5-lightning": "nvidia-nemotron-3-5-lightning-30b-a3b",
+  "nemotron-3.5-super-vl": "nvidia-nemotron-3-5-super-vl-120b-a12b",
+  "flint-v1.1": null,
+  "mistral-large-latest": "mistral-large-4",
+  "mistral-large-2512": "mistral-large-3",
+  "mistral-medium-latest": "mistral-medium-3-5",
+  "mistral-medium-2604": "mistral-medium-3-5",
+  "deepseek-v4-1-flash-1017": "deepseek-v4-1-flash-20261017"
 }

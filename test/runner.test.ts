@@ -176,3 +176,22 @@ test('coupure brutale : le travail en cours est retrouvé, une seule fois, et s�
   await w.remove();
   assert.ok(!existsSync(auto));
 });
+
+test('noms des fournisseurs reliés aux mesures ; la mesure passe devant l’estimation', async () => {
+  const { scoreFor } = await import('../src/scores.js'), { nodes } = await import('../src/scheduler.js'), { DEFAULTS } = await import('../src/config.js'), { useScores } = await import('../src/scores.js');
+  const ultra = { power: 1.9, roles: { logic: 0.4 }, source: 'arena' as const };
+  const s = { generated: new Date().toISOString(), sources: [], aliases: { 'mistral-large-latest': 'mistral-large-4', 'flint-v1.1': null },
+    models: { 'nvidia-nemotron-3-ultra-550b-a55b': ultra, 'mistral-large-4': { ...ultra, power: 1.7 }, 'mistral-large': { ...ultra, power: 1 }, 'mistral-small': { ...ultra, power: 1 }, 'glm-5-4': { ...ultra, power: 2 } } };
+  assert.equal(scoreFor('openrouter/nvidia/nemotron-3-ultra-550b-a55b:free', s), ultra);
+  assert.equal(scoreFor('nvidia/nvidia/nemotron-3-ultra-550b-a55b', s), ultra);
+  assert.equal(scoreFor('mistral/mistral-large-latest', s)!.power, 1.7);
+  assert.equal(scoreFor('mistral/mistral-small-latest', s), null, '-latest sans alias : pas la note d’un ancien modèle');
+  assert.equal(scoreFor('mistral/zai-glm-5-4', s)!.power, 2);
+  assert.equal(scoreFor('openrouter/x/flint-v1.1:free', s), null);
+  useScores(s);
+  const roles = { architecture: 0.9, logic: 0.9, design: 0.9, quick: 0.9, review: 0.9, research: 0.9 };
+  const m = { id: 'nvidia/nvidia/nemotron-3-ultra-550b-a55b', name: '', description: '', free: true, input: 0, output: 0, context: 1, reasoning: true, released: '', roles, power: 3 };
+  const node = nodes({ ...DEFAULTS, providers: { nvidia: { paid: false, first: false } } }, { nvidia: [m] }, [], []).find(n => n.model === m.id)!;
+  useScores(null);
+  assert.deepEqual([node.fit.logic, node.fit.design, node.levels], [0.4, 0.9, [2]]);
+});

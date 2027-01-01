@@ -87,7 +87,10 @@ export function nodes(config: Config, store: Record<string, RatedModel[]>, free:
   }
   for (const [id, { paid, first }] of Object.entries(config.providers)) {
     for (const m of allowed(store[id] ?? [], paid, config.maxPrice) as RatedModel[]) {
-      const node: Node = { cli: 'opencode', model: m.id, levels: [Math.min(3, Math.max(1, Math.round(m.power))) as Level], fit: m.roles, price: m.output ?? 0, priority: first, power: m.power };
+      // La mesure passe devant l'estimation ; type de tâche non mesuré : l'estimation reste.
+      const score = scoreFor(m.id), power = score?.power ?? m.power;
+      const fit = Object.fromEntries(Object.entries(m.roles).map(([r, f]) => [r, score?.roles[r as Role] ?? f])) as Record<Role, number>;
+      const node: Node = { cli: 'opencode', model: m.id, levels: [reach(power)], fit, price: m.output ?? 0, priority: first, power };
       if (!found.has(key(node))) found.set(key(node), node);
     }
   }

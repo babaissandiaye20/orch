@@ -10,7 +10,7 @@ import type { MenuItem, Checks } from './input.js';
 import { askJev, jevAvailable } from './jev.js';
 import { clearModels } from './models.js';
 import { allowed, connectedProviders, directory, keyVariable, refreshProvider, saveKey, savedKeys, type ModelInfo, type RatedModel } from './providers.js';
-import { installed, probe } from './runner.js';
+import { installed, onPath, probe } from './runner.js';
 import { ADAPTERS } from './adapters.js';
 import { dismiss, join1, knownClis, newcomers } from './clis.js';
 import { mcpLines } from './doctor.js';
@@ -226,14 +226,43 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
   /** Nouvelles CLI : une liste à cocher, proposée une fois. Les non cochées et celles qui échouent ne reviennent plus (/clis les rajoute). */
   const proposed = new Set<Cli>();
   function welcome(found = newcomers(env.config).filter(c => !proposed.has(c))): void {
-    if (!found.length) return screen.show(null);
+    if (!found.length) { screen.show(null); return void newProviders(); }
     for (const cli of found) proposed.add(cli);
     screen.show({ title: t().pickClis, items: found.map(cli => ({ label: cli, hint: t().addCliHint, value: () => {} })),
       // Échap = « aucune » : la question n'est posée qu'une fois (/clis permet de les ajouter plus tard).
       checks: { checked: found.map(() => false), onDone: chosen => void addClis(found, chosen.map(i => found[i]!)), onCancel: () => void addClis(found, []) } });
   }
+  /** Fournisseurs connectés dans OpenCode mais inconnus d'orch : proposés une fois, leurs modèles reçoivent leur note aussitôt. */
+  async function newProviders(): Promise<void> {
+    if (onPath('mistral') && !installed('vibe' as Cli) && !env.config.asked.includes('vibe')) {
+      env.config.asked.push('vibe'); save();
+      screen.say(t().mistralIsNotVibe(ADAPTERS['vibe' as Cli].install.unix));
+    }
+    if (!env.available.includes('opencode')) return;
+    const mine = ++turn;
+    try {
+      const names = (await directory()).providers, free = (id: string) => names[id]!.models.filter(m => m.free).length;
+      const found = (await connectedProviders()).filter(id => id !== 'opencode' && !env.config.providers[id] && !env.config.asked.includes(id)
+        && allowed(names[id]!.models, true, env.config.maxPrice).length);
+      if (mine !== turn || !found.length) return;
+      const settle = (chosen: string[]) => { env.config.asked = [...new Set([...env.config.asked, ...found])]; save(); screen.show(null); void addProviders(chosen); };
+      screen.show({ title: t().pickProviders, items: found.map(id => ({ label: names[id]!.name, value: () => {},
+        hint: free(id) ? t().useFree(free(id)) : `⚠ ${t().usePaid(allowed(names[id]!.models, true, env.config.maxPrice).length, env.config.maxPrice)}` })),
+        checks: { checked: found.map(() => false), onDone: chosen => settle(chosen.map(i => found[i]!)), onCancel: () => settle([]) } });
+    } catch { /* sans réseau : proposé au prochain démarrage */ }
+  }
+  async function addProviders(ids: string[]): Promise<void> {
+    for (const id of ids) try {
+      const models = await refreshProvider(id, ask());
+      // Gratuit d'abord ; payant seulement si ce fournisseur n'a rien de gratuit, comme l'annonçait la ligne cochée.
+      env.config.providers[id] = { paid: !models.some(m => m.free), first: false };
+      save();
+      screen.say(t().providerOn((await directory()).providers[id]!.name, allowed(models, env.config.providers[id]!.paid, env.config.maxPrice).length, ''));
+    } catch (e) { screen.fail(`${id} : ${(e as Error).message}`); }
+  }
   async function addClis(found: Cli[], chosen: Cli[]): Promise<void> {
     screen.show(null);
+    void newProviders();
     for (const cli of found) if (!chosen.includes(cli)) dismiss(env.config, cli);
     if (!chosen.length) return screen.say(t().canAdd);
     // Toutes testées en même temps : on attend la plus lente, pas la somme. Puis un seul résumé.

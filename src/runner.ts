@@ -219,5 +219,5 @@ export async function probe(route: Route, start: Launch = launch): Promise<{ ok:
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 
-export const installed = (cli: Cli): boolean =>
-  spawnSync(process.platform === 'win32' ? 'where' : 'which', [ADAPTERS[cli]?.command ?? cli], { stdio: 'ignore' }).status === 0;
+export const onPath = (command: string): boolean => spawnSync(process.platform === 'win32' ? 'where' : 'which', [command], { stdio: 'ignore' }).status === 0;
+export const installed = (cli: Cli): boolean => onPath(ADAPTERS[cli]?.command ?? cli);

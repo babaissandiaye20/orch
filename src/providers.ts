@@ -78,8 +78,9 @@ export async function connectedProviders(): Promise<string[]> {
 /** Modèles que ce compte peut réellement appeler. --standalone : le service de fond ne verrait pas une clé ajoutée après son démarrage. */
 export async function usableModels(provider: string): Promise<ModelInfo[]> {
   const [out, dir] = await Promise.all([opencode(['models', '--standalone']), directory()]);
-  const present = new Set(out.split('\n').map(l => l.trim()));
-  return (dir.providers[provider]?.models ?? []).filter(m => present.has(m.id));
+  const present = new Set(out.split('\n').map(l => l.trim())), all = dir.providers[provider]?.models ?? [];
+  // Liste entièrement vide = OpenCode n'a pas répondu (ordinateur surchargé), pas « aucun modèle » : on garde l'annuaire.
+  return [...present].some(l => l.includes('/')) ? all.filter(m => present.has(m.id)) : all;
 }
 
 // ─── Rôles ───
