@@ -7,8 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS et Windows : pas encore pris en charge (copies de travail git), voir le ticket #6.
-        os: [ubuntu-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         node: [22, 24]
     runs-on: ${{ matrix.os }}
     steps:
@@ -19,7 +18,16 @@ jobs:
       - run: npm ci
       # Bac à sable des épreuves d'orch bench : Ubuntu bloque par défaut les espaces de noms des utilisateurs ordinaires.
       - name: Sandbox for orch bench
+        if: runner.os == 'Linux'
         run: sudo apt-get install -y -q bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm test
         env:
-          ORCH_EXPECT_SANDBOX: '1'
+          ORCH_EXPECT_SANDBOX: ${{ runner.os == 'Linux' && '1' || '' }}
+      # Installé comme chez un utilisateur, puis lancé depuis un autre dossier.
+      - name: Install the package and start it
+        shell: bash
+        run: |
+          mv "$(npm pack --silent | tail -1)" orch.tgz
+          npm install -g ./orch.tgz
+          cd "$RUNNER_TEMP" && orch --help
+          orch status < /dev/null || true

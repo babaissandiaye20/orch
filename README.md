@@ -4,7 +4,7 @@ orch runs your coding AIs from one terminal. You describe a task, orch picks an 
 
 It works with Claude Code, OpenCode, Kiro, Antigravity and Codex, and with any provider you add to OpenCode (OpenRouter, Groq, Mistral…). orch drives the official CLIs, so you keep your own accounts.
 
-> Early version, tested on Linux only. macOS and Windows don't work yet ([#6](https://github.com/babaissandiaye20/orch/issues/6)).
+> Early version, used daily on Linux. Windows and macOS are new: the automated tests pass on both, but few people have used it there yet. Report problems in [#6](https://github.com/babaissandiaye20/orch/issues/6).
 
 ## Quick start
 
@@ -24,6 +24,8 @@ add a contact form with validation and its tests
 
 orch tells you when a new version is out. Type `/update` to install it, or run the install command again. Your results and settings are kept.
 
+On Windows, use PowerShell with Node.js and [Git for Windows](https://git-scm.com/download/win) installed; the install command is the same. `orch bench` needs Docker there.
+
 To build from source: `git clone https://github.com/babaissandiaye20/orch && cd orch && npm install && npm run build && npm install -g .`
 
 ## Install an AI CLI
@@ -37,6 +39,8 @@ Install at least one and sign in to it once. You can add more later with `/clis`
 | Claude Code | `curl -fsSL https://claude.ai/install.sh \| bash` | `claude auth login` | Claude subscription or API key |
 | Antigravity | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | `agy` | Google account |
 | Codex | `npm install -g @openai/codex` | `codex login` | ChatGPT plan or OpenAI credit |
+
+On Windows: `irm https://claude.ai/install.ps1 | iex` for Claude Code, `npm install -g @opencode/cli` for OpenCode.
 
 Make sure the CLI works on its own before starting orch, for example with `opencode run "say OK"`. Your accounts and keys stay in each CLI; orch never sees them.
 
@@ -78,6 +82,14 @@ If an AI runs out of quota or fails, orch moves on to the next one.
 | accept | nothing for file changes; still asks before running commands |
 | plan | nothing, because agents only propose a plan and change no files |
 | auto (`/mode` only) | nothing at all, and any command is allowed |
+
+When an agent asks for a permission, the last choice, "Yes to everything from now on", switches to auto mode right away.
+
+## PDFs and browser
+
+Name a file in your request (`follow "~/Downloads/spec.pdf"`) and every AI can read it. orch extracts the text of PDFs itself, with `pdftotext` (included in Git for Windows, package `poppler-utils` on Ubuntu, `poppler` on macOS). A scanned PDF has no text: only an AI that opens PDFs itself, like Claude, can read it.
+
+To let Claude, OpenCode and Kiro open pages, click and fill in forms, type `/mcp` and choose "Give the AIs a real browser". It needs Chrome, and uses an empty profile without your passwords.
 
 Before an agent runs a command, orch shows you the exact command. You can answer yes, always (for this session only), or no.
 

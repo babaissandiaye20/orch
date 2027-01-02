@@ -16,6 +16,8 @@ function fake(body: string): string {
   process.env.PATH = `${dir}${delimiter}${process.env.PATH}`;
   return dir;
 }
+/** Git pour Windows écrit « \r\n » quand il copie un fichier : c'est son réglage d'usine, pas un changement d'orch. */
+const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const options = (o: Partial<RunOptions> = {}): RunOptions => ({ cwd: tmpdir(), readonly: false, auto: false, signal: new AbortController().signal, timeoutMs: 20_000, onEvent() {}, ...o });
 const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 
@@ -160,13 +162,13 @@ test('coupure brutale : le travail en cours est retrouvé, une seule fois, et s�
     if (!await w.checkpoint()) process.exit(3);
     process.kill(process.pid, 'SIGKILL');`], { encoding: 'utf8' });
   assert.notEqual(child.status, 3, child.stderr);
-  assert.equal(readFileSync(join(dir, 'a.txt'), 'utf8'), 'avant\n', 'le projet n’a pas bougé');
+  assert.equal(text(join(dir, 'a.txt')), 'avant\n', 'le projet n’a pas bougé');
   const found = await unfinished(dir);
   assert.equal(found.length, 1, child.stderr);
   assert.deepEqual(await unfinished(dir), []);
   git('apply', found[0]!);
-  assert.equal(readFileSync(join(dir, 'a.txt'), 'utf8'), 'après\n');
-  assert.equal(readFileSync(join(dir, 'b.txt'), 'utf8'), 'nouveau\n');
+  assert.equal(text(join(dir, 'a.txt')), 'après\n');
+  assert.equal(text(join(dir, 'b.txt')), 'nouveau\n');
 
   // Fin normale : aucune sauvegarde ne traîne.
   const w = await isolate(dir, (await snapshot(dir))!);

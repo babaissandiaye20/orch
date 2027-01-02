@@ -33,6 +33,8 @@ import { parseDiff, wrap } from '../src/views.js';
 import { parseVerdict } from '../src/supervisor.js';
 import type { Decision } from '../src/types.js';
 
+/** Git pour Windows écrit « \r\n » quand il copie un fichier : c'est son réglage d'usine, pas un changement d'orch. */
+const text = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8' });
 const folder = () => mkdtempSync(join(tmpdir(), 'orch-t-'));
 const repo = () => { const d = folder(); git(d, 'init', '-q'); writeFileSync(join(d, 'a.txt'), 'a\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'init'); return d; };
@@ -217,7 +219,7 @@ test('plusieurs agents : copies séparées, changements réunis, travail non com
   const r = await run();
   assert.equal(peak, 2);
   assert.deepEqual(r.files, ['page.html', 'save.sh']);
-  assert.equal(readFileSync(join(d, 'encours.txt'), 'utf8'), 'à moi\n');
+  assert.equal(text(join(d, 'encours.txt')), 'à moi\n');
   assert.equal(git(d, 'worktree', 'list').trim().split('\n').length, 1);
 });
 
@@ -266,15 +268,15 @@ test('un contrôle sans verdict lisible n’est jamais présenté comme réussi'
 test('copie protégée : le projet ne change qu’après l’accord ; refus gardé, correction demandée, plan sans écriture', async () => {
   const d = repo(), seen: string[] = [];
   const writes: Launch = async (_r, p, o) => { assert.notEqual(o.cwd, d); if (p.startsWith('You are the supervisor')) return good('{"ok": true, "problems": []}'); writeFileSync(join(o.cwd, 'a.txt'), p.includes('mets b') ? 'b\n' : 'x\n'); return good('fait'); };
-  const refuse = await setup(d, writes, {}, undefined, async c => { seen.push(c.diff); assert.equal(readFileSync(join(d, 'a.txt'), 'utf8'), 'a\n'); return 'refuse'; }).run();
+  const refuse = await setup(d, writes, {}, undefined, async c => { seen.push(c.diff); assert.equal(text(join(d, 'a.txt')), 'a\n'); return 'refuse'; }).run();
   assert.match(seen[0]!, /\+x/);
-  assert.equal(readFileSync(join(d, 'a.txt'), 'utf8'), 'a\n');
+  assert.equal(text(join(d, 'a.txt')), 'a\n');
   assert.deepEqual(refuse.files, []);
   git(d, 'apply', '--check', /git apply "(.+)"/.exec(refuse.output)![1]!);
   let turn = 0;
   await setup(d, writes, {}, undefined, async () => turn++ ? 'accept' : { fix: 'mets b' }).run();
   assert.equal(turn, 2);
-  assert.equal(readFileSync(join(d, 'a.txt'), 'utf8'), 'b\n');
+  assert.equal(text(join(d, 'a.txt')), 'b\n');
   const outside = setup(d, async (_r, p, o) => { if (!p.startsWith('You are the supervisor')) { writeFileSync(join(d, 'dehors.txt'), '1'); writeFileSync(join(o.cwd, 'c.txt'), '1'); } return good('{"ok": true, "problems": []}'); }, {});
   await outside.run();
   assert.ok(outside.notes.some(n => n.includes('dehors.txt')));
@@ -346,7 +348,7 @@ test('compilation réelle : l’erreur de l’agent est renvoyée, node_modules 
   assert.ok(s.asked.some(a => a.startsWith('check npm run build')), 'on demande avant de lancer le code écrit par l’agent');
   assert.match(prompts[1]!, /Failed: npm run build/);
   assert.deepEqual(r.files, ['a.js']);
-  assert.equal(readFileSync(join(d, 'a.js'), 'utf8'), 'let a = 2\n');
+  assert.equal(text(join(d, 'a.js')), 'let a = 2\n');
   assert.ok(existsSync(join(d, 'node_modules', 'dep', 'x')));
   // « accepter les changements » demande aussi ; un « toujours » vaut pour le projet, même dans une nouvelle demande.
   writeFileSync(join(d, 'a.js'), 'let a = 1\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'reset', '--allow-empty');
@@ -614,7 +616,7 @@ test('équipe : documents validés, une question, une correction, puis seule la 
   writeFileSync(join(d, 'docs/team/needs.md'), 'corrigé à la main\n');
   assert.equal(await go('', false), null); // refusé : pas de développement
   assert.deepEqual(asked.sort(), ['relecture', 'écrit docs/team/data.md', 'écrit docs/team/screens.md']);
-  assert.equal(readFileSync(join(d, 'docs/team/needs.md'), 'utf8'), 'corrigé à la main\n');
+  assert.equal(text(join(d, 'docs/team/needs.md')), 'corrigé à la main\n');
 });
 
 test('sans git : approbation, plusieurs agents, et aucun .git créé chez l’utilisateur', async () => {
