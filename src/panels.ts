@@ -15,7 +15,7 @@ import { ADAPTERS } from './adapters.js';
 import { dismiss, join1, knownClis, newcomers } from './clis.js';
 import { mcpLines } from './doctor.js';
 import { mcpPath, ownServers } from './mcp.js';
-import { findUpdates, newer, version } from './updates.js';
+import { findUpdates, followsReleases, newer, SELF, version } from './updates.js';
 import { nodes, schedule } from './scheduler.js';
 import type { Env } from './session.js';
 import type { Journal } from './journal.js';
@@ -209,7 +209,7 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
 
   /** Mises à jour : la CLI fait la sienne dans le terminal, sous les yeux de l'utilisateur. */
   async function updates(): Promise<void> {
-    const found = await wait(t().updatesTitle, t().updatesLooking, findUpdates(env.available, true));
+    const found = await wait(t().updatesTitle, t().updatesLooking, findUpdates(followsReleases() ? [SELF, ...env.available] : env.available, true));
     if (!found) return;
     if (!found.length) { screen.show(null); return screen.say(t().upToDate); }
     screen.show({ title: t().updatesTitle, items: found.map(u => ({ label: `${u.cli}  ${u.from} → ${u.to}`, hint: u.run.join(' '), value: () => {
@@ -218,7 +218,7 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
         if (!done) return screen.fail(t().waitAgents);
         clearModels();
         const now = await version(u.cli);
-        if (now && !newer(now, u.to)) screen.say(t().updated(u.cli, now)); else screen.fail(t().notUpdated(u.cli, now ?? '?'));
+        if (now && !newer(now, u.to)) screen.say(`${t().updated(u.cli, now)}${u.cli === SELF ? `. ${t().restartOrch}` : ''}`); else screen.fail(t().notUpdated(u.cli, now ?? '?'));
       }, (e: Error) => screen.fail(e.message));
     } })) });
   }

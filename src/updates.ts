@@ -1,11 +1,18 @@
 /** Nouvelle version d'une CLI : cherchée une fois par jour, proposée, jamais installée sans accord. */
 import { spawn } from 'cross-spawn';
-import { realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { ADAPTERS } from './adapters.js';
 import { HOME, readJson, writeJson } from './config.js';
 import type { Cli } from './types.js';
 import { sync as which } from './which.js';
+
+/** orch lui-même, suivi comme une CLI. Sa version se lit sur le disque : juste après une mise à jour, c'est déjà la nouvelle. */
+export const SELF = 'orch' as Cli;
+const home = new URL('../../', import.meta.url), REPO = 'babaissandiaye20/orch';
+const own = () => versionIn(JSON.parse(readFileSync(new URL('package.json', home), 'utf8')).version);
+/** Une copie de travail (git clone) se met à jour avec git : npm la remplacerait. */
+export const followsReleases = () => !existsSync(new URL('.git', home));
 
 export interface Update { cli: Cli; from: string; to: string; run: string[] }
 const DAY = 86_400_000, path = () => join(HOME, 'updates.json');
@@ -28,6 +35,9 @@ export const newer = (a: string, b: string) => {
 const get = (url: string, init: RequestInit = {}) => fetch(url, { signal: AbortSignal.timeout(10_000), ...init });
 const npm = async (name: string) => (await (await get(`https://registry.npmjs.org/${name}/latest`)).json() as { version?: string }).version;
 const SOURCES: Record<string, { latest(): Promise<string | undefined>; run: string[] }> = {
+  // Le numéro de package.json sur GitHub : il ne change que pour une version à proposer, pas à chaque commit.
+  orch: { latest: async () => { const r = await get(`https://raw.githubusercontent.com/${REPO}/main/package.json`); return r.ok ? versionIn(String((await r.json() as { version?: string }).version)) : undefined; },
+    run: ['npm', 'install', '-g', `github:${REPO}`] },
   claude: { latest: () => npm('@anthropic-ai/claude-code'), run: ['claude', 'update'] },
   opencode: { latest: async () => versionIn((await get('https://github.com/anomalyco/opencode/releases/latest', { redirect: 'manual' })).headers.get('location') ?? ''), run: ['opencode', 'upgrade'] },
   // Kiro donne lui-même la réponse : la plus haute version qu'il cite.
@@ -43,7 +53,7 @@ function source(cli: Cli) {
   } catch { return undefined; }
 }
 
-export const version = async (cli: Cli) => versionIn(await out(ADAPTERS[cli]?.command ?? cli, ['--version']));
+export const version = async (cli: Cli) => cli === SELF ? own() : versionIn(await out(ADAPTERS[cli]?.command ?? cli, ['--version']));
 
 /** `force` : redemande même si la dernière recherche date de moins d'un jour. */
 export async function findUpdates(clis: readonly Cli[], force = false, look = { version, latest: async (cli: Cli) => (source(cli) || undefined)?.latest() }): Promise<Update[]> {

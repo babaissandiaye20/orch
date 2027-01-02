@@ -11,7 +11,7 @@ import { skillDirs } from './catalog.js';
 import { registerClis } from './clis.js';
 import { doctor, doctorText } from './doctor.js';
 import { installed } from './runner.js';
-import { findUpdates } from './updates.js';
+import { findUpdates, followsReleases, SELF } from './updates.js';
 import { activePauses, modelFor, togglePrivate } from './config.js';
 import { checkAll, EVERY, heartbeat } from './heartbeat.js';
 import { t } from './i18n.js';
@@ -127,7 +127,7 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
       say('note', t().reloaded(list.length, ready.join(', ')));
       screens.current.welcome();
     };
-    void findUpdates(env.available).then(found => { if (!closed && found.length) say('note', t().updatesFound(found.map(u => `${u.cli} ${u.from} → ${u.to}`).join(', '))); }, () => {});
+    void findUpdates(followsReleases() ? [SELF, ...env.available] : env.available).then(found => { if (!closed && found.length) say('note', t().updatesFound(found.map(u => `${u.cli} ${u.from} → ${u.to}`).join(', '))); }, () => {});
     return () => { closed = true; stop(); };
   }, []);
 

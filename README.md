@@ -22,6 +22,8 @@ The first time, orch asks for your language (English, French, German or Chinese;
 add a contact form with validation and its tests
 ```
 
+orch tells you when a new version is out. Type `/update` to install it, or run the install command again. Your results and settings are kept.
+
 To build from source: `git clone https://github.com/babaissandiaye20/orch && cd orch && npm install && npm run build && npm install -g .`
 
 ## Install an AI CLI
