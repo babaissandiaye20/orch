@@ -5,12 +5,12 @@ on:
   push:
     branches: [main]
     paths: [package.json, .github/workflows/release.yml]
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency: release
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
@@ -39,6 +39,7 @@ jobs:
           retention-days: 3
   publish:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
