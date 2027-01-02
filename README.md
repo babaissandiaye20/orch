@@ -11,7 +11,7 @@ It works with Claude Code, OpenCode, Kiro, Antigravity and Codex, and with any p
 You need Node.js 22.13 or later (`node -v`), git, and at least one AI CLI you're signed in to (see below).
 
 ```sh
-npm install -g github:babaissandiaye20/orch
+npm install -g https://github.com/babaissandiaye20/orch/releases/latest/download/orch.tgz
 cd my-project
 orch
 ```

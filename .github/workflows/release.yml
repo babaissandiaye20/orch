@@ -1,0 +1,57 @@
+# Nouvelle version : dès que « version » change dans package.json, le paquet déjà compilé est publié dans les Releases.
+# Les utilisateurs l'installent sans rien compiler. « build » n'a aucun droit d'écriture ; « publish » n'exécute pas le code du projet.
+name: release
+on:
+  push:
+    branches: [main]
+    paths: [package.json, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: v
+        run: |
+          v=$(node -p "require('./package.json').version")
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: sudo apt-get install -y -q bubblewrap && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci
+      - run: npm test
+      - run: mv "$(npm pack --silent | tail -1)" orch.tgz
+      # Installé comme chez un utilisateur, avant d'être publié.
+      - run: npm install -g ./orch.tgz && cd "$RUNNER_TEMP" && orch --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orch
+          path: orch.tgz
+          retention-days: 3
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: orch
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Une version déjà publiée ne change jamais.
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION already published"; exit 0; fi
+          gh release create "v$VERSION" orch.tgz --target "$SHA" --title "orch $VERSION" --generate-notes

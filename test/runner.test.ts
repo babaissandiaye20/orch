@@ -201,7 +201,7 @@ test('orch se suit lui-même : nouvelle version annoncée, commande connue, copi
   const mine = (await version(SELF))!;
   assert.equal(mine, JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version);
   const [u] = await findUpdates([SELF], true, { version, latest: async () => '99.0.0' });
-  assert.deepEqual([u!.cli, u!.from, u!.to, u!.run], ['orch', mine, '99.0.0', ['npm', 'install', '-g', 'github:babaissandiaye20/orch']]);
+  assert.deepEqual([u!.cli, u!.from, u!.to, u!.run], ['orch', mine, '99.0.0', ['npm', 'install', '-g', 'https://github.com/babaissandiaye20/orch/releases/latest/download/orch.tgz']]);
   assert.deepEqual(await findUpdates([SELF], true, { version, latest: async () => mine }), []);
   assert.ok(newer('0.1.0', mine));
   assert.equal(typeof followsReleases(), 'boolean');

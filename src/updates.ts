@@ -35,9 +35,9 @@ export const newer = (a: string, b: string) => {
 const get = (url: string, init: RequestInit = {}) => fetch(url, { signal: AbortSignal.timeout(10_000), ...init });
 const npm = async (name: string) => (await (await get(`https://registry.npmjs.org/${name}/latest`)).json() as { version?: string }).version;
 const SOURCES: Record<string, { latest(): Promise<string | undefined>; run: string[] }> = {
-  // Le numéro de package.json sur GitHub : il ne change que pour une version à proposer, pas à chaque commit.
-  orch: { latest: async () => { const r = await get(`https://raw.githubusercontent.com/${REPO}/main/package.json`); return r.ok ? versionIn(String((await r.json() as { version?: string }).version)) : undefined; },
-    run: ['npm', 'install', '-g', `github:${REPO}`] },
+  // La dernière Release : son paquet est déjà compilé, rien à construire chez l'utilisateur.
+  orch: { latest: async () => versionIn((await get(`https://github.com/${REPO}/releases/latest`, { redirect: 'manual' })).headers.get('location') ?? ''),
+    run: ['npm', 'install', '-g', `https://github.com/${REPO}/releases/latest/download/orch.tgz`] },
   claude: { latest: () => npm('@anthropic-ai/claude-code'), run: ['claude', 'update'] },
   opencode: { latest: async () => versionIn((await get('https://github.com/anomalyco/opencode/releases/latest', { redirect: 'manual' })).headers.get('location') ?? ''), run: ['opencode', 'upgrade'] },
   // Kiro donne lui-même la réponse : la plus haute version qu'il cite.
