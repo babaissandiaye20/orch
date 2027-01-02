@@ -26,7 +26,9 @@ export function localCheck(cwd: string): (model: string) => boolean {
   return model => {
     if (!localName(model)) return false;
     if (documents === undefined) {
-      const r = spawnSync(which('opencode') ?? 'opencode-not-found', ['debug', 'config'], { cwd, encoding: 'utf8', timeout: 10_000, env: { ...process.env, ...providerEnv() } });
+      const opencode = which('opencode');
+      if (!opencode) { documents = null; return false; }
+      const r = spawnSync(opencode, ['debug', 'config'], { cwd, encoding: 'utf8', timeout: 10_000, env: { ...process.env, ...providerEnv() } });
       try { documents = JSON.parse(r.stdout); } catch { documents = null; }
     }
     return runsHere(model, documents);

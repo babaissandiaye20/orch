@@ -399,8 +399,8 @@ test('historique : un dossier ne voit que ses demandes, sans git', () => {
   const a = mkdtempSync(join(tmpdir(), 'orch-t-')), b = mkdtempSync(join(tmpdir(), 'orch-t-'));
   const j = new Journal(a, ':memory:'), turn = (task: string) => ({ task, by: 'x', output: '', files: [] });
   j.add(turn('a1')); j.add(turn('a2')); j.open(b); j.add(turn('b1'));
-  assert.deepEqual(j.recent(realpathSync(a)).map(x => x.task), ['a2', 'a1']);
-  assert.deepEqual(j.folders().map(f => [f.dir, f.count]).sort(), [[realpathSync(a), 2], [realpathSync(b), 1]].sort());
+  assert.deepEqual(j.recent(realpathSync.native(a)).map(x => x.task), ['a2', 'a1']);
+  assert.deepEqual(j.folders().map(f => [f.dir, f.count]).sort(), [[realpathSync.native(a), 2], [realpathSync.native(b), 1]].sort());
   j.close(); [a, b].forEach(d => rmSync(d, { recursive: true }));
 });
 
@@ -490,8 +490,8 @@ test('CLI ajoutable : fiche, proposition, essai avant l’entrée, refus retenu'
 });
 
 test('hooks : lancés au bon moment, limités à leur projet', async () => {
-  const go = (project: string) => runHooks('applied', project, '.', new AbortController().signal, { ORCH_FILES: 'a.ts' }, { applied: ['node -p process.env.ORCH_FILES', { run: 'node -p 2', project: '/p' }, { run: 'exit 3', project: '/autre' }] });
-  assert.deepEqual((await go('/p/sous')).map(c => c.output), ['a.ts', '2']);
+  const go = (project: string) => runHooks('applied', project, '.', new AbortController().signal, { ORCH_FILES: 'a.ts' }, { applied: ['node -p process.env.ORCH_FILES', { run: 'node -p 2', project: join('/', 'p') }, { run: 'exit 3', project: '/autre' }] });
+  assert.deepEqual((await go(join('/', 'p', 'sous'))).map(c => c.output), ['a.ts', '2']);
   assert.equal((await go('/pas')).length, 1);
 });
 
@@ -823,8 +823,8 @@ test('projet confidentiel : aucun modèle gratuit d’OpenCode, ni pour comprend
     { id: 'zen/glm-x', name: 'g', description: '', free: true, input: 0, output: 0, context: 0, reasoning: false, released: '' }];
   assert.ok(freeNode({ cli: 'opencode', model: 'zen/glm-x' }, [], known), 'même nom court qu’un payant : reste gratuit');
   assert.ok(!freeNode({ cli: 'opencode', model: 'paid/glm-x' }, [], known));
-  const legacy = { ...structuredClone(DEFAULTS), private: ['/ancien/projet'] } as never;
-  assert.ok(isPrivate(legacy, '/ancien/projet/src'), 'ancienne liste de config.json reprise');
+  const legacy = { ...structuredClone(DEFAULTS), private: [join('/', 'ancien', 'projet')] } as never;
+  assert.ok(isPrivate(legacy, join('/', 'ancien', 'projet', 'src')), 'ancienne liste de config.json reprise');
   assert.ok(!freeNode({ cli: 'claude', model: 'sonnet' }));
   const d = repo(), sub = join(d, 'src'); mkdirSync(sub);
   const config = structuredClone(DEFAULTS);

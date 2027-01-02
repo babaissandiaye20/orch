@@ -1,7 +1,7 @@
 /** Travail à plusieurs : découpage, une copie git par agent, puis réunion des changements. */
 import { GIT } from './which.js';
 import { execFile, spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir, uptime } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
@@ -175,6 +175,8 @@ const bootTime = () => Date.now() - uptime() * 1000;
 
 export async function isolate(cwd: string, tree0: string, project = cwd): Promise<Workspace> {
   const root = (await git(cwd, 'rev-parse', '--show-toplevel')).trim();
+  // Git donne le vrai nom du dossier, pas toujours celui reçu : nom court sous Windows (RUNNER~1), /var lié à /private/var sur Mac.
+  const inner = relative(realpathSync.native(root), realpathSync.native(cwd));
   // Commit temporaire, dans aucune branche : la copie contient aussi les changements non commités.
   const base = (await git(root, '-c', 'user.name=orch', '-c', 'user.email=orch@localhost', 'commit-tree', tree0, '-m', 'orch')).trim();
   const parent = mkdtempSync(join(tmpdir(), 'orch-'));
@@ -183,7 +185,7 @@ export async function isolate(cwd: string, tree0: string, project = cwd): Promis
   await git(root, 'worktree', 'add', '--detach', '--quiet', tree, base);
   open.set(tree, root);
   await link(root, tree);
-  mkdirSync(join(tree, relative(root, cwd)), { recursive: true }); // dossier encore vide
+  mkdirSync(join(tree, inner), { recursive: true }); // dossier encore vide
   const owner = (await git(project, 'rev-parse', '--show-toplevel')).trim();
   const auto = join(patchesDir(), `unfinished-${process.pid}-${Math.random().toString(36).slice(2, 8)}.patch`), info = auto.replace(/patch$/, 'json');
   let last = tree0, busy: Promise<string | undefined> | undefined, closed = false;
@@ -221,7 +223,7 @@ export async function isolate(cwd: string, tree0: string, project = cwd): Promis
     return true;
   };
   return {
-    cwd: join(tree, relative(root, cwd)), save, apply, checkpoint,
+    cwd: join(tree, inner), save, apply, checkpoint,
     async merge() {
       const { files, patch } = await save();
       return !patch || await apply(patch) ? { files } : { files, conflict: patch };

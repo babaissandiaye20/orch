@@ -6,7 +6,7 @@
 import { spawn as cross } from 'cross-spawn';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { accessSync, constants, statSync } from 'node:fs';
-import { delimiter, isAbsolute, join, relative } from 'node:path';
+import { delimiter, dirname, isAbsolute, join, relative } from 'node:path';
 
 const windows = process.platform === 'win32';
 const within = (dir: string, path: string) => { const r = relative(dir, path); return r === '' || (!r.startsWith('..') && !isAbsolute(r)); };
@@ -24,10 +24,13 @@ export function sync(command: string, { path = process.env.PATH ?? '', cwd = pro
   return undefined;
 }
 
-const git = sync('git');
+/** Nom à donner quand un programme manque : à côté de node, où un projet ne peut rien déposer. Le lancement échoue, comme pour tout programme absent. */
+const missing = (command: string) => join(dirname(process.execPath), `orch-missing-${command.replace(/[^\w.-]/g, '_')}.exe`);
 /** Chemin complet de git, trouvé au démarrage. */
-export const GIT = git ?? (windows ? 'C:\\orch\\git-not-found.exe' : 'git');
+export const GIT = sync('git') ?? (windows ? missing('git') : 'git');
 
 /** Comme spawn, mais jamais un programme posé dans le projet. */
 export const spawn = (command: string, args: string[], options: SpawnOptions): ChildProcess =>
-  cross(!windows || isAbsolute(command) ? command : sync(command) ?? join('C:\\orch', `${command}-not-found.exe`), args, options);
+  !windows ? cross(command, args, options)
+    // Les « .cmd » de npm lancent « node » sans chemin : cette variable interdit à cmd.exe de le prendre dans le projet.
+    : cross(isAbsolute(command) ? command : sync(command) ?? missing(command), args, { ...options, env: { ...(options.env ?? process.env), NoDefaultCurrentDirectoryInExePath: '1' } });
