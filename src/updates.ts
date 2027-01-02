@@ -1,5 +1,5 @@
 /** Nouvelle version d'une CLI : cherchée une fois par jour, proposée, jamais installée sans accord. */
-import { spawn } from 'cross-spawn';
+import { spawn } from './which.js';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { ADAPTERS } from './adapters.js';

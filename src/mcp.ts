@@ -4,8 +4,8 @@
  *   ceux de Claude Code (~/.claude.json) : donnés aux autres IA si l'utilisateur les partage dans /mcp
  * Le .mcp.json d'un projet n'est pas lu : un dépôt téléchargé pourrait sinon lancer ce qu'il veut.
  */
-import { spawn } from 'cross-spawn';
-import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
+import { spawn } from './which.js';
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -44,11 +44,29 @@ export const forAcp = (servers: Servers) => Object.entries(servers).map(([name, 
   : { type: s.type === 'sse' ? 'sse' : 'http', name, url: s.url, headers: pairs(s.headers) });
 
 /** Vrai navigateur pour toutes les IA (pages, clics, formulaires, captures), ajouté seulement si l'utilisateur le choisit dans /mcp.
- *  Profil vide et jetable : ni ses mots de passe ni ses sessions. Version fixée : rien ne change sans une mise à jour d'orch. */
+ *  Profil vide et jetable : ni ses mots de passe ni ses sessions. Version et empreinte fixées : rien ne change sans une mise à jour d'orch. */
 export const BROWSER = 'browser';
-export function browserServer(windows = process.platform === 'win32'): Server {
-  const args = ['-y', 'chrome-devtools-mcp@1.17.0', '--headless', '--isolated', '--usageStatistics=false', '--performanceCrux=false', '--fileNavigations=false', '--categoryPerformance=false', '--categoryMemory=false', '--categoryEmulation=false'];
-  return windows ? { command: 'cmd', args: ['/c', 'npx', ...args] } : { command: 'npx', args };
+const TOOL = { name: 'chrome-devtools-mcp', version: '1.17.0', integrity: 'sha512-ak40ip3Q5hp9U45Dta4nKM1rmG1PhKO66JoQvR1jCdfqK8m/HWPxEhXC9LZT4VVenAUkNjkfnYCjrisX53rHPg==', entry: 'out/Default/gen/src/bin/chrome-devtools-mcp.js' };
+const toolDir = () => join(HOME, 'tools', `${TOOL.name}-${TOOL.version}`);
+/** Lancé par son chemin complet : un paquet du même nom dans un projet n'est jamais pris à sa place. */
+export const browserServer = (): Server => ({ command: process.execPath, args: [join(toolDir(), 'node_modules', TOOL.name, TOOL.entry),
+  '--headless', '--isolated', '--usageStatistics=false', '--performanceCrux=false', '--fileNavigations=false', '--categoryPerformance=false', '--categoryMemory=false', '--categoryEmulation=false'] });
+/** Installé une fois dans le dossier d'orch, sans exécuter aucun script du paquet. */
+export async function installBrowser(): Promise<Server> {
+  const dir = toolDir();
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  // npm refuse le paquet si son contenu ne correspond pas à l'empreinte du fichier de verrouillage.
+  const url = `https://registry.npmjs.org/${TOOL.name}/-/${TOOL.name}-${TOOL.version}.tgz`, dependencies = { [TOOL.name]: TOOL.version };
+  writeJson(join(dir, 'package.json'), { name: 'orch-tools', version: '1.0.0', private: true, dependencies });
+  writeJson(join(dir, 'package-lock.json'), { name: 'orch-tools', version: '1.0.0', lockfileVersion: 3, requires: true, packages: {
+    '': { name: 'orch-tools', version: '1.0.0', dependencies }, [`node_modules/${TOOL.name}`]: { version: TOOL.version, resolved: url, integrity: TOOL.integrity } } });
+  await new Promise<void>((ok, fail) => {
+    let noise = '';
+    const child = spawn('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--registry=https://registry.npmjs.org/'], { cwd: dir, stdio: ['ignore', 'ignore', 'pipe'], timeout: INSTALL_MS });
+    child.stderr!.on('data', d => { noise = (noise + d).slice(-4000); });
+    child.on('error', fail).on('close', code => code === 0 ? ok() : fail(new Error(why(noise) ?? `npm: ${code}`)));
+  });
+  return browserServer();
 }
 /** Ajoute un serveur à mcp.json sans toucher au reste du fichier. */
 export function addServer(name: string, server: Server): void {
@@ -84,7 +102,7 @@ const INSTALL_MS = 10 * 60_000;
 const local = (s: Server, timeoutMs: number) => new Promise<number>((ok, fail) => {
   // Dans un fichier et non un tuyau : si orch se ferme, l'installation continue sans erreur d'écriture.
   const dir = mkdtempSync(join(tmpdir(), 'orch-mcp-')), log = openSync(join(dir, 'log'), 'a');
-  const child = spawn(s.command!, s.args ?? [], { env: { ...process.env, ...s.env }, stdio: ['pipe', 'pipe', log], detached: process.platform !== 'win32' });
+  const child = spawn(s.command!, s.args ?? [], { cwd: HOME, env: { ...process.env, ...s.env }, stdio: ['pipe', 'pipe', log], detached: process.platform !== 'win32' });
   closeSync(log);
   running.add(child);
   const noise = () => { try { return readFileSync(join(dir, 'log'), 'utf8').slice(-4000); } catch { return ''; } };

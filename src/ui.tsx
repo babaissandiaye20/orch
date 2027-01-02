@@ -4,7 +4,7 @@ import { ring } from './sound.js';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { Box, Static, Text, useApp, useInput } from 'ink';
-import { spawn } from 'cross-spawn';
+import { spawn } from './which.js';
 import { ADAPTERS } from './adapters.js';
 import { parseCommand, COMMANDS } from './commands.js';
 import { skillDirs } from './catalog.js';

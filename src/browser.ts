@@ -19,7 +19,7 @@ const windows = process.platform === 'win32';
 export function chrome(): string | undefined {
   const fixed = process.platform === 'darwin' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium']
     : windows ? [`${process.env.ProgramFiles}\\Google\\Chrome\\Application\\chrome.exe`, `${process.env['ProgramFiles(x86)']}\\Microsoft\\Edge\\Application\\msedge.exe`] : [];
-  return fixed.find(p => existsSync(p)) ?? ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'].map(which).find(Boolean);
+  return fixed.find(p => existsSync(p)) ?? ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'].map(c => which(c)).find(Boolean);
 }
 
 /** Quoi ouvrir : le serveur de développement du projet touché, sinon une page HTML simple. */

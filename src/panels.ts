@@ -15,7 +15,7 @@ import { installed, onPath, probe } from './runner.js';
 import { ADAPTERS } from './adapters.js';
 import { dismiss, join1, knownClis, newcomers } from './clis.js';
 import { mcpLines } from './doctor.js';
-import { addServer, BROWSER, browserServer, mcpPath, ownServers } from './mcp.js';
+import { addServer, BROWSER, installBrowser, mcpPath, ownServers } from './mcp.js';
 import { findUpdates, followsReleases, newer, SELF, version } from './updates.js';
 import { nodes, schedule } from './scheduler.js';
 import type { Env } from './session.js';
@@ -199,7 +199,7 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
     if (!lines) return;
     const own = ownServers(), browser = !(BROWSER in own) && Boolean(chrome());
     if (!lines.length && !browser) { screen.show(null); return screen.say(`${t().mcpNone}\n${mcpPath()}`); }
-    screen.show({ title: 'MCP', items: [...(browser ? [{ label: `+ ${t().addBrowser}`, hint: t().addBrowserHint, value: () => { addServer(BROWSER, browserServer()); screen.show(null); screen.say(t().browserAdded); } }] : []), ...lines.map(l => ({ label: `${l.ok ? '✓' : '✗'} ${l.name}`, hint: l.detail, value: () => {
+    screen.show({ title: 'MCP', items: [...(browser ? [{ label: `+ ${t().addBrowser}`, hint: t().addBrowserHint, value: () => { screen.show(null); screen.say(t().browserInstalling); void installBrowser().then(s => { addServer(BROWSER, s); screen.say(t().browserAdded); }, (e: Error) => screen.fail(e.message)); } }] : []), ...lines.map(l => ({ label: `${l.ok ? '✓' : '✗'} ${l.name}`, hint: l.detail, value: () => {
       if (l.name in own) { screen.show(null); return screen.say(t().mcpInFile(l.name, mcpPath())); }
       const on = env.config.mcp.includes(l.name);
       const set = (names: string[]) => { env.config.mcp = names; save(); screen.show(null); screen.say(t().saved); };

@@ -3,9 +3,9 @@
  * Un PDF est aussi converti en texte, car la plupart des modèles ne savent pas l'ouvrir.
  */
 import { execFile } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { sync as which } from './which.js';
@@ -14,14 +14,19 @@ const KINDS = 'pdf|png|jpe?g|webp|gif|docx|xlsx|pptx|csv';
 const MAX_BYTES = 100 * 1024 * 1024, MAX_DOCS = 10;
 const QUOTED = new RegExp(`(["'\`])((?:(?!\\1).)+\\.(?:${KINDS}))\\1`, 'giu'), BARE = new RegExp(`(?:\\\\.|[^\\s"'\`<>|])+\\.(?:${KINDS})(?![\\w/\\\\])`, 'giu');
 
+const ALLOWED = new RegExp(`\\.(?:${KINDS})$`, 'i');
+const under = (dir: string, path: string) => { const r = relative(dir, path); return !isAbsolute(r) && r !== '..' && !r.startsWith(`..${sep}`); };
+
 /** Chemins de documents qui existent vraiment, dans l'ordre où la demande les cite. */
 export function cited(text: string, cwd: string): string[] {
   const names = [...[...text.matchAll(QUOTED)].map(m => m[2]!), ...[...text.replace(QUOTED, ' ').matchAll(BARE)].flatMap(m => [m[0], m[0].replace(/\\(.)/g, '$1')])];
   const found = new Set<string>();
   for (const name of names) try {
     const plain = name.replace(/^[(@[]+/, ''), path = /^file:\/\//i.test(plain) ? fileURLToPath(plain) : /^~[\\/]/.test(plain) ? join(homedir(), plain.slice(2)) : plain;
-    const full = isAbsolute(path) ? path : resolve(cwd, path), s = statSync(full);
-    if (s.isFile() && s.size <= MAX_BYTES) found.add(full);
+    const full = isAbsolute(path) ? path : resolve(cwd, path), real = realpathSync.native(full), s = statSync(real);
+    // Un lien du projet nommé « a.pdf » peut désigner une clé privée : c'est le vrai fichier qui compte.
+    if (!ALLOWED.test(real) || (under(cwd, full) && !under(realpathSync.native(cwd), real))) continue;
+    if (s.isFile() && s.size <= MAX_BYTES) found.add(real);
   } catch { /* pas un fichier d'ici */ }
   return [...found].slice(0, MAX_DOCS);
 }
@@ -52,7 +57,7 @@ export async function readDocuments(text: string, cwd: string, reader = pdfReade
     const out = dir && join(dir, `${i + 1}-${basename(pdf)}.txt`);
     try {
       if (!out) throw new Error('no reader');
-      await promisify(execFile)(reader!, ['-layout', '-enc', 'UTF-8', pdf, out], { timeout: 30_000, windowsHide: true });
+      await promisify(execFile)(reader!, ['-layout', '-enc', 'UTF-8', pdf, out], { cwd: dir!, timeout: 30_000, windowsHide: true });
       chmodSync(out, 0o600);
       if (!readFileSync(out, 'utf8').trim()) throw new Error('no text'); // scan : des images, pas de texte
       lines[i] = `- ${pdf}\n  its text, already extracted: ${out}`;

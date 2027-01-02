@@ -74,10 +74,13 @@ const kiro: Live = {
     let id = 0;
     const waiting = new Map<number, { ok(r: any): void; fail(e: Error): void }>();
     const call = (method: string, params: object) => new Promise<any>((ok, fail) => { waiting.set(++id, { ok, fail }); send({ jsonrpc: '2.0', id, method, params }); });
+    let arrived = () => {};
+    const connected = new Promise<void>(done => { arrived = done; setTimeout(done, 30_000).unref(); });
     const notes: string[] = []; // remarques données avec un refus : le protocole n'a pas de champ pour elles
     void (async () => {
       await call('initialize', { protocolVersion: 1, clientCapabilities: {}, clientInfo: { name: 'orch', version: '0.1.0' } });
       const { sessionId } = await call('session/new', { cwd, mcpServers: forAcp(servers) });
+      if (Object.keys(servers).length) await connected; // sinon l'agent commence sans ces outils
       if (model !== 'default') await call('session/set_config_option', { sessionId, configId: 'model', value: model });
       let text = prompt;
       for (;;) {
@@ -89,6 +92,7 @@ const kiro: Live = {
     })().then(() => emit({ type: 'runFinished', data: { status: 'success', finalTextTruncated: true } }),
       (e: Error) => emit({ type: 'runFinished', data: { status: 'error', error: e.message } })).finally(end);
     return d => {
+      if (d.method === '_kiro/mcp/status') { const list = d.params?.servers ?? []; if (list.length && list.every((s: any) => s.status !== 'connecting')) arrived(); return null; }
       if (d.method === 'session/update') return { type: 'sessionUpdate', data: d.params };
       if (d.method === 'session/request_permission') {
         const { toolCall, options = [], _meta } = d.params, consent = _meta?.kiro?.consent ?? {}, resource: string | undefined = consent.resource;
@@ -100,7 +104,7 @@ const kiro: Live = {
         const path = resource && !/[*?]/.test(resource) ? resolve(cwd, resource) : undefined;
         const files = path && !path.split(sep).includes('node_modules');
         // Écrire dans la copie, lire le projet et les skills : c'est déjà le contrat de l'agent.
-        if (files && (consent.capability === 'fs_write' && inside(cwd, path) || consent.capability === 'fs_read' && [cwd, ...mode.readable ?? [], ...mode.documents ?? []].some(dir => inside(dir, path)))) { reply(true); return null; }
+        if (files && (consent.capability === 'fs_write' && inside(cwd, path) || consent.capability === 'fs_read' && ([cwd, ...mode.readable ?? []].some(dir => inside(dir, path)) || mode.documents?.includes(real(path) ?? '')))) { reply(true); return null; }
         const rule = resource ? `kiro ${consent.capability}: ${resource}` : undefined;
         if (rule && mode.rules?.has(rule)) { reply(true); return null; }
         void ask({ tool: consent.capability ?? toolCall?.title ?? 'tool', detail: _meta?.kiro?.command ?? resource ?? toolCall?.title ?? JSON.stringify(d.params), rules: rule ? [rule] : [] })

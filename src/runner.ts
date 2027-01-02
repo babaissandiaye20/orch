@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { spawn } from 'cross-spawn';
+import { spawn, sync as which } from './which.js';
 import { ADAPTERS, type Mode } from './adapters.js';
 import { activePauses, isPaused, pause } from './config.js';
 import { t } from './i18n.js';
@@ -49,7 +49,7 @@ const SILENCE = { start: 3 * 60_000, work: 10 * 60_000 };
 export const running = new Set<ChildProcess>();
 export function kill(child: ChildProcess, signal: NodeJS.Signals): void {
   if (!child.pid) return;
-  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
+  if (process.platform === 'win32') spawnSync(`${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\taskkill.exe`, ['/pid', String(child.pid), '/T', '/F']);
   else try { process.kill(-child.pid, signal); } catch { /* déjà terminé */ }
 }
 // Les agents ont leur propre groupe de processus : sans ceci, ils survivraient à orch.
@@ -219,5 +219,5 @@ export async function probe(route: Route, start: Launch = launch): Promise<{ ok:
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 
-export const onPath = (command: string): boolean => spawnSync(process.platform === 'win32' ? 'where' : 'which', [command], { stdio: 'ignore' }).status === 0;
+export const onPath = (command: string): boolean => which(command) !== undefined;
 export const installed = (cli: Cli): boolean => onPath(ADAPTERS[cli]?.command ?? cli);

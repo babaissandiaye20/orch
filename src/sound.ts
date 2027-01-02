@@ -1,5 +1,5 @@
 /** Son quand un agent attend une réponse : le fichier choisi par l'utilisateur (config « sound »), sinon le bip du terminal. */
-import { spawn } from 'cross-spawn';
+import { spawn } from './which.js';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 

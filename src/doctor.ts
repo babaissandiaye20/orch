@@ -1,4 +1,5 @@
 /** /doctor : tout ce dont orch a besoin, vérifié pour de vrai et sans tokens ; chaque problème dit quoi faire. */
+import { GIT } from './which.js';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, statfsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -72,7 +73,7 @@ export async function doctor({ config, available, catalog, dirs, cwd }: { config
   for (const u of updates) { const line = clis.find(l => l.name === u.cli); if (line) Object.assign(line, { ok: line.ok && null, detail: `${line.detail} → ${u.to}`, fix: line.fix ?? '/update' }); }
   const spare = knownClis().filter(c => !config.enabled.includes(c) && installed(c));
   const memory = process.availableMemory() / 2 ** 30, disk = statfsSync(homedir()), room = disk.bavail * disk.bsize / 2 ** 30;
-  const git = spawnSync('git', ['--version'], { encoding: 'utf8' }).stdout?.trim(), browser = chrome();
+  const git = spawnSync(GIT, ['--version'], { encoding: 'utf8' }).stdout?.trim(), browser = chrome();
   const kept = safe(() => readdirSync(join(HOME, 'patches')).length, 0), skills = catalog.list(dirs).length;
   const inRepo = repository(cwd) !== null, shadowed = !inRepo && protectable(cwd);
   return { updates, sections: [

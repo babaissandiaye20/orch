@@ -2,6 +2,7 @@
  * Un dossier sans git est protégé comme les autres : orch tient son propre dépôt à côté, dans ~/.config/orch/shadow.
  * Rien n'est créé dans le dossier de l'utilisateur, et un vrai « git init » prend le relais dès qu'il existe.
  */
+import { GIT } from './which.js';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -60,8 +61,8 @@ export function gitEnv(dir: string): Record<string, string> {
   const store = shadow(dir);
   if (!existsSync(join(store, 'HEAD'))) {
     mkdirSync(dirname(store), { recursive: true, mode: 0o700 });
-    execFileSync('git', ['init', '--quiet', '--bare', store], { stdio: 'ignore' });
-    execFileSync('git', ['--git-dir', store, 'config', 'core.bare', 'false'], { stdio: 'ignore' });
+    execFileSync(GIT, ['init', '--quiet', '--bare', store], { stdio: 'ignore' });
+    execFileSync(GIT, ['--git-dir', store, 'config', 'core.bare', 'false'], { stdio: 'ignore' });
     mkdirSync(join(store, 'info'), { recursive: true });
     writeFileSync(join(store, 'info', 'exclude'), `${EXCLUDED.join('\n')}\n`);
   }

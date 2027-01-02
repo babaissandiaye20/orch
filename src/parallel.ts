@@ -1,4 +1,5 @@
 /** Travail à plusieurs : découpage, une copie git par agent, puis réunion des changements. */
+import { GIT } from './which.js';
 import { execFile, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir, uptime } from 'node:os';
@@ -9,7 +10,7 @@ import { gitEnv } from './repo.js';
 
 const exec = promisify(execFile);
 const git = async (cwd: string, ...args: string[]) =>
-  (await exec('git', args, { cwd, env: { ...process.env, ...gitEnv(cwd) }, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' })).stdout;
+  (await exec(GIT, args, { cwd, env: { ...process.env, ...gitEnv(cwd) }, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' })).stdout;
 
 /** node_modules est un lien dans les copies : il ne doit jamais entrer dans un changement. */
 const ALL = ['--', ':/', ':(top,exclude,glob)**/node_modules'];
@@ -81,7 +82,7 @@ export async function snapshot(cwd: string): Promise<string | null> {
   try {
     const root = (await git(cwd, 'rev-parse', '--show-toplevel')).trim();
     const env = { ...process.env, ...gitEnv(cwd), GIT_INDEX_FILE: join(dir, 'index') };
-    const run = async (...args: string[]) => (await exec('git', args, { cwd: root, env, maxBuffer: 64 * 1024 * 1024 })).stdout.trim();
+    const run = async (...args: string[]) => (await exec(GIT, args, { cwd: root, env, maxBuffer: 64 * 1024 * 1024 })).stdout.trim();
     await run('read-tree', 'HEAD').catch(() => {}); // dépôt sans commit
     await run('add', '-A', ...ALL);
     return await run('write-tree');
@@ -111,7 +112,7 @@ export async function changesBetween(cwd: string, before: string | null, after: 
 // Un outil de l'agent peut réécrire un journal juste après la suppression : second passage à la sortie.
 const leftovers = new Set<string>(), open = new Map<string, string>(); // copie encore ouverte → dépôt
 process.on('exit', () => {
-  for (const [tree, root] of open) { unlink(tree); spawnSync('git', ['worktree', 'remove', '--force', tree], { cwd: root, env: { ...process.env, ...gitEnv(root) }, stdio: 'ignore' }); }
+  for (const [tree, root] of open) { unlink(tree); spawnSync(GIT, ['worktree', 'remove', '--force', tree], { cwd: root, env: { ...process.env, ...gitEnv(root) }, stdio: 'ignore' }); }
   leftovers.forEach(dir => rmSync(dir, { recursive: true, force: true }));
 });
 

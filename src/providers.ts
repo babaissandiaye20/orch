@@ -1,5 +1,5 @@
 /** Providers (OpenRouter, Groq…) : leurs modèles travaillent à travers OpenCode, qui leur donne les outils. */
-import { spawn } from 'cross-spawn';
+import { spawn } from './which.js';
 import { join } from 'node:path';
 import { HOME, readJson, writeJson } from './config.js';
 import type { Ask, Question } from './jev.js';

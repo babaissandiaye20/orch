@@ -2,7 +2,7 @@
  * Battement de cœur, comme le kubelet d'un nœud Kubernetes : qui répond, et avec quels modèles ?
  * Une IA en forme est vérifiée sans tokens (connexion, liste des modèles) ; une IA en pause reçoit une vraie question.
  */
-import { spawn } from 'cross-spawn';
+import { spawn } from './which.js';
 import { ADAPTERS } from './adapters.js';
 import { activePauses, lift, pause, type Config } from './config.js';
 import { fetchModels, keepFree } from './models.js';

@@ -1,12 +1,13 @@
 import './setup.js';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, isAbsolute, join } from 'node:path';
 import test from 'node:test';
 import { ADAPTERS } from '../src/adapters.js';
 import { cited, pdfReader, readDocuments } from '../src/documents.js';
 import { addServer, BROWSER, browserServer, mcpPath, ownServers } from '../src/mcp.js';
+import { sync as which } from '../src/which.js';
 
 /** PDF d'une page, avec ou sans texte. */
 function pdf(path: string, words: string): string {
@@ -54,11 +55,25 @@ test('Claude lit le document nommé, et rien de plus', () => {
   assert.doesNotMatch(rules(['/home/x/*.pdf']), /\*\.pdf/);
 });
 
-test('navigateur : ajouté à mcp.json sans toucher aux autres serveurs ; Windows passe par cmd', () => {
+test('navigateur : ajouté à mcp.json sans toucher aux autres serveurs, lancé par un chemin complet', () => {
   addServer('autre', { command: 'x' });
-  addServer(BROWSER, browserServer(false));
+  addServer(BROWSER, browserServer());
   assert.deepEqual(Object.keys(ownServers()).sort(), ['autre', BROWSER]);
   assert.ok(existsSync(mcpPath()));
-  assert.equal(browserServer(false).command, 'npx');
-  assert.deepEqual([browserServer(true).command, ...browserServer(true).args!.slice(0, 2)], ['cmd', '/c', 'npx']);
+  assert.ok(isAbsolute(browserServer().command!) && isAbsolute(browserServer().args![0]!));
+});
+
+test('un lien « a.pdf » vers un fichier secret ou hors du projet n’ouvre rien', { skip: process.platform === 'win32' }, () => {
+  const d = place(), dehors = place(), vrai = pdf(join(dehors, 'prive.pdf'), 'x');
+  writeFileSync(join(dehors, 'id_rsa'), 'clé');
+  symlinkSync(join(dehors, 'id_rsa'), join(d, 'cle.pdf')); symlinkSync(vrai, join(d, 'lien.pdf'));
+  assert.deepEqual(cited('cle.pdf lien.pdf', d), []);
+  assert.deepEqual(cited(vrai, d), [vrai]);
+});
+
+test('un programme posé dans le projet n’est jamais pris à la place du vrai', () => {
+  const projet = place(), vrai = place(), name = process.platform === 'win32' ? 'outil.cmd' : 'outil';
+  for (const d of [projet, vrai]) { writeFileSync(join(d, name), ''); chmodSync(join(d, name), 0o755); }
+  assert.equal(which('outil', { path: ['', '.', vrai].join(delimiter), cwd: projet })?.toLowerCase(), join(vrai, name).toLowerCase());
+  assert.equal(which('outil', { path: ['', '.'].join(delimiter), cwd: projet }), undefined);
 });

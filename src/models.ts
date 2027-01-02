@@ -1,4 +1,4 @@
-import { spawn } from 'cross-spawn';
+import { spawn } from './which.js';
 import { join } from 'node:path';
 import { ADAPTERS } from './adapters.js';
 import { HOME, readJson, writeJson } from './config.js';
