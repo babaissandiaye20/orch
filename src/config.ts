@@ -99,7 +99,7 @@ export const saveConfig = (config: Config) => writeJson(configPath(), config);
 
 /** Projets confidentiels, dans leur propre fichier relu à chaque fois : un autre enregistrement de la configuration ne peut pas les effacer. */
 const privatePath = () => join(HOME, 'private.json');
-const realOrSame = (dir: string) => { try { return realpathSync(dir); } catch { return dir; } };
+const realOrSame = (dir: string) => { try { return realpathSync.native(dir); } catch { return dir; } };
 const privateList = () => { const l = readJson<unknown>(privatePath(), []); return Array.isArray(l) ? l.filter((p): p is string => typeof p === 'string') : []; };
 /** Un projet confidentiel l'est aussi pour ses sous-dossiers. */
 export function isPrivate(config: Config, dir: string): boolean {

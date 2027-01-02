@@ -8,6 +8,8 @@ export interface Mode {
   auto: boolean;
   /** Dossiers des skills à lire, souvent hors du projet. */
   readable?: string[];
+  /** Fichiers précis, nommés par l'utilisateur, lisibles sans demander. */
+  documents?: string[];
   /** Simple question : sans outils, sans plugins ni réglages de l'utilisateur, donc bien moins de tokens. */
   light?: boolean;
   /** Permissions déjà données par l'utilisateur pendant cette session. */
@@ -46,15 +48,18 @@ export function describeTool(name: string, input: unknown): string {
 
 /** Compiler et tester sans demander : un agent qui ne peut pas vérifier son travail ne peut pas le finir. */
 const TESTS = ['node --test', 'npm test', 'npm run test', 'npm run build', 'npm run lint', 'npm run typecheck', 'npx tsc', 'mvn compile', 'mvn test-compile', './mvnw compile', './mvnw test-compile', 'pytest', 'python3 -m pytest', 'go build', 'go test', 'go vet', 'cargo check', 'cargo test'];
+const rulePath = (path: string) => `/${path.replace(/^([A-Za-z]):/, '/$1').replace(/\\/g, '/')}`;
+/** Un nom avec un caractère spécial des règles ouvrirait d'autres fichiers : la question sera posée. */
+const plainName = (path: string) => !/[*?[\]{}(),!]/.test(path);
 const allow = (rules: string[]) => rules.length ? ['--allowedTools', rules.join(',')] : [];
 
 export const ADAPTERS: Record<Cli, Adapter> = {
   claude: {
     stdin: true,
-    args: (model, { readonly, auto, readable = [], light, rules }) => ['-p', '--output-format', 'stream-json', '--verbose',
+    args: (model, { readonly, auto, readable = [], documents = [], light, rules }) => ['-p', '--output-format', 'stream-json', '--verbose',
       ...(light ? ['--tools', '', '--setting-sources', '', '--strict-mcp-config', '--disable-slash-commands', '--no-session-persistence'] : []),
       // Lecture seule de ces dossiers ; « // » = chemin absolu dans les règles de Claude Code.
-      ...(light ? [] : allow([...readable.map(d => `Read(/${d.replace(/^([A-Za-z]):/, '/$1').replace(/\\/g, '/')}/**)`), ...(readonly || auto ? [] : [...TESTS.map(c => `Bash(${c}:*)`), ...[...rules ?? []].filter(r => !r.startsWith('kiro ') && !r.includes(','))])])),
+      ...(light ? [] : allow([...readable.map(d => `Read(${rulePath(d)}/**)`), ...documents.filter(plainName).map(f => `Read(${rulePath(f)})`), ...(readonly || auto ? [] : [...TESTS.map(c => `Bash(${c}:*)`), ...[...rules ?? []].filter(r => !r.startsWith('kiro ') && !r.includes(','))])])),
       '--permission-mode', readonly ? 'plan' : auto ? 'auto' : 'acceptEdits',
       ...(model === 'default' ? [] : ['--model', model])],
     parse(d) {

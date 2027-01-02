@@ -45,3 +45,17 @@ test('cases à cocher : Échap prévient le panneau (au démarrage = « aucune �
   assert.equal(closed, 1);
   ui.unmount();
 });
+
+test('question d’un agent : « oui à tout » passe en auto, et n’est jamais le premier choix', async () => {
+  const { Permit } = await import('../src/views.js');
+  let auto = 0, replies = 0;
+  const ui = render(<Permit question={{ tool: 'Bash', detail: 'npm ci', rules: [], by: 'claude', title: 'x' }} more={0} active onReply={() => { replies++; }} onAuto={() => { auto++; }} />);
+  await tick();
+  assert.match(ui.lastFrame() ?? '', /❯ 1\. Yes\s/);
+  ui.stdin.write('\u001B[A'); // le dernier choix
+  await new Promise(r => setTimeout(r, 700));
+  ui.stdin.write('\r');
+  await tick();
+  assert.deepEqual([auto, replies], [1, 0]);
+  ui.unmount();
+});

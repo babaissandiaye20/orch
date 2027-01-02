@@ -123,7 +123,7 @@ export class Catalog {
         for (const entry of entries) {
           try {
             // Un même skill est souvent lié dans plusieurs CLI : le vrai chemin évite les doublons.
-            const path = realpathSync(join(dir, entry, 'SKILL.md'));
+            const path = realpathSync.native(join(dir, entry, 'SKILL.md'));
             place.run(dir, path);
             if (seen.has(path)) continue;
             const { mtimeMs } = statSync(path);

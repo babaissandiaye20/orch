@@ -1,7 +1,7 @@
 /** Déroule une demande : interpréter, router, lancer un ou plusieurs agents, réunir, relire. */
 import { scoreFor } from './scores.js';
 import { existsSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { ADAPTERS } from './adapters.js';
 import { look as openPage, PHOTOS } from './browser.js';
 import type { Catalog } from './catalog.js';
@@ -18,6 +18,7 @@ import { unfinished, changesBetween, isolate, parsePlan, parseRemaining, project
 import { providerModels } from './providers.js';
 import { localCheck } from './localmodel.js';
 import { freeNode, key, nodes, schedule, type Choice, type Ranked } from './scheduler.js';
+import { readDocuments, type Documents } from './documents.js';
 import type { Permission, Reply } from './live.js';
 import type { Network } from './resilience.js';
 import { launch, runWithFallback, type Launch } from './runner.js';
@@ -49,7 +50,7 @@ export const MODES = ['ask', 'edits', 'plan', 'auto'] as const;
 export type WorkMode = (typeof MODES)[number];
 export interface Change { files: string[]; diff: string; test?: { command: string; run(): Promise<Check> } }
 export type Answer = 'accept' | 'refuse' | { fix: string };
-export interface Options extends Choice { role?: Role; level?: Level; mode?: WorkMode; noVerify?: boolean; /** Montrer la décision sans rien lancer. */ why?: boolean; single?: boolean;
+export interface Options extends Choice { role?: Role; level?: Level; mode?: WorkMode; noVerify?: boolean; /** Montrer la décision sans rien lancer. */ why?: boolean; /** Mots de l'utilisateur lui-même : eux seuls donnent accès à un document. */ said?: string; single?: boolean;
   /** Étape d'équipe : le partage est déjà décidé, chaque rôle écrit son document. */ team?: { idea: string; now: Member[]; all: Member[]; inputs(m: Member): Member[] } }
 export interface Hooks { onAgents(agents: AgentView[]): void; onNote(text: string): void; approve(change: Change): Promise<Answer>;
   /** Un agent demande une permission ; absent = refusé. */
@@ -104,6 +105,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
   };
 
   const rules = env.rules ??= new Set<string>();
+  let docs: Documents | undefined;
   const running = new Map<string, number>(); // agents au travail, par CLI
   /** Difficulté de la demande en cours, notée sur chaque essai. */
   const level: { now?: Level } = {};
@@ -135,7 +137,7 @@ export async function runRequest(task: string, history: Turn[], options: Options
           if (!agent.endedAt) update(agent, { activity });
           return r;
         } }),
-        cwd, readonly, auto, readable: [...skills.map(s => dirname(s.path)), ...(cwd === env.cwd ? [] : [env.cwd]), ...(role === 'review' ? [PHOTOS] : [])], signal, timeoutMs: config.timeoutMinutes * 60_000,
+        cwd, readonly, auto, readable: [...skills.map(s => dirname(s.path)), ...(cwd === env.cwd ? [] : [env.cwd]), ...(role === 'review' ? [PHOTOS] : []), ...(docs?.dir ? [docs.dir] : [])], documents: docs?.files ?? [], signal, timeoutMs: config.timeoutMinutes * 60_000,
         onRoute: r => { hold(r.cli); update(agent, { route: r, status: 'working', activity: t().starting }); },
         onResult: (r, ok, limited) => {
           if (limited) return;
@@ -239,7 +241,9 @@ export async function runRequest(task: string, history: Turn[], options: Options
   const stage = before ? await isolate(env.cwd, before) : undefined;
   if (stage) cwd = stage.cwd;
   if (stage) for (const patch of await unfinished(env.cwd)) hooks.onNote(t().foundUnfinished(patch));
-  const map = await projectMap(cwd);
+  docs = await readDocuments(options.said ?? '', env.cwd);
+  if (docs.unread.length) hooks.onNote(t().pdfUnread(docs.unread.map(f => basename(f)).join(', ')));
+  const map = [await projectMap(cwd), docs.prompt].filter(Boolean).join('\n\n');
   const brief = (text: string, skills: Skill[]) => buildPrompt(`${planning ? `${PLAN}\n\n` : ''}${text}${subject ? `\nThis continues an earlier request: ${subject}` : ''}`, skills, history, cwd, stage && env.cwd, map);
   const alone = async (): Promise<Outcome> => {
     announce(decision, routes);
@@ -549,6 +553,7 @@ Full request, to understand the goal: ${task}${readonly || team ? '' : `\n\n${RE
     else if (!stage && !readonly) hooks.onNote(t().leftAsIs);
     throw e;
   } finally {
+    docs?.close();
     // Les vues des agents restent consultables après la disparition de la copie.
     if (stage) {
       for (const a of agents) if (a.diff) { const last = await a.diff().catch(() => ''); a.diff = async () => last; }

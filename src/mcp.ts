@@ -9,7 +9,7 @@ import { closeSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { HOME, loadConfig, readJson, type Config } from './config.js';
+import { HOME, loadConfig, readJson, writeJson, type Config } from './config.js';
 import { t } from './i18n.js';
 import { kill, running } from './runner.js';
 import type { Cli } from './types.js';
@@ -42,6 +42,19 @@ const pairs = (o: Record<string, string> = {}) => Object.entries(o).map(([name, 
 export const forAcp = (servers: Servers) => Object.entries(servers).map(([name, s]) => s.command
   ? { name, command: s.command, args: s.args ?? [], env: pairs(s.env) }
   : { type: s.type === 'sse' ? 'sse' : 'http', name, url: s.url, headers: pairs(s.headers) });
+
+/** Vrai navigateur pour toutes les IA (pages, clics, formulaires, captures), ajouté seulement si l'utilisateur le choisit dans /mcp.
+ *  Profil vide et jetable : ni ses mots de passe ni ses sessions. Version fixée : rien ne change sans une mise à jour d'orch. */
+export const BROWSER = 'browser';
+export function browserServer(windows = process.platform === 'win32'): Server {
+  const args = ['-y', 'chrome-devtools-mcp@1.17.0', '--headless', '--isolated', '--usageStatistics=false', '--performanceCrux=false', '--fileNavigations=false', '--categoryPerformance=false', '--categoryMemory=false', '--categoryEmulation=false'];
+  return windows ? { command: 'cmd', args: ['/c', 'npx', ...args] } : { command: 'npx', args };
+}
+/** Ajoute un serveur à mcp.json sans toucher au reste du fichier. */
+export function addServer(name: string, server: Server): void {
+  const file = readJson<{ mcpServers?: Servers }>(mcpPath(), {});
+  writeJson(mcpPath(), { ...file, mcpServers: { ...file.mcpServers, [name]: server } });
+}
 
 export interface Health { ok: boolean; tools: number; error: string; ms: number }
 const HELLO = { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'orch', version: '0.1.0' } };

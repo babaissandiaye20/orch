@@ -33,9 +33,9 @@ export function protectable(dir: string): boolean {
 }
 function fits(dir: string): boolean {
   let real: string;
-  try { real = realpathSync(dir); } catch { return false; }
+  try { real = realpathSync.native(dir); } catch { return false; }
   const inside = (parent: string, child: string) => child === parent || child.startsWith(parent.endsWith(sep) ? parent : parent + sep);
-  if (real === parse(real).root || real === realpathSync(tmpdir()) || inside(real, realpathSync(homedir())) || inside(real, HOME) || inside(HOME, real)) return false;
+  if (real === parse(real).root || real === realpathSync.native(tmpdir()) || inside(real, realpathSync.native(homedir())) || inside(real, HOME) || inside(HOME, real)) return false;
   let files = 0, bytes = 0;
   const folders = [real];
   while (folders.length) {
@@ -52,7 +52,7 @@ function fits(dir: string): boolean {
   return true;
 }
 
-const shadow = (dir: string) => join(HOME, 'shadow', `${createHash('sha256').update(realpathSync(dir)).digest('hex').slice(0, 16)}.git`);
+const shadow = (dir: string) => join(HOME, 'shadow', `${createHash('sha256').update(realpathSync.native(dir)).digest('hex').slice(0, 16)}.git`);
 
 /** Variables à donner à git pour travailler dans ce dossier ; vide dans un vrai dépôt. */
 export function gitEnv(dir: string): Record<string, string> {
@@ -65,7 +65,7 @@ export function gitEnv(dir: string): Record<string, string> {
     mkdirSync(join(store, 'info'), { recursive: true });
     writeFileSync(join(store, 'info', 'exclude'), `${EXCLUDED.join('\n')}\n`);
   }
-  return { GIT_DIR: store, GIT_WORK_TREE: realpathSync(dir) };
+  return { GIT_DIR: store, GIT_WORK_TREE: realpathSync.native(dir) };
 }
 
 /** Oublie les copies gardées pour ce dossier ; ses fichiers ne sont pas touchés. */

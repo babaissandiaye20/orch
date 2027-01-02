@@ -23,7 +23,7 @@ export async function runGoal(goal: string, history: () => Turn[], options: () =
   let tasks = resumed, task = open.length ? nextTask(goal, open) : goal, seen = '', idle = 0;
   if (!options().why) hooks.onTasks?.(tasks, false);
   for (let round = 1; ; round++) {
-    const current = options(), outcome = await run(task, history(), current, env, signal, hooks), steps = outcome.next ?? [];
+    const current = { ...options(), said: options().said ?? goal }, outcome = await run(task, history(), current, env, signal, hooks), steps = outcome.next ?? [];
     hooks.onRound(task, outcome);
     if (current.why) return;
     // Absente de la nouvelle liste = faite, sauf si le tour a été refusé.

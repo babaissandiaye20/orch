@@ -4,6 +4,7 @@ import { existsSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, sep } from 'node:path';
 import { skillDirs } from './catalog.js';
+import { chrome } from './browser.js';
 import { saveConfig, unpause } from './config.js';
 import { LANGUAGES, setLanguage, t, type Language } from './i18n.js';
 import type { MenuItem, Checks } from './input.js';
@@ -14,7 +15,7 @@ import { installed, onPath, probe } from './runner.js';
 import { ADAPTERS } from './adapters.js';
 import { dismiss, join1, knownClis, newcomers } from './clis.js';
 import { mcpLines } from './doctor.js';
-import { mcpPath, ownServers } from './mcp.js';
+import { addServer, BROWSER, browserServer, mcpPath, ownServers } from './mcp.js';
 import { findUpdates, followsReleases, newer, SELF, version } from './updates.js';
 import { nodes, schedule } from './scheduler.js';
 import type { Env } from './session.js';
@@ -61,7 +62,7 @@ export function favourites(env: Env, id: string, store: Record<string, RatedMode
 
 
 /** Même dossier, même nom : les liens symboliques sont suivis quand le dossier existe encore. */
-const place = (dir: string) => { try { return dir && realpathSync(dir); } catch { return dir; } };
+const place = (dir: string) => { try { return dir && realpathSync.native(dir); } catch { return dir; } };
 
 export function panels(env: Env, journal: Journal, screen: Screen) {
   const save = () => saveConfig(env.config);
@@ -196,15 +197,15 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
   async function mcp(): Promise<void> {
     const lines = await wait('MCP', t().mcpTesting, mcpLines(env.config));
     if (!lines) return;
-    if (!lines.length) { screen.show(null); return screen.say(`${t().mcpNone}\n${mcpPath()}`); }
-    const own = ownServers();
-    screen.show({ title: 'MCP', items: lines.map(l => ({ label: `${l.ok ? '✓' : '✗'} ${l.name}`, hint: l.detail, value: () => {
+    const own = ownServers(), browser = !(BROWSER in own) && Boolean(chrome());
+    if (!lines.length && !browser) { screen.show(null); return screen.say(`${t().mcpNone}\n${mcpPath()}`); }
+    screen.show({ title: 'MCP', items: [...(browser ? [{ label: `+ ${t().addBrowser}`, hint: t().addBrowserHint, value: () => { addServer(BROWSER, browserServer()); screen.show(null); screen.say(t().browserAdded); } }] : []), ...lines.map(l => ({ label: `${l.ok ? '✓' : '✗'} ${l.name}`, hint: l.detail, value: () => {
       if (l.name in own) { screen.show(null); return screen.say(t().mcpInFile(l.name, mcpPath())); }
       const on = env.config.mcp.includes(l.name);
       const set = (names: string[]) => { env.config.mcp = names; save(); screen.show(null); screen.say(t().saved); };
       const rest = env.config.mcp.filter(n => n !== l.name);
       screen.show({ title: l.name, items: on ? [{ label: t().mcpUnshare, value: () => set(rest) }] : [{ label: t().mcpShare, hint: t().mcpShareHint, value: () => set([...rest, l.name]) }] });
-    } })) });
+    } }))] });
   }
 
   /** Mises à jour : la CLI fait la sienne dans le terminal, sous les yeux de l'utilisateur. */
@@ -301,7 +302,7 @@ export function panels(env: Env, journal: Journal, screen: Screen) {
     const places = [...listSessions(env.available).sessions.map(s => ({ dir: s.cwd, at: s.at })), ...journal.folders()];
     const found = new Map<string, number>();
     for (const { dir, at } of places.sort((a, b) => b.at - a.at)) {
-      const real = dir && existsSync(dir) ? realpathSync(dir) : null, root = real && (repository(real) ?? real);
+      const real = dir && existsSync(dir) ? realpathSync.native(dir) : null, root = real && (repository(real) ?? real);
       if (root && root !== homedir() && !found.has(root)) found.set(root, at);
     }
     if (!found.size) { if (!start) screen.fail(t().noProject); return false; }

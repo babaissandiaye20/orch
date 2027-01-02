@@ -33,7 +33,7 @@ const within = (dir: string, path: string) => { const r = relative(dir, path); r
 export function real(path: string): string | null {
   let at = path, rest: string[] = [];
   for (;;) {
-    try { return join(realpathSync(at), ...rest); } catch (e) {
+    try { return join(realpathSync.native(at), ...rest); } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'ENOENT') return null;
       try { lstatSync(at); return null; } catch { /* absent : on remonte */ } // présent mais irrésolu = lien cassé
       const up = dirname(at);
@@ -100,7 +100,7 @@ const kiro: Live = {
         const path = resource && !/[*?]/.test(resource) ? resolve(cwd, resource) : undefined;
         const files = path && !path.split(sep).includes('node_modules');
         // Écrire dans la copie, lire le projet et les skills : c'est déjà le contrat de l'agent.
-        if (files && (consent.capability === 'fs_write' && inside(cwd, path) || consent.capability === 'fs_read' && [cwd, ...mode.readable ?? []].some(dir => inside(dir, path)))) { reply(true); return null; }
+        if (files && (consent.capability === 'fs_write' && inside(cwd, path) || consent.capability === 'fs_read' && [cwd, ...mode.readable ?? [], ...mode.documents ?? []].some(dir => inside(dir, path)))) { reply(true); return null; }
         const rule = resource ? `kiro ${consent.capability}: ${resource}` : undefined;
         if (rule && mode.rules?.has(rule)) { reply(true); return null; }
         void ask({ tool: consent.capability ?? toolCall?.title ?? 'tool', detail: _meta?.kiro?.command ?? resource ?? toolCall?.title ?? JSON.stringify(d.params), rules: rule ? [rule] : [] })

@@ -148,7 +148,7 @@ export function Review({ change, onAnswer, onAcceptAll }: { change: Change; onAn
 
 export interface Question extends Permission { by: string; title: string }
 /** Un agent attend. Une phrase en cours de frappe, terminée par Entrée, ne doit jamais valoir accord. */
-export function Permit({ question, more, active, onReply }: { question: Question; more: number; active: boolean; onReply(r: Reply): void }) {
+export function Permit({ question, more, active, onReply, onAuto }: { question: Question; more: number; active: boolean; onReply(r: Reply): void; /** Passer en mode auto : cette question et les suivantes sont acceptées. */ onAuto?(): void }) {
   const stdout = useStdout().stdout as NodeJS.WriteStream;
   const [index, setIndex] = useState(0);
   const [telling, setTelling] = useState(false);
@@ -159,6 +159,7 @@ export function Permit({ question, more, active, onReply }: { question: Question
     ...(question.rules.length ? [{ label: t().yesAlways(question.rules.map(r => wrap([{ text: r }], 200)[0]!.text).join(', ')), run: () => onReply({ allow: true, remember: true }) }] : []),
     { label: t().no, run: () => onReply({ allow: false }) },
     { label: t().noTell, run: () => setTelling(true) },
+    ...(onAuto ? [{ label: t().yesAuto, run: onAuto }] : []),
   ];
   useInput((input, key) => {
     if (key.upArrow) setIndex(i => (i - 1 + items.length) % items.length);

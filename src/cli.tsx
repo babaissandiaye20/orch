@@ -195,7 +195,7 @@ async function main(): Promise<number> {
     await runHooks('done', cwd, cwd, controller.signal, { ORCH_TASK: task });
     return build ? 0 : 1;
   }
-  const { output, by, files } = await runRequest(task, journal.last(), options, env, controller.signal, hooks);
+  const { output, by, files } = await runRequest(task, journal.last(), { ...options, said: task }, env, controller.signal, hooks);
   console.log(output);
   console.error(`— ${by}`);
   if (!options.why) { journal.add({ task, by, output, files }); await runHooks('done', cwd, cwd, controller.signal, { ORCH_TASK: task }); }

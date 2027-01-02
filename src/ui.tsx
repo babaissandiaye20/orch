@@ -157,6 +157,7 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
     say('user', task);
     const controller = abort.current = new AbortController();
     const permit = (question: Question, gone: AbortSignal) => new Promise<Reply>(done => {
+      if (latest.current === 'auto') return done({ allow: true }); // mode changé pendant le travail
       const id = nextId.current++;
       const answer = (r: Reply) => { gone.removeEventListener('abort', leave); setQuestions(q => q.filter(x => x.id !== id)); done(r); };
       const leave = () => answer({ allow: false });
@@ -225,6 +226,9 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
 
   const change = (o: Partial<Options>) => { setOptions(p => ({ ...p, ...o })); setMenu(null); };
   const choose = (choice: Choice) => setOptions(({ cli, model, ...p }) => { setMenu(null); return { ...p, ...choice }; });
+
+  // Passer en auto répond aussi aux questions déjà posées.
+  useEffect(() => { if (mode === 'auto') questions.forEach(q => q.answer({ allow: true })); }, [mode, questions]);
 
   const modelMenu = () => {
     const title = t().whichAi;
@@ -338,7 +342,7 @@ export function App({ env, journal, initial }: { env: Env; journal: Journal; ini
       </Static>
       {busy && !viewing && tasks.length > 0 && <Box flexDirection="column" marginTop={1}><Text bold>{t().tasks} {tasks.filter(x => x.done).length}/{tasks.length}</Text>{tasks.slice(-10).map((x, i) => <Text key={i} dimColor={x.done} wrap="truncate">  {x.done ? '☑' : '☐'} {x.text}</Text>)}</Box>}
       {busy && !viewing && !review && <Agents agents={agents} />}
-      {asking && <Permit key={asking.id} question={asking.question} more={questions.length - 1} active={!menu && !viewing} onReply={asking.answer} />}
+      {asking && <Permit key={asking.id} question={asking.question} more={questions.length - 1} active={!menu && !viewing} onReply={asking.answer} onAuto={() => change({ mode: 'auto' })} />}
       {viewing && agents.length > 0 && <AgentsView agents={agents} onBack={() => setViewing(false)} />}
       {review && !viewing && <Review change={review.change} onAnswer={review.answer} onAcceptAll={() => { change({ mode: 'edits' }); review.answer('accept'); }} />}
       {queue.map((q, i) => <Text key={i} dimColor wrap="truncate">  {t().queued}: {q}</Text>)}

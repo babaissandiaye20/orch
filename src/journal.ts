@@ -35,7 +35,7 @@ export class Journal {
 
   constructor(project: string, file = join(HOME, 'journal.db')) {
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-    this.project = realpathSync(project);
+    this.project = realpathSync.native(project);
     this.db = new DatabaseSync(file);
     this.db.exec(`PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;
       CREATE TABLE IF NOT EXISTS turns(id INTEGER PRIMARY KEY, project TEXT NOT NULL, at INTEGER NOT NULL,
@@ -49,7 +49,7 @@ export class Journal {
     for (const [name, type] of RUN_COLUMNS) if (!have.has(name)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${name} ${type}`);
   }
   /** Change de projet sans rouvrir la base. */
-  open(project: string): void { this.project = realpathSync(project); }
+  open(project: string): void { this.project = realpathSync.native(project); }
   add(turn: Turn): void {
     this.db.prepare('INSERT INTO turns(project, at, task, by, output, files) VALUES(?,?,?,?,?,?)')
       .run(this.project, Date.now(), redact(turn.task), turn.by, redact(turn.output), JSON.stringify(turn.files)); // une clé collée ne reste pas dans l'historique

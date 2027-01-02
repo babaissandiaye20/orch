@@ -48,7 +48,7 @@ const SOURCES: Record<string, { latest(): Promise<string | undefined>; run: stri
 function source(cli: Cli) {
   if (SOURCES[cli]) return SOURCES[cli];
   try {
-    const name = /node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/.exec(realpathSync(which(ADAPTERS[cli]?.command ?? cli)!))?.[1]?.replace('\\', '/');
+    const name = /node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/.exec(realpathSync.native(which(ADAPTERS[cli]?.command ?? cli)!))?.[1]?.replace('\\', '/');
     return name && { latest: () => npm(name), run: ['npm', 'install', '-g', `${name}@latest`] };
   } catch { return undefined; }
 }
